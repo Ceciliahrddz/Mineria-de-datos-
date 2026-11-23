@@ -1798,7 +1798,26 @@ corrplot(
 
 En la matriz de correlaciones anterior podemos distinguir claramente dos comportamientos entre las variables cuantitativas: 
 
-- **Variables independientes (sin relación):** La edad del estudiante (`Age`) y las horas extra de uso durante el fin de semana (`Weekend_Extra_Hours`) presentan coeficientes de correlación prácticamente nulos respecto al resto de variables (en torno a $|r| \le 0.02$). Esto indica que ambas actúan de forma incorreladas con respecto a los hábitos digitales, de descanso y de bienestar.
+- **Variables independientes (sin relación):** La edad del estudiante (`Age`) y las horas extra de uso durante el fin de semana (`Weekend_Extra_Hours`) presentan coeficientes de correlación prácticamente nulos respecto al resto de variables (en torno a $|r| \le 0.02$). Esto indica que ambas actúan de forma incorreladas con respecto a los hábitos digitales, de descanso y de bienestar. Por tanto, podemos eliminarlas de nuestro análisis.
+```{r}
+# 1. Selección de las variables cuantitativas para el PCA (sin Age ni Weekend_Extra_Hours)
+vars_cuantitativas <- c(
+  "Daily_Usage_Hours",
+  "Sleep_Duration_Hours",
+  "Sleep_Quality_Score",
+  "Perceived_Stress_Score",
+  "Mental_Health_Index"
+)
+
+train_num <- train[, vars_cuantitativas]
+
+# 2. Matriz de covarianzas redondeada a 2 decimales
+mat_cov <- round(cov(train_num, use = "complete.obs"), 2)
+
+# 3. Matriz de correlaciones
+matriz_cor_pca <- cor(train_num, use = "complete.obs")
+```
+
 - **Bloque de variables altamente correlacionadas:** Por el contrario, las cinco variables restantes mantienen interdependencias lineales muy marcadas ($|r|$ entre $0.58$ y $0.85$). Destaca la fuerte correlación negativa entre el uso diario de redes sociales  y el índice de salud mental  con $r = -0.85$. Además hay una elevada asociación entre el estrés percibido  y la salud mental ($r = -0.77$), o entre la duración y la calidad del sueño ($r = 0.74$).
 
 Esta elevada correlación entre las cinco variables confirma la existencia de redundancia informativa, lo que constituye precisamente el escenario idóneo para aplicar el Análisis de Componentes Principales (PCA) y resumir dicha información en un número menor de dimensiones ortogonales.
@@ -1881,7 +1900,7 @@ df_kmo %>%
   )
 ```
 
-El índice de KMO global alcanza un valor de `r round(kmo_res$MSA, 3)`, obtenemos una adecuación muestral sólida para extraer componentes principales sobre nuestras 7 variables cuantitaivas. Al revisar los valores individuales (MSA), se aprecia el mismo patrón que en el de la matriz de correlación: las variables vinculadas al descanso, el estrés, el uso diario de redes sociales y la salud mental obtienen puntuaciones altas porque comparten mucha varianza común. Sin embargo, `Age` y `Weekend_Extra_Hours` presentan valores cercanos a 0.5 al mantenerse prácticamente desconectadas del resto de variables. Esto nos hace sospechar que la primera componente recogerá el bloque principal y que estas dos últimas variables tendrán un comportamiento más ailadao en las siguientes componentes. 
+El índice de KMO global alcanza un valor de `r round(kmo_res$MSA, 3)`, obtenemos una adecuación muestral sólida para extraer componentes principales sobre nuestras 5 variables cuantitaivas. Al revisar los valores individuales (MSA), se aprecia el mismo patrón que en el de la matriz de correlación: las variables vinculadas al descanso, el estrés, el uso diario de redes sociales y la salud mental obtienen puntuaciones altas porque comparten mucha varianza común.
 
 ## Elección del número de componentes principales 
 Como ya hemos confirmado la viabilidad del análisis mediante los tests de Bartlett y KMO, ajustamos el PCA sobre las variables cuantitativas estandarizadas  de `train`. Para decidir cuántas componentes principales tenemos, combinamos el criterio de Kaiser ($\text{autovalor} > 1$) con el gráfico de sedimentación (*Scree Plot*) y el análisis paralelo.
@@ -1942,14 +1961,14 @@ ggplot(df_scree, aes(x = Componente, y = Autovalor, group = 1)) +
 
 A partir del gráfico de sedimentación (*Scree Plot*) y de los porcentajes de varianza explicada, observamos lo siguiente:
 
-- **Concentración de la información en la primera dimensión (`PC1`):** La primera componente principal absorbe la mayor parte de la variabilidad del conjunto (55.6%), sintetizando el eje principal de bienestar, descanso y uso digital. Tras ella se produce una caída pronunciada hacia las siguientes componentes.
+- **Concentración de la información en la primera dimensión (`PC1`):** La primera componente principal absorbe la mayor parte de la variabilidad del conjunto (77.8%), sintetizando el eje principal de bienestar, descanso y uso digital. Tras ella se produce una caída pronunciada hacia las siguientes componentes.
 
-- **Criterio de Kaiser (autovalor > 1):** Como trabajamos con variables estandarizadas donde cada variable original aporta una varianza unitaria igual a $1$, el criterio de Kaiser establece retener únicamente aquellas componentes cuyo autovalor supere la unidad, es decir, aquellas que están marcadas por encima de la línea discontinua roja, ya que explican más varianza que una variable original por sí sola. En este caso, únicamente las dos primeras componentes superan estrictamente la unidad (`PC1` $= 3,89$ y `PC2` $= 1,01$, quedando `PC3` en el límite con $0,99$).
+- **Criterio de Kaiser (autovalor > 1):** Como trabajamos con variables estandarizadas donde cada variable original aporta una varianza unitaria igual a $1$, el criterio de Kaiser establece retener únicamente aquellas componentes cuyo autovalor supere la unidad, es decir, aquellas que están marcadas por encima de la línea discontinua roja, ya que explican más varianza que una variable original por sí sola. En este caso, únicamente la primera componente supera estrictamente la unidad (`PC1` $= 3,89$).
 
-- **Regla del "codo" (Scree Test):** Este método de carácter visual se basa en representar gráficamente los autovalores en orden decreciente para identificar qué componentes concentran una varianza significativamente superior al resto. Para interpretarlo, buscamos un punto de inflexión de la curva, lo que se conoce como el codo, donde la pendiente cae de forma brusca y la línea pasa a estabilizarse en un tramo casi plano. Las componentes situadas antes de esa ruptura son las que aportan información relevante. En nuestro gráfico observamos un primer punto de inflexión claro tras `PC1`, donde la pendiente cae bruscamente hacia la segunda componente (`PC2`), donde se halla el punto de inflexión o codo. A partir de ese punto, la pendiente se suaviza y forma una zona casi plana. Si retenemos `PC1` y `PC2` se conserva el 70,0 % de la variabilidad total del conjunto original, logrando un equilibrio óptimo entre síntesis dimensional y preservación de la información.
+- **Regla del "codo" (Scree Test):** Este método de carácter visual se basa en representar gráficamente los autovalores en orden decreciente para identificar qué componentes concentran una varianza significativamente superior al resto. Para interpretarlo, buscamos un punto de inflexión de la curva, lo que se conoce como el codo, donde la pendiente cae de forma brusca y la línea pasa a estabilizarse en un tramo casi plano. Las componentes situadas antes de esa ruptura son las que aportan información relevante. En nuestro gráfico observamos un primer punto de inflexión claro tras `PC1`, donde la pendiente cae bruscamente hacia la segunda componente (`PC2`), donde se halla el punto de inflexión o codo. A partir de ese punto, la pendiente se suaviza y forma una zona casi plana. Si retenemos `PC1` y `PC2` se conserva el $88,3$ % de la variabilidad total del conjunto original, logrando un equilibrio óptimo entre síntesis dimensional y preservación de la información.
 
 ### Análisis paralelo de Horn {.unnumbered}
-El análisis paralelo contrasta los autovalores reales de nuestra muestra (línea azul) frente a los obtenidos mediante simulaciones aleatorias (línea roja discontinua). Como vemos en la imagen, únicamente `PC1` se sitúa claramente por encima del umbral aleatorio, mientras que `PC2` y `PC3`quedan prácticamente solapadas con la curva simulada. 
+El análisis paralelo contrasta los autovalores reales de nuestra muestra (línea azul) frente a los obtenidos mediante simulaciones aleatorias (línea roja discontinua). Como vemos en la imagen, únicamente `PC1` se sitúa claramente por encima del umbral aleatorio. 
 
 ```{r}
 
@@ -2023,33 +2042,32 @@ ggplot(df_pa, aes(x = Componente, y = Autovalor, group = Serie, color = Serie, l
 
 Al contrastar los tres criterios de selección aplicados sobre las variables cuantitativas estandarizadas de `train`, observamos que cada método aporta un matiz distinto sobre la dimensionalidad óptima.
 
-* **Análisis paralelo de Horn:** Al ser el criterio más estricto, sugiere retener únicamente una componente principal (`PC1`), ya que es la única cuyo autovalor ($3,89$) supera con claridad el umbral aleatorio simulado, mientras que `PC2` queda prácticamente sobre dicha línea de referencia.
+* **Análisis paralelo de Horn:** Al ser el criterio más estricto, sugiere retener únicamente una componente principal (`PC1`), ya que es la única cuyo autovalor ($3,89$) supera con claridad el umbral aleatorio simulado.
 
-* **Criterio de Kaiser (autovalor > 1) y Gráfico de Sedimentación (Scree Plot):** El criterio de Kaiser sugiere retener 2 componentes principales (`PC1` $= 3,89$ y `PC2` $= 1,01$, siendo las únicas que superan estrictamente la unidad), lo que permite alcanzar un 70,0 % de varianza explicada acumulada antes de que la curva descienda hacia la zona de sedimentación.
+* **Criterio de Kaiser (autovalor > 1) y Gráfico de Sedimentación (Scree Plot):** El criterio de Kaiser sugiere retener 1 componente principale (`PC1` $= 3,89$, siendo la única que supera estrictamente la unidad), lo que permite alcanzar un $77.8$ % de varianza explicada acumulada antes de que la curva descienda hacia la zona de sedimentación.
 
-Ante esta ligera discrepancia entre el análisis paralelo (1 componente) y el criterio de Kaiser junto con la varianza acumulada (2 componentes), **decidimos retener las dos primeras componentes principales (`PC1` y `PC2`)**. De este modo, no solo capturamos el eje principal de bienestar, descanso y uso digital (`PC1`, $55,6\%$), sino que incorporamos una segunda dimensión ortogonal (`PC2`, $14,4\%$) que eleva la varianza explicada al $70,0\%$ y permite representar e interpretar los datos en un plano bidimensional.
+Como ambos criterios coinciden, decidimos quedarnos únicamente una componenete principal, esta componente retendrá el $77.8$ % de varianza acumulada.
 
 ## Interpretación de las componentes y proyección de los datos 
-Una vez retenidas `PC1` y `PC2`, inspeccionamos la matriz de rotación para identificar qué variables originales dominan cada eje.
+Una vez retenida `PC1`, inspeccionamos la matriz de rotación para identificar qué variables originales dominan la componente.
 
 ### Interpretación de las componentes {.unnumbered}
 Al examinar los pesos (*loadings*) de las variables estandarizadas en la matriz de rotación, observamos una separación estructural muy clara entre las dos componentes retenidas. 
 
-* **Primera Componente Principal `PC1`:** Concentra de forma equilibrada las cinco variables correlacionadas del conjunto con cargas de magnitud muy similar (entre $0,419$ y $0,469$ en valor absoluto), pero con signos opuestos.
+* **Primera Componente Principal `PC1`:** Concentra de forma equilibrada las cinco variables correlacionadas del conjunto con cargas de magnitud muy similar (entre $0,419$ y $0,470$ en valor absoluto), pero con signos opuestos.
 
-  Por un lado, `Daily_Usage_Hours` ($0,462$) y `Perceived_Stress_Score` ($0,434$) puntúan en positivo. Sin embargo, `Mental_Health_Index` ($-0,469$), `Sleep_Duration_Hours` ($-0,450$) y `Sleep_Quality_Score` ($-0,419$) lo hacen en negativo. `Age` y `Weekend_Extra_Hours` tienen un peso prácticamente nulo ($-0,010$). Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
+  Por un lado, `Daily_Usage_Hours` ($0,462$) y `Perceived_Stress_Score` ($0,434$) puntúan en positivo. Sin embargo, `Mental_Health_Index` ($-0,470$), `Sleep_Duration_Hours` ($-0,450$) y `Sleep_Quality_Score` ($-0,419$) lo hacen en negativo. `Age` y `Weekend_Extra_Hours` tienen un peso prácticamente nulo ($-0,010$). Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
 
-* **Segunda Componente Principal `PC2`:** Recoge casi en exclusiva la variabilidad de las dos variables que resultaron independientes en el análisis previo: `Age` ($0,710$) y `Weekend_Extra_Hours` ($0,703$), mientras que el resto de variables presentan cargas cercanas a cero (entre $-0,014$ y $0,015$). Esto confirma que `PC2` actúa como un eje puramente demográfico y de uso extra de fin de semana, completamente ortogonal al bloque principal de bienestar.
 
 ```{r}
 
-cargas_pca <- as.data.frame(round(pca_res$rotation[, 1:2], 3)) %>%
+cargas_pca <- as.data.frame(round(pca_res$rotation[, 1, drop = FALSE], 3)) %>%
   tibble::rownames_to_column("Variable")
 
 cargas_pca %>%
   kbl(
-    col.names = c("Variable", "PC1", "PC2"),
-    align = c("l", "c", "c")
+    col.names = c("Variable", "PC1"),
+    align = c("l", "c")
   ) %>%
   kable_styling(
     bootstrap_options = c("striped", "hover", "condensed", "responsive"),
@@ -2059,34 +2077,60 @@ cargas_pca %>%
   row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833")
 ```
 
+
+
+
 ### Proyección de las observaciones {.unnumbered}
 
-Al proyectar las observaciones de entrenamiento en el plano bidimensional formado por `PC1` y `PC2` y colorearlas según la variable objetivo (`target`), observamos:
+Al proyectar las observaciones de entrenamiento sobre la línea formada por `PC1` y colorearlas según la variable objetivo (`target`), observamos:
 
-* **Separación a lo largo del eje horizontal (`PC1`):** Los estudiantes con Rendimiento alto (puntos verdes) se concentran mayoritariamente en la mitad izquierda del gráfico (`PC1` $< 0$, aproximadamente entre $-3,5$ y $0,5$), lo que corresponde a menor uso diario de redes, menor estrés y mejor descanso y salud mental. Por el contrario, los estudiantes con Rendimiento bajo o medio (puntos rojos) se desplazan hacia la derecha (`PC1` $> 0$, llegando hasta valores superiores a $5,0$).
-
-* **Ausencia de discriminación en el eje vertical (`PC2`):** Ambos grupos de rendimiento se distribuyen de manera prácticamente simétrica y superpuesta a lo largo de todo el rango vertical de `PC2` (entre $-2,5$ y $3,5$). Esto confirma visualmente que `Age` y `Weekend_Extra_Hours` no aportan capacidad separadora respecto al rendimiento académico.
-
-* **Existencia de una zona de solapamiento central:** Aunque existe una tendencia global muy marcada de izquierda a derecha, en la franja central cercana a `PC1` $\approx 0$ ambas clases se entremezclan, lo que indica que las variables cuantitativas explican gran parte del comportamiento, pero existen matices adicionales fuera de este espacio numérico que ayudan a afinar la frontera entre ambos niveles de rendimiento.
 
 ```{r}
 
-df_proj <- data.frame(
+df_proj_pc1 <- data.frame(
   PC1 = pca_res$x[, 1],
-  PC2 = pca_res$x[, 2],
   target = train$target
 )
 
-ggplot(df_proj, aes(x = PC1, y = PC2, color = target)) +
-  geom_point(alpha = 0.55, size = 1.6) +
-  geom_hline(yintercept = 0, linetype = "dotted", color = "#7F8C8D") +
+ggplot(df_proj_pc1, aes(x = PC1, y = 0, color = target)) +
+  geom_jitter(height = 0.08, width = 0, alpha = 0.55, size = 1.6) +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "#7F8C8D") +
+  scale_y_continuous(breaks = NULL) +
+  labs(
+    title = "Proyección de Observaciones en PC1",
+    subtitle = "Representación unidimensional a partir de train estandarizado",
+    x = sprintf("PC1 (%.1f%% de varianza)", var_pct[1]),
+    y = NULL,
+    color = "Rendimiento"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5, color = "#555555"),
+    legend.position = "bottom",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+```
+
+* **Separación a lo largo del eje horizontal (`PC1`):** Los estudiantes con Rendimiento alto (puntos verdes) se concentran mayoritariamente en la mitad izquierda del gráfico (`PC1` $< 0$, aproximadamente entre $-3,5$ y $0,5$), lo que corresponde a menor uso diario de redes, menor estrés y mejor descanso y salud mental. Por el contrario, los estudiantes con Rendimiento bajo o medio (puntos rojos) se desplazan hacia la derecha (`PC1` $> 0$, llegando hasta valores superiores a $5,0$).
+
+```{r}
+df_proj_pc1 <- data.frame(
+  PC1 = pca_res$x[, 1],
+  target = factor(train$target)
+)
+
+ggplot(df_proj_pc1, aes(x = PC1, color = target, fill = target)) +
+  geom_density(alpha = 0.22, linewidth = 1.1) +
   geom_vline(xintercept = 0, linetype = "dotted", color = "#7F8C8D") +
   labs(
-    title = "Proyección de Observaciones en PC1 y PC2",
-    subtitle = "Espacio bidimensional obtenido a partir de train estandarizado",
+    title = "Distribución de PC1 según el Rendimiento",
+    subtitle = "Curvas de densidad estimadas a partir de train estandarizado",
     x = sprintf("PC1 (%.1f%% de varianza)", var_pct[1]),
-    y = sprintf("PC2 (%.1f%% de varianza)", var_pct[2]),
-    color = "Rendimiento"
+    y = "Densidad",
+    color = "Rendimiento",
+    fill = "Rendimiento"
   ) +
   theme_minimal(base_size = 11) +
   theme(
@@ -2096,6 +2140,47 @@ ggplot(df_proj, aes(x = PC1, y = PC2, color = target)) +
   )
 ```
 
+* **Existencia de una zona de solapamiento central:** Aunque existe una tendencia global muy marcada de izquierda a derecha, en la franja central cercana a `PC1` $\approx 0$ ambas clases se entremezclan, lo que indica que las variables cuantitativas explican gran parte del comportamiento, pero existen matices adicionales fuera de este espacio numérico que ayudan a afinar la frontera entre ambos niveles de rendimiento.
+
+Para rematar analíticamente, empleamos el test de Wilcoxon. Con este test buscamos confirmar que ambos grupos la diferencia entre grupos no es efecto del azar.
+
+```{r}
+test_wilcox <- wilcox.test(PC1 ~ target, data = df_proj_pc1)
+mostrar_test(test_wilcox,"Target en la componente principal")
+
+```
+
+Obtuvimos un $p$-valor ampliamente inferio al nivel de significación estándar ($\alpha = 0.05$, $p > 0.05$), por lo tanto, rechazamos la hipótesis nula de que no había diferencia entre ambos grupos.
+
+```{r}
+# 1. Tabla de estadísticos descriptivos de PC1 por grupo
+resumen_pc1 <- df_proj_pc1 %>%
+  dplyr::group_by(target) %>%
+  dplyr::summarise(
+    n = dplyr::n(),
+    Media = round(mean(PC1), 3),
+    DE = round(sd(PC1), 3),
+    Mediana = round(median(PC1), 3),
+    RIC = round(IQR(PC1), 3),
+    .groups = "drop"
+  )
+
+resumen_pc1 %>%
+  kbl(
+    col.names = c("Rendimiento", "n", "Media", "DE", "Mediana", "RIC"),
+    align = c("l", "c", "c", "c", "c", "c"),
+    caption = "Estadísticos descriptivos de PC1 según el nivel de rendimiento"
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
+```
+
+# Clústers
 
 
 # Uso de Inteligencia Artificial {.unnumbered}
