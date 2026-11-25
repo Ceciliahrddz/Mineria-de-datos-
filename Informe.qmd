@@ -35,6 +35,7 @@ pacman::p_load(summarytools,
                ggcorrplot,
                psych,
                gt,
+               factoextra,
                nortest)
 
 #library(summarytools)
@@ -2181,6 +2182,212 @@ resumen_pc1 %>%
 ```
 
 # Clústers
+En este apartado abordamos el agrupamiento (*clustering*) sobre la totalidad de las variables descriptivas del conjunto de entrenamiento (`train`), excluyendo únicamente el identificador (`Student_ID`) y la variable objetivo (`target`) para mantener el enfoque estrictamente no supervisado.
+
+## Métrica de disimilitud para datos mixtos: Distancia de Gower
+
+Dado que el conjunto de datos contiene simultáneamente variables cuantitativas, ordinales, binarias y nominales, se empleó la distancia de Gower como medida de disimilitud. Esta métrica permite combinar variables de distinta naturaleza en una única matriz de distancias, normalizando la contribución de cada variable para evitar que aquellas con mayor escala dominen el cálculo de las distancias entre observaciones.
+
+```{r}
+library(cluster)
+library(factoextra)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+
+# 1. Preparación de variables (todas excepto Student_ID y target)
+train_mixto <- train %>%
+  select(-Student_ID, -target) %>%
+  mutate(
+    # Aseguramos que las nominales sean factor
+    Gender           = as.factor(Gender),
+    Primary_Platform = as.factor(Primary_Platform),
+    Device_Type      = as.factor(Device_Type),
+    Late_Night_Usage = as.factor(Late_Night_Usage),
+    # Aseguramos que las ordinales tengan orden jerárquico para Gower
+    Academic_Level = factor(
+      Academic_Level,
+      levels = c("High School", "Undergraduate", "Postgraduate"),
+      ordered = TRUE
+    ),
+    Social_Comparison_Frequency = factor(
+      Social_Comparison_Frequency,
+      levels = c("Never", "Rarely", "Sometimes", "Frequently", "Always"),
+      ordered = TRUE
+    ),
+    Overall_Impact = factor(
+      Overall_Impact,
+      levels = c("Negative", "Neutral", "Beneficial"),
+      ordered = TRUE
+    )
+  )
+
+# 2. Cálculo de la matriz de disimilitud de Gower
+dist_gower <- daisy(train_mixto, metric = "gower")
+
+# Evaluación de la silueta media para K = 2..6 usando PAM sobre Gower
+sil_widths <- sapply(2:6, function(k) {
+  pam_fit <- pam(dist_gower, diss = TRUE, k = k)
+  pam_fit$silinfo$avg.width
+})
+
+df_sil_gower <- data.frame(
+  K = 2:6,
+  Silueta_Media = sil_widths
+)
+
+ggplot(df_sil_gower, aes(x = factor(K), y = Silueta_Media, group = 1)) +
+  geom_line(color = "#2980B9", linewidth = 1) +
+  geom_point(color = "#1C2833", size = 3.5) +
+  geom_text(
+    aes(label = sprintf("%.3f", Silueta_Media)),
+    vjust = -0.8,
+    fontface = "bold",
+    size = 3.5,
+    color = "#1C2833"
+  ) +
+  ylim(0, max(sil_widths) * 1.2) +
+  labs(
+    title = "Selección del Número Óptimo de Clústeres (Distancia Gower + PAM)",
+    x = "Número de clústeres (K)",
+    y = "Anchura media de silueta"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833")
+  )
+```
+
+En este gráfico evaluamos la calidad de la agrupación obtenida con el algoritmo PAM (*k*-medoides) y la distancia de Gower al probar distintos números de clústeres (desde $K = 2$ hasta $K = 6$). La anchura media de silueta mide hasta qué punto cada estudiante encaja bien dentro de su propio grupo y, al mismo tiempo, está bien separado del grupo vecino más cercano; cuanto más alto es su valor, mejor definida está la partición.
+
+Al observar cómo cambia este indicador según el número de grupos, vemos que se mantiene prácticamente estable en torno a $0,145$ para $K = 2$ y $K = 3$, desciende ligeramente en $K = 4$ ($0,136$) y alcanza su punto más alto en $K = 5$ con un valor de $0,162$, volviendo a caer en $K = 6$ ($0,138$). Que los valores globales sean moderados pero positivos es habitual al combinar variables numéricas y categóricas mediante Gower, ya que las variables nominales añaden variabilidad de fondo. Siguiendo el criterio de elegir el número de grupos que maximiza la silueta media, **seleccionamos $K = 5$ como el número óptimo de clústeres** para segmentar a los estudiantes en cinco perfiles diferenciados.
+
+## Clustering no jerárquico: algoritmo PAM ($K = 5$)
+Una vez fijado el número óptimo de grupos en $K = 5$, ajustamos el modelo definitivo mediante el algoritmo  *Partitioning Around Medoids* o *k*-medoides) sobre la matriz de disimilitudes de Gower. A diferencia de *k*-medias, PAM selecciona como centro de cada clúster a un estudiante real de la muestra (medoide) que minimiza la suma de distancias respecto al resto de miembros de su grupo.
+
+La tabla muestra un reparto equilibrado de los estudiantes entre los cinco clústeres (entre el 16,1 % y el 22,3 % de la muestra). Todos presentan una anchura media de silueta positiva, destacando el Clúster 1 ($0,254$) y el Clúster 3 ($0,193$) como los grupos más compactos y mejor definidos, mientras que los Clústeres 2 ($0,104$) y 5 ($0,100$) actúan como perfiles intermedios con mayor dispersión interna.
+
+```{r}
+#| message: false
+#| warning: false
+
+
+# 1. Ejecutar PAM con K = 5 (crea el objeto pam_res)
+k_opt <- 5
+pam_res <- pam(dist_gower, diss = TRUE, k = k_opt)
+
+# Paleta de 5 colores acorde con tu informe
+paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
+
+
+sil_pam <- silhouette(pam_res$cluster, dist_gower)
+
+
+# 3. Tabla bonita en HTML con el resumen por clúster
+resumen_sil <- summary(sil_pam)
+
+tabla_silueta <- data.frame(
+  Cluster = paste("Clúster", names(resumen_sil$clus.sizes)),
+  Tamano = as.numeric(resumen_sil$clus.sizes),
+  Porcentaje = paste0(round(as.numeric(resumen_sil$clus.sizes) / sum(resumen_sil$clus.sizes) * 100, 1), " %"),
+  Silueta_Media = round(as.numeric(resumen_sil$clus.avg.widths), 3)
+)
+
+tabla_silueta %>%
+  kbl(
+    col.names = c("Clúster", "Tamaño (N)", "% de la Muestra", "Anchura Media de Silueta"),
+    align = c("l", "c", "c", "c"),
+    caption =
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
+```
+
+El gráfico de silueta individual representa el coeficiente de silueta ($s_i$) de cada estudiante ordenado de mayor a menor dentro de su respectivo clúster, mientras que la línea discontinua roja indica la anchura media globalde toda la partición ($0,162$).
+
+Al analizar la distribución por grupos, observamos que la gran mayoría de las observaciones se sitúan en valores positivos, confirmando que están bien asignadas a su conglomerado. Destacan especialmente el **Clúster 1** (azul marino oscuro) y el **Clúster 3** (azul celeste), cuyas barras se mantienen casi en su totalidad por encima de la media global, reflejando perfiles muy compactos y homogéneos. Por el contrario, los **Clústeres 2, 4 y 5** presentan una pequeña cola de observaciones con valores ligeramente negativos en su extremo derecho, lo que corresponde a estudiantes situados en zonas fronterizas o de transición entre perfiles cercanos.
+
+```{r}
+#| message: false
+#| warning: false
+
+
+# Paleta de 5 tonos
+paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
+
+# Cálculo de la silueta individual sobre el modelo PAM (K = 5)
+sil_pam <- silhouette(pam_res$cluster, dist_gower)
+
+# Renderizado del gráfico ocultando el texto plano de consola
+fviz_silhouette(
+  sil_pam,
+  palette = paleta_5,
+  print.summary = FALSE,
+  ggtheme = theme_minimal()
+) +
+  labs(title = "Análisis de Silueta Individual (PAM, K = 5)") +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+```
+
+
+La proyección bidimensional obtenida mediante **Escalamiento Multidimensional Métrico (MDS)** sobre la matriz de disimilitudes de Gower revela una estructura geométrica muy definida, articulada en torno a dos patrones principales:
+
+- **Separación vertical en tres franjas (`Dimensión 2`):** Los estudiantes se distribuyen en tres bandas horizontales claramente diferenciadas (en torno a $+0,1$, $0,0$ y $-0,1$), lo que refleja los saltos discretos introducidos por las variables categóricas y ordinales incluidas en la métrica de Gower (como el uso nocturno y el impacto percibido).
+- **Ordenación secuencial horizontal (`Dimensión 1`):** Dentro de cada franja, los cinco clústeres se disponen de forma ordenada y contigua de izquierda a derecha: en la banda inferior se suceden los Clústeres 3, 1 y 5, mientras que en la banda superior se sitúan los Clústeres 2 y 4 junto con el extremo derecho del Clúster 5.
+
+Como consecuencia principal, este mapa perceptual confirma que los cinco conglomerados obtenidos con PAM poseen una **coherencia estructural sólida** y no responden a una partición aleatoria. Asimismo, evidencia que la segmentación resultante combina simultáneamente el gradiente continuo de los hábitos digitales, el descanso y el estrés (`Dimensión 1`) con las diferencias cualitativas entre categorías (`Dimensión 2`), justificando el acierto de haber empleado un enfoque para datos mixtos frente a métodos puramente numéricos.
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-width: 8
+#| fig-height: 5.5
+
+library(ggplot2)
+
+# Paleta de 5 tonos acorde con el informe
+paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
+
+# 1. Cálculo de las 2 dimensiones mediante MDS Métrico sobre la matriz de Gower
+mds_gower <- cmdscale(dist_gower, k = 2)
+
+df_mds_pam <- data.frame(
+  Dim1 = mds_gower[, 1],
+  Dim2 = mds_gower[, 2],
+  Cluster = factor(pam_res$clustering)
+)
+
+# 2. Gráfico de proyección de los 5 clústeres (solo puntos, sin elipses)
+ggplot(df_mds_pam, aes(x = Dim1, y = Dim2, color = Cluster)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "gray65") +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "gray65") +
+  geom_point(alpha = 0.65, size = 1.8) +
+  scale_color_manual(values = paleta_5) +
+  labs(
+    title = "Proyección de los 5 Clústeres (MDS sobre Gower)",
+    subtitle = "Representación bidimensional de las disimilitudes mixtas (PAM, K = 5)",
+    x = "Dimensión 1 (MDS)",
+    y = "Dimensión 2 (MDS)",
+    color = "Clúster"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833", size = 14),
+    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5),
+    axis.title.x = element_text(face = "bold", margin = margin(t = 8)),
+    axis.title.y = element_text(face = "bold", margin = margin(r = 8)),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
 
 
 # Uso de Inteligencia Artificial {.unnumbered}
