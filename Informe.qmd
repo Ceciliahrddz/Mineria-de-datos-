@@ -2181,12 +2181,12 @@ resumen_pc1 %>%
   column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
 ```
 
-# Clústers
+# Clustering
 En este apartado abordamos el agrupamiento (*clustering*) sobre la totalidad de las variables descriptivas del conjunto de entrenamiento (`train`), excluyendo únicamente el identificador (`Student_ID`) y la variable objetivo (`target`) para mantener el enfoque estrictamente no supervisado.
 
 ## Métrica de disimilitud para datos mixtos: Distancia de Gower
 
-Dado que el conjunto de datos contiene simultáneamente variables cuantitativas, ordinales, binarias y nominales, se empleó la distancia de Gower como medida de disimilitud. Esta métrica permite combinar variables de distinta naturaleza en una única matriz de distancias, normalizando la contribución de cada variable para evitar que aquellas con mayor escala dominen el cálculo de las distancias entre observaciones.
+Dado que el conjunto de datos contiene simultáneamente variables cuantitativas, ordinales, binarias y nominales, hemos empleado la distancia de Gower como medida de disimilitud. Esta métrica permite combinar variables de distinta naturaleza en una única matriz de distancias, normalizando la contribución de cada variable para evitar que aquellas con mayor escala dominen el cálculo de las distancias entre observaciones.
 
 ```{r}
 library(cluster)
@@ -2259,13 +2259,14 @@ ggplot(df_sil_gower, aes(x = factor(K), y = Silueta_Media, group = 1)) +
   )
 ```
 
-En este gráfico evaluamos la calidad de la agrupación obtenida con el algoritmo PAM (*k*-medoides) y la distancia de Gower al probar distintos números de clústeres (desde $K = 2$ hasta $K = 6$). La anchura media de silueta mide hasta qué punto cada estudiante encaja bien dentro de su propio grupo y, al mismo tiempo, está bien separado del grupo vecino más cercano; cuanto más alto es su valor, mejor definida está la partición.
+En este gráfico evaluamos la calidad de la agrupación obtenida con el algoritmo PAM (*k*-medoides) y la distancia de Gower al probar distintos números de clústeres (desde $K = 2$ hasta $K = 6$). La anchura media de silueta mide hasta qué punto cada estudiante encaja bien dentro de su propio grupo y, al mismo tiempo, está bien separado del grupo vecino más cercano, cuanto más alto es su valor, mejor definida está la partición.
 
-Al observar cómo cambia este indicador según el número de grupos, vemos que se mantiene prácticamente estable en torno a $0,145$ para $K = 2$ y $K = 3$, desciende ligeramente en $K = 4$ ($0,136$) y alcanza su punto más alto en $K = 5$ con un valor de $0,162$, volviendo a caer en $K = 6$ ($0,138$). Que los valores globales sean moderados pero positivos es habitual al combinar variables numéricas y categóricas mediante Gower, ya que las variables nominales añaden variabilidad de fondo. Siguiendo el criterio de elegir el número de grupos que maximiza la silueta media, **seleccionamos $K = 5$ como el número óptimo de clústeres** para segmentar a los estudiantes en cinco perfiles diferenciados.
+Al observar cómo cambia este indicador según el número de grupos, vemos que se mantiene prácticamente estable en torno a $0,145$ para $K = 2$ y $K = 3$, desciende ligeramente en $K = 4$ ($0,136$) y alcanza su punto más alto en $K = 5$ con un valor de $0,162$, volviendo a caer en $K = 6$ ($0,138$). Siguiendo el criterio de elegir el número de grupos que maximiza la silueta media, **seleccionamos $K = 5$ como el número óptimo de clústeres** para segmentar a los estudiantes en cinco perfiles diferenciados.
 
 ## Clustering no jerárquico: algoritmo PAM ($K = 5$)
-Una vez fijado el número óptimo de grupos en $K = 5$, ajustamos el modelo definitivo mediante el algoritmo  *Partitioning Around Medoids* o *k*-medoides) sobre la matriz de disimilitudes de Gower. A diferencia de *k*-medias, PAM selecciona como centro de cada clúster a un estudiante real de la muestra (medoide) que minimiza la suma de distancias respecto al resto de miembros de su grupo.
+Una vez fijado el número óptimo de grupos en $K = 5$, ajustamos el modelo definitivo mediante el algoritmo  *Partitioning Around Medoids (PAM)* o *k*-medoides sobre la matriz de disimilitudes de Gower. A diferencia de *k*-medias, PAM selecciona como centro de cada clúster a un estudiante real de la muestra (medoide) que minimiza la suma de distancias respecto al resto de miembros de su grupo.
 
+### Resumen de tamaños y silueta media por clúster {.unnumbered}
 La tabla muestra un reparto equilibrado de los estudiantes entre los cinco clústeres (entre el 16,1 % y el 22,3 % de la muestra). Todos presentan una anchura media de silueta positiva, destacando el Clúster 1 ($0,254$) y el Clúster 3 ($0,193$) como los grupos más compactos y mejor definidos, mientras que los Clústeres 2 ($0,104$) y 5 ($0,100$) actúan como perfiles intermedios con mayor dispersión interna.
 
 ```{r}
@@ -2309,9 +2310,10 @@ tabla_silueta %>%
   column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
 ```
 
-El gráfico de silueta individual representa el coeficiente de silueta ($s_i$) de cada estudiante ordenado de mayor a menor dentro de su respectivo clúster, mientras que la línea discontinua roja indica la anchura media globalde toda la partición ($0,162$).
 
-Al analizar la distribución por grupos, observamos que la gran mayoría de las observaciones se sitúan en valores positivos, confirmando que están bien asignadas a su conglomerado. Destacan especialmente el **Clúster 1** (azul marino oscuro) y el **Clúster 3** (azul celeste), cuyas barras se mantienen casi en su totalidad por encima de la media global, reflejando perfiles muy compactos y homogéneos. Por el contrario, los **Clústeres 2, 4 y 5** presentan una pequeña cola de observaciones con valores ligeramente negativos en su extremo derecho, lo que corresponde a estudiantes situados en zonas fronterizas o de transición entre perfiles cercanos.
+### Análisis de silueta individual {.unnumbered}
+Para evaluar la calidad y consistencia de la partición, vamos a raelizar un gráfico de silueta individual. Con esta representación vamos a examinar el coeficiente de silueta ($s_i$) dentro de su conglomerado asignado, facilitando la verificación de la cohesión interna de los cinco grupos y la detección de posibles observaciones situadas en zonas fronterizas entre perfiles. 
+
 
 ```{r}
 #| message: false
@@ -2335,13 +2337,15 @@ fviz_silhouette(
   theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
 ```
 
+En esta representación, cada barra vertical muestra el coeficiente de silueta ($s_i$) de un estudiante ordenado de mayor a menor dentro de su conglomerado, mientras que la línea discontinua roja señala la anchura media global de toda la partición ($0,162$). 
 
-La proyección bidimensional obtenida mediante **Escalamiento Multidimensional Métrico (MDS)** sobre la matriz de disimilitudes de Gower revela una estructura geométrica muy definida, articulada en torno a dos patrones principales:
+Al analizar cada grupo por separado, observamos que la gran mayoría de las barras se sitúa en valores positivos (por encima de $0$), lo que confirma que esos estudiantes están bien ubicados: se parecen más a los compañeros de su propio grupo que a los de cualquier otro clúster. Destacan especialmente el Clúster 1 (azul) y el Clúster 3 (verde) por ser los grupos más estables y homogéneos, presentando una caída muy suave de sus valores y apenas observaciones negativas (siendo casi inexistentes en el Clúster 1). Por el contrario, en los Clústeres 2 (rojo), 4 (amarillo) y 5 (morado) aparece una cola más pronunciada de barras hacia abajo con valores negativos, lo que indica observaciones situadas en zonas fronterizas o de transición entre perfiles vecinos.
 
-- **Separación vertical en tres franjas (`Dimensión 2`):** Los estudiantes se distribuyen en tres bandas horizontales claramente diferenciadas (en torno a $+0,1$, $0,0$ y $-0,1$), lo que refleja los saltos discretos introducidos por las variables categóricas y ordinales incluidas en la métrica de Gower (como el uso nocturno y el impacto percibido).
-- **Ordenación secuencial horizontal (`Dimensión 1`):** Dentro de cada franja, los cinco clústeres se disponen de forma ordenada y contigua de izquierda a derecha: en la banda inferior se suceden los Clústeres 3, 1 y 5, mientras que en la banda superior se sitúan los Clústeres 2 y 4 junto con el extremo derecho del Clúster 5.
+Este resultado es muy importante porque confirma que la partición en $K = 5$ grupos tiene una base estructural sólida y equilibrada en tamaño. Gracias a esto podemos ver que los Clústeres 1 y 3 representarán los perfiles más puros y claramente diferenciados del alumnado, mientras que los Clústeres 2, 4 y 5 recogerán subgrupos intermedios con mayor solapamiento natural, algo completamente esperable al integrar simultáneamente variables numéricas y categóricas mediante la distancia de Gower.
 
-Como consecuencia principal, este mapa perceptual confirma que los cinco conglomerados obtenidos con PAM poseen una **coherencia estructural sólida** y no responden a una partición aleatoria. Asimismo, evidencia que la segmentación resultante combina simultáneamente el gradiente continuo de los hábitos digitales, el descanso y el estrés (`Dimensión 1`) con las diferencias cualitativas entre categorías (`Dimensión 2`), justificando el acierto de haber empleado un enfoque para datos mixtos frente a métodos puramente numéricos.
+### Proyección bidimensional de los clústeres (MDS) {.unnumbered}
+Para visualizar cómo se distribuyen espacialmente los cinco conglomerados obtenidos mediante el algoritmo PAM, realizamos la matriz de disimilitudes de Gower sobre un plano bidimensional utilizando un Escalamiento Multidimensional Métrico (MDS). Esta representación permite observar de forma intuitiva el grado de cercanía, separación y solapamiento existente entre los distintos perfiles de estudiantes en el espacio de variables mixtas.
+
 
 ```{r}
 #| message: false
@@ -2388,7 +2392,507 @@ ggplot(df_mds_pam, aes(x = Dim1, y = Dim2, color = Cluster)) +
   )
 ```
 
+En esta proyección bidimensional podemos observar lo siguiente: 
 
+- **Separación vertical en tres franjas (`Dimensión 2`):** Los estudiantes se distribuyen en tres bandas horizontales claramente diferenciadas (en torno a $+0,1$, $0,0$ y $-0,1$). Esto ocurre porque la matriz de disimilitudes de Gower integra variables categóricas y ordinales, cuyos saltos discretos entre niveles generan esa estratificación vertical.
+- **Ordenación secuencial horizontal (`Dimensión 1`):** Dentro de cada franja, los cinco clústeres se disponen de forma ordenada y contigua de izquierda a derecha: en la banda inferior se suceden los Clústeres 3, 1 y 5, mientras que en la banda superior se sitúan los Clústeres 2 y 4 junto con el extremo derecho del Clúster 5.
+
+Este mapa confirma que los cinco conglomerados obtenidos con PAM poseen una gran consistencia y no responden a una partición aleatoria. Asimismo, evidencia que la segmentación resultante combina simultáneamente el gradiente continuo de los hábitos digitales, el descanso y el estrés (`Dimensión 1`) con las diferencias cualitativas entre categorías (`Dimensión 2`), justificando el acierto de haber empleado un enfoque para datos mixtos frente a métodos puramente numéricos.
+
+## Clustering Jerárquico Aglomerativo
+A diferencia de los métodos particionales como PAM,que asignan cada observación directamente a uno de los $K$ medoides iniciales, el clustering jerárquico aglomerativo (*AGNES*) parte de $n$ conglomerados individuales (uno por cada estudiante) y los fusiona iterativamente  según su similitud hasta reunir toda la muestra en una única estructura anidada.
+
+### Selección del método de enlace (*linkage*) {.unnumbered}
+La tabla compara la calidad estructural de las agrupaciones obtenidas según el criterio de enlace (*linkage*) aplicado sobre la matriz de disimilitudes de Gower. El **Método de Ward** obtiene con claridad el coeficiente aglomerativo más elevado (0,992), muy próximo al valor máximo teórico de 1 y superior al resto de enlaces. Esto demuestra que el criterio de Ward es el que logra identificar una estructura jerárquica más compacta y mejor definida al minimizar la varianza interna de los grupos, justificando su elección para construir el dendrograma y contrastarlo con la solución de PAM.
+
+Para determinar cómo se calcula la disimilitud entre dos clústeres durante el proceso de fusión, evaluamos cuatro criterios clásicos de enlace sobre la matriz de distancias de Gower: enlace promedio (*average*), enlace simple (*single*), enlace completo (*complete*) y el **método de Ward**. Para comparar objetivamente la solidez de la estructura de agrupamiento generada por cada criterio, empleamos el coeficiente aglomerativo ($AC \in [0, 1]$), donde valores más próximos a $1$ indican una estructura de clústeres más compacta y mejor definida.
+
+```{r}
+#| message: false
+#| warning: false
+
+library(cluster)
+library(dplyr)
+library(gt)
+
+metodos <- c(
+  "Enlace simple (Single)" = "single",
+  "Enlace promedio (Average)" = "average",
+  "Enlace completo (Complete)" = "complete",
+  "Método de Ward" = "ward"
+)
+
+# Guardamos los modelos ajustados para no recalcular Ward posteriormente
+modelos_agnes <- lapply(metodos, function(m) {
+  agnes(dist_gower, diss = TRUE, method = m)
+})
+
+ac_valores <- sapply(modelos_agnes, function(mod) mod$ac)
+
+df_ac <- data.frame(
+  Metodo = names(ac_valores),
+  Coeficiente_Aglomerativo = round(as.numeric(ac_valores), 4)
+) %>%
+  arrange(desc(Coeficiente_Aglomerativo))
+
+df_ac %>%
+  gt() %>%
+  cols_label(
+    Metodo = "Método de enlace (Linkage)",
+    Coeficiente_Aglomerativo = "Coeficiente Aglomerativo (AC)"
+  ) %>%
+  cols_align(align = "center", columns = Coeficiente_Aglomerativo) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#D4E6F1"),
+      cell_text(weight = "bold", color = "#1C2833")
+    ),
+    locations = cells_body(rows = 1)
+  )
+```
+
+Como observamos en la tabla superior, el método de Ward alcanza el coeficiente aglomerativo más elevado (`r df_ac$Coeficiente_Aglomerativo[1]`), superando ampliamente al resto de enlaces. Esto indica que el criterio de Ward logra identificar la estructura de agrupamiento más compacto y mejor definida sobre la matriz de disimilitudes de Gower, ya que prioriza las fusiones que minimizan el incremento que la dispersión interna de los clústeres, mientras que el enlace simple tiende a generar cadenas largas y grupos más dispersos. Por lo tanto, seleccionamos el **Método de Ward** para construir el árbol jerárquico y extraer la partición final. 
+
+### Dendrograma
+Una vez seleccionado el criterio de Ward, construimos el dendrograma para representar gráficamente el proceso jerárquico de agrupamiento. En este diagrama en forma de árbol, las observaciones individuales parten de la base y se van fusionando progresivamente en ramas a medida que ascendemos. La altura en el eje vertical indica el grado de disimilitud al que se produce cada unión, de modo que cuanto mayor es la altura de fusión, más diferentes son los grupos que se combinan. Para obtener una partición interpretable y directamente comparable con el clustering no jerárquico anterior, trazamos un corte horizontal que divide el árbol en $K = 5$ clústeres.
+
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5.5
+#| message: false
+#| warning: false
+
+# 1. Paleta de 5 colores (asignada por orden numérico: Clúster 1 al 5)
+paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
+
+# 2. Extraemos el modelo de Ward ya calculado y cortamos el árbol en K = 5
+hc_ward <- modelos_agnes[["Método de Ward"]]
+hc_ward_hclust <- as.hclust(hc_ward)
+clusters_ward <- cutree(hc_ward_hclust, k = 5)
+
+# 3. Orden real en el que aparecen los clústeres de izquierda a derecha en el árbol
+orden_izq_der <- unique(clusters_ward[hc_ward_hclust$order])
+
+# 4. Dendrograma nativo de R con espacio inferior extra para la leyenda
+par(mar = c(4.5, 4.5, 3, 1), xpd = TRUE)
+plot(
+  hc_ward_hclust,
+  labels = FALSE,
+  hang = -1,
+  main = "Dendrograma Jerárquico (Método de Ward, K = 5)",
+  xlab = "",
+  sub = "",
+  ylab = "Altura (Disimilitud de Gower)",
+  col = "#2C3E50",
+  cex.main = 1.25,
+  cex.lab = 1.05
+)
+
+# 5. Rectángulos coloreados según el número real de cada clúster
+rect.hclust(
+  hc_ward_hclust,
+  k = 5,
+  border = paleta_5[orden_izq_der]
+)
+
+# 6. Leyenda inferior ordenada del Clúster 1 al Clúster 5
+legend(
+  "bottom",
+  inset = c(0, -0.18),
+  legend = paste("Clúster", 1:5),
+  col = paleta_5,
+  lwd = 2.5,
+  horiz = TRUE,
+  bty = "n",
+  cex = 0.95
+)
+```
+
+
+A partir del dendrograma obtenido, extraemos varias observaciones  sobre la estructura de nuestros datos:
+
+* **Estructura jerárquica bien escalonada:** En la parte inferior del árbol (por debajo de una altura de disimilitud de $2,5$) se producen múltiples fusiones rápidas entre estudiantes con perfiles muy similares, mientras que las uniones entre grandes grupos ocurren a alturas notablemente superiores (entre $3,5$ y $7,8$), lo que confirma una separación clara entre los distintos bloques.
+
+* **Dos grandes macro-perfiles en la raíz:** La bifurcación principal situada en la cúspide del árbol (a una altura cercana a $7,8$) divide toda la muestra en dos grandes ramas generales, que a su vez se subdividen de forma limpia en niveles intermedios.
+
+* **Justificación visual del corte en $K = 5$:** Entre las alturas $2,8$ y $3,6$ existe una franja vertical despejada sin fusiones importantes donde el corte horizontal delimita de forma natural los cinco grupos marcados por los rectángulos de colores (azul, rojo, verde, amarillo y morado), antes de que cada rama se fragmente en subgrupos demasiado pequeños. Además, se aprecia que los clústeres cuarto (amarillo) y quinto (morado) presentan una mayor amplitud horizontal, es decir, agrupan un mayor volumen de estudiantes, que el tercer grupo (verde), que resulta más reducido.
+
+* **Justificación visual del corte en $K = 5$:** Entre las alturas $2,8$ y $3,6$ existe una franja vertical despejada sin fusiones importantes donde el corte horizontal delimita de forma natural los cinco grupos marcados por los rectángulos de colores (azul, rojo, verde, amarillo y morado), antes de que cada rama se fragmente en subgrupos demasiado pequeños. Dado que en el eje horizontal cada observación ocupa el mismo espacio, se aprecia visualmente que el bloque amarillo (correspondiente al **Clúster 3** mayoritario) agrupa el mayor volumen de estudiantes, mientras que el bloque verde (**Clúster 2**) constituye el segmento más reducido.
+
+* **Justificación visual del corte en $K = 5$:** Entre las alturas $2,8$ y $3,6$ existe una franja vertical despejada sin fusiones importantes donde el corte horizontal delimita de forma natural los cinco grupos marcados por los rectángulos de colores (azul, amarillo, rojo, verde y morado de izquierda a derecha), antes de que cada rama se fragmente en subgrupos demasiado pequeños. Dado que en el eje horizontal cada observación ocupa exactamente el mismo ancho, se aprecia visualmente que el bloque verde (**Clúster 3**) agrupa el mayor volumen de estudiantes, mientras que el bloque rojo (**Clúster 2**) constituye el segmento más reducido.
+
+
+Generamos una tabla de evaluación interna sobre el dendograma. 
+
+```{r}
+#| message: false
+#| warning: false
+
+sil_ward <- silhouette(clusters_ward, dist_gower)
+sil_ward_sum <- summary(sil_ward)
+
+df_sil_ward <- data.frame(
+  Cluster = paste("Clúster", 1:5),
+  N = as.numeric(table(clusters_ward)),
+  Porcentaje = round(as.numeric(prop.table(table(clusters_ward))) * 100, 1),
+  Silueta_Media = round(sil_ward_sum$clus.avg.widths, 3)
+)
+
+sil_global_ward <- round(sil_ward_sum$avg.width, 3)
+
+df_sil_ward %>%
+  gt() %>%
+  cols_label(
+    Cluster = "Grupo",
+    N = "N.º Estudiantes",
+    Porcentaje = "Peso (%)",
+    Silueta_Media = "Silueta Media"
+  ) %>%
+  cols_align(align = "center", columns = -Cluster) %>%
+  tab_source_note(
+    source_note = paste0("Anchura media de silueta global (Ward, K = 5): ", sil_global_ward)
+  )
+```
+
+Gracias a esta tabla, podemos extraer las siguientes conclusiones: 
+
+* **Distribución de tamaños coherente con el árbol:** El peso porcentual de cada grupo refleja con exactitud las amplitudes horizontales observadas en el dendrograma. El **Clúster 3** (bloque verde) es el perfil mayoritario al concentrar a $943$ estudiantes ($33,2\%$), seguido de forma equilibrada por los Clústeres 4 ($19,2\%$), 5 ($17,7\%$) y 1 ($17,4\%$), mientras que el **Clúster 2** (bloque rojo) representa el segmento minoritario con $353$ estudiantes ($12,4\%$).
+
+* **Cohesión interna diferenciada por grupos:** Todos los clústeres registran valores medios de silueta positivos, situándose la anchura media de silueta global en **$0,141$**. Destaca especialmente el **Clúster 1 ($0,299$)** como el grupo más compacto y homogéneo 
+
+* **Un grupo de transición en frontera (Clúster 2):** El **Clúster 2** presenta una silueta media muy próxima a cero (**$0,007$**). De acuerdo con la interpretación del coeficiente de silueta, este resultado indica que dicho grupo reúne a estudiantes con características intermedias situados en la zona de frontera entre los clústeres principales, un efecto habitual del método de Ward al priorizar la compacidad global de las ramas mayores.
+
+## Comparación entre clustering no jerárquico (PAM) y jerárquico (Ward) 
+<!-- Duda sobre si ponerlo, porque dice de usar ARI que no está en los apuntes, pero pone usar técnicas de clustering -->
+
+Una vez que hemos obtenido las particiones en $K = 5$ grupos mediante ambos enfoques metodológicos, el algoritmo particional PAM  y el método jerárquico aglomerativo de Ward, vamos a contrastar ambas soluciones para evaluar su grado de concordancia y solidez estructural. Dado que las etiquetas numéricas asignadas por cada algoritmo ($1, \dots, 5$) son arbitrarias y no tienen por qué coincidir directamente, cruzamos ambas clasificaciones mediante una tabla de contingencia.
+
+
+```{r}
+#| message: false
+#| warning: false
+
+library(dplyr)
+library(gt)
+
+# 1. Matriz de contingencia 5x5 y total de observaciones
+mat_cruce <- table(PAM = pam_res$clustering, Ward = clusters_ward)
+n_obs <- sum(mat_cruce)
+
+# 2. Formateo de la tabla con totales marginales en gt
+df_cruce <- as.data.frame.matrix(mat_cruce)
+colnames(df_cruce) <- paste0("Ward_", 1:5)
+
+df_cruce <- df_cruce %>%
+  mutate(
+    Cluster_PAM = paste("PAM - Clúster", 1:5),
+    Total_PAM = rowSums(.)
+  ) %>%
+  select(Cluster_PAM, everything())
+
+fila_total <- data.frame(
+  Cluster_PAM = "Total Ward",
+  t(colSums(mat_cruce)),
+  Total_PAM = n_obs
+)
+colnames(fila_total) <- colnames(df_cruce)
+
+df_cruce_final <- bind_rows(df_cruce, fila_total)
+
+df_cruce_final %>%
+  gt() %>%
+  tab_spanner(
+    label = "Clustering Jerárquico (Método de Ward)",
+    columns = starts_with("Ward_")
+  ) %>%
+  cols_label(
+    Cluster_PAM = "Partición PAM",
+    Ward_1 = "Clúster 1",
+    Ward_2 = "Clúster 2",
+    Ward_3 = "Clúster 3",
+    Ward_4 = "Clúster 4",
+    Ward_5 = "Clúster 5",
+    Total_PAM = "Total PAM"
+  ) %>%
+  cols_align(align = "center", columns = -Cluster_PAM) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#EBF5FB"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_body(rows = 6)
+  ) %>%
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_body(columns = c(Cluster_PAM, Total_PAM))
+  )
+```
+
+El cruce de los resultados en esta tabla nos refleja una consistencia considerable entre PAM y Ward, descartando la correspondencia directa en los clústeres 1,4 y 5. Sin embargo, la discrepancia principal aparece en los clústeres 2 y 3 de PAM, los cuales Ward concentra en su clúster 3, 380 y 480 observaciones respectivamente. Como ambos enfoques confirman una estructura global similar pero PAM logra una delimitación más diferenciada entre los grupos, tomamos esta partición como referencia para caracterizar e interpretar los patrones propios de cada uno de los cinco conglomerados. 
+
+## Caracterización, nombrado y validación externa de los perfiles (PAM)
+Paraa ver qué rasgos definen a cada uno de los cinco segmentos formados por el algoritmo PAM, calculamos el tamaño absoluto y relativo (`Peso %`) de cada grupo, los valores promedio en escala original de las cinco variables cuantitativas seleccionadas y la proporción de estudiantes con uso nocturno de redes sociales (`Late_Night_Usage`). Esto nos permite identificar los patrones de comportamiento propios de cada conglomerado y asignarles una etiqueta descriptiva.
+
+```{r}
+#| message: false
+#| warning: false
+
+library(dplyr)
+library(gt)
+
+# Incorporamos la asignación de PAM al conjunto de entrenamiento
+train_pam <- train %>%
+  mutate(Cluster = factor(pam_res$clustering))
+
+# Tabla resumen de perfiles en escala original
+df_perfiles <- train_pam %>%
+  group_by(Cluster) %>%
+  summarise(
+    N = n(),
+    Peso_Pct = round(n() / nrow(train_pam) * 100, 1),
+    Uso_Diario = round(mean(Daily_Usage_Hours, na.rm = TRUE), 2),
+    Horas_Sueno = round(mean(Sleep_Duration_Hours, na.rm = TRUE), 2),
+    Calidad_Sueno = round(mean(Sleep_Quality_Score, na.rm = TRUE), 2),
+    Estres = round(mean(Perceived_Stress_Score, na.rm = TRUE), 2),
+    Salud_Mental = round(mean(Mental_Health_Index, na.rm = TRUE), 2),
+    Uso_Nocturno_Pct = round(mean(Late_Night_Usage == "Sí", na.rm = TRUE) * 100, 1),
+    .groups = "drop"
+  ) %>%
+  mutate(Cluster = paste("Clúster", Cluster))
+
+df_perfiles %>%
+  gt() %>%
+  cols_label(
+    Cluster = "Grupo",
+    N = "N",
+    Peso_Pct = "Peso (%)",
+    Uso_Diario = "Uso Diario (h)",
+    Horas_Sueno = "Sueño (h)",
+    Calidad_Sueno = "Calidad Sueño",
+    Estres = "Estrés",
+    Salud_Mental = "Salud Mental",
+    Uso_Nocturno_Pct = "Uso Nocturno (%)"
+  ) %>%
+  cols_align(align = "center", columns = -Cluster) %>%
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_body(columns = Cluster)
+  )
+```
+
+En la tabla podemos ver que el tamaño de las segmentaciones oscilan entre el $16,1\%$ y el $22,3\%$ del alumnado y existe una gran diferencia entre tres grandes bloques. 
+
+* **Perfiles saludables de bajo consumo (Clústeres 2 y 3):** 
+Estos dos clúesteres son los que presentan un menor uso diario (en torno a $3,90\text{ h}$), mayor horas de sueño con más de $7,2\text{ h}$, alta calidad de descanso ($2,92$–$2,93$), bajo estrés ($\approx 10,3$) y el mejor índice de salud mental ($86,17$). La diferencia clave que separa los separa es el hábito nocturno, el Clúster 3 presenta un $0,0\%$ de uso nocturno y el 2 registra un $13,3\%$ de conexión ocasional por la noche. 
+
+* **Perfiles intermedios con uso nocturno generalizado (Clústeres 1 y 4):** El Clúster 1 agrupa a estudiantes con un consumo diario moderado ($4,67\text{ h}$) y buen descanso ($6,97\text{ h}$), pero con un $100\%$ de uso nocturno de redes sociales.El Clúster 4 muestra un desgaste intermedio-alto, elevando el uso diario a $5,69\text{ h}$, con un $92,6\%$ de uso nocturno, reduciendo el sueño a $6,51\text{ h}$ y aumentando el estrés hasta $14,53$[cite: 12].
+* **Perfil de sobreexposición digital y alto desgaste (Clúster 5):** Aunque es el grupo menos numeroso ($16,1\%$), representa el extremo crítico de la muestra. Alcanza una media de $9,13\text{ h}$ diarias de uso con un $89,0\%$ en horario nocturno, sufre una fuerte privación y mala calidad de sueño ($5,20\text{ h}$ y puntuación de $1,26$) y dispara el estrés percibido hasta $22,65$, desplomando su índice de salud mental a $61,27$.
+
+### Nombrado de los perfiles identificados {.unnumbered}
+A partir de las observaciones recogidas en la tabla anterior, vamos a asignar a cada conglomerado una etiqueta descriptiva que sintetiza su patrón de comportamiento. 
+
+* **Clúster 1 — Usuarios moderados con conexión nocturna habitual** 
+* **Clúster 2 — Perfil saludable con uso nocturno ocasional** 
+* **Clúster 3 — Perfil saludable sin conexión nocturna** 
+* **Clúster 4 — Desgaste digital moderado-alto** 
+* **Clúster 5 — Sobreexposición digital y alto desgaste psicológico** 
+
+### Visualización comparativa de los perfiles estandarizados  {.unnumbered}
+El siguiente gráfico nos permite visualizar las cinco tipologías de estudiantes en una misma escala común, estandarizamos las variables cuantitativas a media $0$ y desviación típica $1$ ($Z\text{-score}$) y representamos el perfil promedio de cada clúster de PAM. Dado que la estandarización numérica se aplica únicamente a los predictores continuos, esta representación permite comparar directamente el comportamiento de cada segmento en las dimensiones de exposición digital, descanso y bienestar psicológico respecto a la media global de la muestra, excluyendo el uso nocturno. 
+
+```{r}
+#| fig-width: 9.5
+#| fig-height: 5.2
+#| message: false
+#| warning: false
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Paleta de 5 colores unificada con el capítulo de clustering
+paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
+
+vars_num_pam <- c(
+  "Daily_Usage_Hours",
+  "Sleep_Duration_Hours",
+  "Sleep_Quality_Score",
+  "Perceived_Stress_Score",
+  "Mental_Health_Index"
+)
+
+# Nombres descriptivos asignados a cada clúster
+etiquetas_clusters <- c(
+  "1" = "C1: Moderados con uso nocturno",
+  "2" = "C2: Saludables (nocturno ocasional)",
+  "3" = "C3: Saludables sin uso nocturno",
+  "4" = "C4: Desgaste moderado-alto",
+  "5" = "C5: Sobreexposición y alto desgaste"
+)
+
+# Estandarizamos en train y calculamos las medias por clúster
+df_plot_perfiles <- train %>%
+  mutate(Cluster = factor(pam_res$clustering)) %>%
+  mutate(across(all_of(vars_num_pam), ~ as.numeric(scale(.)))) %>%
+  group_by(Cluster) %>%
+  summarise(across(all_of(vars_num_pam), mean, na.rm = TRUE), .groups = "drop") %>%
+  pivot_longer(
+    cols = all_of(vars_num_pam),
+    names_to = "Variable",
+    values_to = "Media_Z"
+  ) %>%
+  mutate(
+    Cluster_Label = factor(
+      Cluster,
+      levels = as.character(1:5),
+      labels = etiquetas_clusters
+    ),
+    Variable = factor(
+      Variable,
+      levels = vars_num_pam,
+      labels = c(
+        "Uso Diario (h)",
+        "Horas de Sueño",
+        "Calidad del Sueño",
+        "Estrés Percibido",
+        "Salud Mental"
+      )
+    )
+  )
+
+ggplot(df_plot_perfiles, aes(x = Variable, y = Media_Z, group = Cluster_Label, color = Cluster_Label)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#7F8C8D", linewidth = 0.8) +
+  geom_line(linewidth = 1.15) +
+  geom_point(size = 3.2) +
+  scale_color_manual(values = paleta_5) +
+  labs(
+    title = "Perfiles Estandarizados por Clúster (Algoritmo PAM, K = 5)",
+    x = "Indicador Evaluado",
+    y = "Media Estandarizada (Z-score)",
+    color = NULL
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5, size = 14),
+    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5),
+    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.text.x = element_text(face = "bold", size = 10.5),
+    legend.position = "bottom",
+    legend.text = element_text(size = 9.5),
+    panel.grid.minor = element_blank()
+  ) +
+  guides(color = guide_legend(nrow = 2, byrow = TRUE))
+```
+
+Esta representación gráfica confirma los patrones observados previamente en la tabla de caracterización. Se aprecia con claridad cómo el Clúster 5 se dispara por encima de una desviación típica en uso diario y estrés percibido y se desploma  en los indicadores de descanso y salud mental. Por otro lado, aunque los Clústeres 2 y 3 aparecen superpuestos a lo largo de todo el recorrido cuantitativo, lo que a simple vista podría sugerir que conforman un mismo perfil, la diferencia entre ambos se debe a la variable categórica `Late_Night_Usage`, la cual no queda recogida en este gráfico estandarizado pero sí pudimos identificar en la tabla anterior.
+
+## Validación externa frente al rendimiento académico (`target`)
+Finalmente, evaluamos la utilidad real y la coherencia externa de la segmentación no supervisada cruzando los cinco clústeres obtenidos mediante PAM con la variable objetivo (`target`), la cual permaneció completamente aislada durante el cálculo de las distancias de Gower y la formación de los grupos. Mediante una tabla de frecuencias relativas condicionadas por clúster, un gráfico de barras apiladas y la prueba de independencia de Chi-cuadrado ($\chi^2$), comprobamos si las tipologías de hábitos descubiertas sin supervisión discriminan de forma significativa el rendimiento académico de los estudiantes.
+
+```{r}
+#| message: false
+#| warning: false
+
+# 1. Ejecutar el test Chi-cuadrado entre los 5 clústeres de PAM y el target
+test_chi_ext <- chisq.test(table(pam_res$clustering, train$target))
+
+# 2. Renderizar exactamente con la misma función y estética del EDA
+mostrar_test(test_chi_ext, "Clúster (PAM, K = 5) vs. Target")
+```
+
+
+```{r}
+#| fig-width: 10
+#| fig-height: 5.5
+#| message: false
+#| warning: false
+
+
+
+# 1. Asignar los clústeres de PAM al conjunto de entrenamiento
+train_val_ext <- train %>%
+  mutate(Cluster_Num = as.character(pam_res$clustering))
+
+
+# 3. Calcular porcentajes internos y el N de cada conglomerado
+df_plot_ext <- train_val_ext %>%
+  count(Cluster_Num, target) %>%
+  group_by(Cluster_Num) %>%
+  mutate(
+    N_cluster = sum(n),
+    Porcentaje = n / N_cluster
+  ) %>%
+  ungroup() %>%
+  mutate(
+    Etiqueta_X = case_when(
+      Cluster_Num == "1" ~ paste0("C1: Moderados\n(uso nocturno)\n[n = ", N_cluster, "]"),
+      Cluster_Num == "2" ~ paste0("C2: Saludables\n(nocturno ocasional)\n[n = ", N_cluster, "]"),
+      Cluster_Num == "3" ~ paste0("C3: Saludables\n(sin uso nocturno)\n[n = ", N_cluster, "]"),
+      Cluster_Num == "4" ~ paste0("C4: Desgaste\nmoderado-alto\n[n = ", N_cluster, "]"),
+      Cluster_Num == "5" ~ paste0("C5: Sobreexposición\ny alto desgaste\n[n = ", N_cluster, "]")
+    ),
+    Etiqueta_X = factor(Etiqueta_X, levels = unique(Etiqueta_X[order(Cluster_Num)]))
+  )
+
+# 4. Gráfico de barras agrupadas (lado a lado) con porcentajes y n
+ggplot(df_plot_ext, aes(x = Etiqueta_X, y = Porcentaje, fill = target)) +
+  geom_col(
+    position = position_dodge(width = 0.78),
+    width = 0.7,
+    color = "#1C2833"
+  ) +
+  geom_text(
+    aes(label = paste0(round(Porcentaje * 100, 1), "%")),
+    position = position_dodge(width = 0.78),
+    vjust = -0.45,
+    fontface = "bold",
+    size = 3.6,
+    color = "#1C2833"
+  ) +
+  scale_y_continuous(
+    labels = percent_format(accuracy = 1),
+    limits = c(0, 1.08),
+    breaks = seq(0, 1, 0.25)
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Rendimiento_bajo_medio" = "#E57373",
+      "Rendimiento_alto"       = "#64B5F6"
+    ),
+    labels = c("Rendimiento Bajo / Medio", "Rendimiento Alto"),
+    name = "Rendimiento Académico"
+  ) +
+  labs(
+    title = "Validación Externa: Rendimiento Académico por Clúster (PAM, K = 5)",
+    x = "Conglomerado Identificado y Tamaño Muestral (n)",
+    y = "Porcentaje dentro del Clúster"
+  ) +
+  theme_minimal(base_size = 11.5) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5, size = 14),
+    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5, margin = margin(b = 10)),
+    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.text.x = element_text(face = "bold", size = 9.5, color = "#1C2833"),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold"),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+```
+
+
+Los resultados de la validación externa confirman la validez del agrupamiento no supervisado realizado mediante PAM ($K = 5$). El contraste de independencia de Chi-cuadrado arroja un estadístico $\chi^2 = 436,21$ con $4$ grados de libertad y un $p\text{-valor} < 2,2 \times 10^{-16}$, lo que demuestra que los perfiles descubiertos sin utilizar la variable objetivo discriminan de forma altamente significativa el rendimiento académico. 
+
+Podemos decir que la segmentación resultante es altamente **coherente e interpretable**:
+
+* **Gradación realista de hábitos y desempeño:** Los cinco grupos ordenan de forma natural a los estudiantes según su equilibrio digital y descanso. Destaca la capacidad del modelo para distinguir entre perfiles saludables con y sin conexión nocturna (`C2` y `C3`), y para aislar un perfil intermedio (`C1`) donde, aunque el descanso sigue siendo moderado, el hábito generalizado de conectarse por la noche hace que las calificaciones se repartan a casi partes iguales entre el rendimiento alto ($49,1\%$) frente al bajo/medio ($50,9\%$). 
+
+* **Identificación precisa del grupo crítico:** El Clúster 5 delimita nítidamente el perfil de mayor deterioro digital y psicológico, donde el exceso de uso diario, la falta de sueño y el alto estrés coinciden casi por completo con el bajo rendimiento escolar.
+
+Gracias a estos resultados podemos ver que las variables seleccionadas en el análisis exploratorio contienen información relevante y bien estructurada para distinguir los distintos niveles de rendimiento académico. Por lo que, esperamos que en el siguiente paso, el aprendizaje supervisado, los clasificadores contarán con relaciones claras y estructuradas para predecir el rendimiento académico con exito. 
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
