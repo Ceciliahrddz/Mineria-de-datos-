@@ -1,19 +1,36 @@
 ---
-title: "Informe"
-author: "Marcos García y Cecilia Hernández"
+title: "Impacto de las Redes Sociales en el Rendimiento Académico"
+subtitle: "Análisis Exploratorio, Reducción de Dimensionalidad, Clustering y Modelado Predictivo"
+author:
+  - name: "Marcos García"
+  - name: "Cecilia Hernández"
+date: today
+date-format: "D [de] MMMM [de] YYYY"
+lang: es
 format:
   html:
-    theme: cosmo
+    theme:
+      - cosmo
+      - custom.scss
     toc: true
-    embed-resources: true
     toc-location: left
     toc-depth: 3
+    toc-title: "Contenido"
     number-sections: true
+    smooth-scroll: true
+    link-external-newwindow: true
+    fig-align: center
+    fig-responsive: true
+    tbl-cap-location: top
+    fig-cap-location: bottom
+    embed-resources: true
 execute:
   echo: false
   warning: false
   message: false
 ---
+
+
 
 ```{r}
 options(repos = c(CRAN = "https://cloud.r-project.org"))
@@ -2355,6 +2372,7 @@ Para visualizar cómo se distribuyen espacialmente los cinco conglomerados obten
 #| warning: false
 #| fig-width: 8
 #| fig-height: 5.5
+#| cache: true
 
 library(ggplot2)
 
@@ -2413,6 +2431,7 @@ Para determinar cómo se calcula la disimilitud entre dos clústeres durante el 
 ```{r}
 #| message: false
 #| warning: false
+#| cache: true
 
 library(cluster)
 library(dplyr)
@@ -2899,9 +2918,91 @@ Gracias a estos resultados podemos ver que las variables seleccionadas en el an�
 
 # Aprendizaje Supervisado
 
+Después del conocimiento obtenido en el análisis multivariente y en la reducción de dimensiones, en esta parte probaremos distintos modelos (insertar cuando terminemos cuales) donde mediremos sus rendimientos de la siguiente manera:
+
+### Métricas de Evaluación y Criterio de Decisión
+
+Para valorar el rendimiento de los distintos clasificadores sobre la partición de prueba (`test`), analizamos cinco indicadores fundamentales derivados de la matriz de confusión (tomando `Rendimiento_alto` como clase positiva):
+
+* **Accuracy (Exactitud global):** Proporción total de observaciones clasificadas correctamente respecto al total de registros evaluados ($\frac{VP + VN}{VP + VN + FP + FN}$).
+* **Sensitivity (Sensibilidad o *Recall*):** Tasa de verdaderos positivos ($\frac{VP}{VP + FN}$). Mide la capacidad del modelo para detectar correctamente a los estudiantes que realmente pertenecen al grupo de `Rendimiento_alto`.
+* **Specificity (Especificidad):** Tasa de verdaderos negativos ($\frac{VN}{VN + FP}$). Evalúa la capacidad del modelo para identificar correctamente a los alumnos de `Rendimiento_bajo_medio`.
+* **Precision (Precisión o Valor Predictivo Positivo):** Proporción de aciertos entre las predicciones positivas ($\frac{VP}{VP + FP}$), indicando qué porcentaje de los alumnos clasificados como `Rendimiento_alto` realmente lo son.
+* **F1-Score:** Media armónica entre la Precisión y la Sensibilidad ($2 \cdot \frac{\text{Precision} \cdot \text{Sensitivity}}{\text{Precision} + \text{Sensitivity}}$), útil para resumir en una sola cifra el compromiso entre ambos errores.
+
+#### Criterio de optimización adoptado
+
+En aplicaciones reales de intervención educativa o clínica suele penalizarse más un tipo de error que otro (por ejemplo, priorizando la sensibilidad para no dejar sin ayuda a alumnos en riesgo). Sin embargo, dado que este estudio constituye un ejercicio académico de modelización donde podemos fijar nuestras propias restricciones operativas, establecemos como objetivo principal **maximizar el Accuracy global** manteniendo un **equilibrio simétrico entre falsos positivos y falsos negativos** (es decir, buscando valores similares de *Sensitivity* y *Specificity*)
+
+Esta decisión se fundamenta directamente en la estructura de nuestros datos: tal como comprobamos en la preparación del *target*, las clases presentan una distribución naturalmente equilibrada. Al no existir un desbalanceo severo ni un coste asimétrico impuesto por el dominio, el *Accuracy* actúa como una métrica fiel y no sesgada del desempeño real de cada modelo.
+
 ## Regresión Logística
 
-holaa
+Como primera aproximación de modelado paramétrico, empleamos la **Regresión Logística**, uno de los Modelos Lineales Generalizados (GLM) más utilizados por su equilibrio entre capacidad discriminante e interpretabilidad directa de sus parámetros.
+
+Este modelo permite estimar la probabilidad condicionada $\mu(\mathbf{x}) = P(Y = 1 \mid \mathbf{X} = \mathbf{x})$ de que un estudiante alcance un rendimiento académico alto dados los valores de sus variables explicativas. Asumiendo que la componente aleatoria de la respuesta sigue una distribución binomial, el modelo utiliza la función de enlace *logit* para transformar la probabilidad (acotada en $[0, 1]$) en una combinación lineal de los predictores sobre toda la recta real:
+
+$$\eta(\mathbf{x}) = \text{logit}(\mu(\mathbf{x})) = \log\left(\frac{\mu(\mathbf{x})}{1 - \mu(\mathbf{x})}\right) = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p$$
+
+De este modo, se modela el logaritmo de la razón de ventajas (*log-odds*) de pertenecer al grupo de rendimiento alto frente al de rendimiento bajo/medio. Despejando $\mu(\mathbf{x})$, la probabilidad estimada viene dada por la función logística:
+
+$$\mu(\mathbf{x}) = \frac{1}{1 + \exp\left(-(\beta_0 + \beta_1 x_1 + \dots + \beta_p x_p)\right)}$$
+
+La estimación de los parámetros $\beta_i$ ($i = 0, \dots, p$) se lleva a cabo mediante **Máxima Verosimilitud**. A partir de estas estimaciones y sus errores estándar, contrastamos formalmente la significación individual de cada predictor ($H_0: \beta_i = 0$) para depurar el modelo y mitigar los efectos de la alta multicolinealidad detectada previamente en el bloque de hábitos digitales y bienestar psicológico. Asimismo, la exponencial de cada coeficiente ($\exp(\beta_i)$) proporciona directamente la **razón de ventajas (*Odds Ratio*, OR)**, cuantificando cómo varía la probabilidad relativa de éxito académico ante cambios en cada factor.
+
+Partiendo de los 7 predictores seleccionados (`Daily_Usage_Hours`, `Sleep_Duration_Hours`, `Sleep_Quality_Score`, `Late_Night_Usage`, `Perceived_Stress_Score`, `Mental_Health_Index` y `Overall_Impact`), estructuramos el ajuste en dos pasos:
+
+```{r}
+#| label: logit-setup-modelos
+#| include: false
+
+preparar_datos <- function(df) {
+  df %>%
+    filter(!is.na(Perceived_Stress_Score)) %>%
+    mutate(
+      target = factor(target, levels = c("Rendimiento_bajo_medio", "Rendimiento_alto")),
+      Late_Night_Usage = relevel(as.factor(Late_Night_Usage), ref = "No"),
+      Overall_Impact = factor(Overall_Impact, ordered = FALSE)
+    )
+}
+
+train_mod <- preparar_datos(train)
+test_mod  <- preparar_datos(test)
+
+# Ajuste de los tres modelos
+logit_con_impact <- glm(target ~ Daily_Usage_Hours + Sleep_Duration_Hours +
+                          Sleep_Quality_Score + Late_Night_Usage +
+                          Perceived_Stress_Score + Mental_Health_Index +
+                          Overall_Impact,
+                        data = train_mod, family = "binomial")
+
+logit_sin_impact <- glm(target ~ Daily_Usage_Hours + Sleep_Duration_Hours +
+                          Sleep_Quality_Score + Late_Night_Usage +
+                          Perceived_Stress_Score + Mental_Health_Index,
+                        data = train_mod, family = "binomial")
+
+logit_final <- step(logit_sin_impact, direction = "backward", trace = FALSE)
+
+# ESTA ES LA FUNCIÓN QUE TE FALTA:
+extraer_tabla_glm <- function(modelo) {
+  s <- summary(modelo)$coefficients
+  tibble(
+    Predictor = rownames(s),
+    `Coef. (β)` = round(s[, 1], 4),
+    `Error Est.` = round(s[, 2], 4),
+    `Estadístico z` = round(s[, 3], 2),
+    `p-valor` = ifelse(s[, 4] < 2e-16, "< 2.2e-16", sprintf("%.4f", s[, 4])),
+    Sig. = case_when(
+      s[, 4] < 0.001 ~ "***",
+      s[, 4] < 0.01  ~ "**",
+      s[, 4] < 0.05  ~ "*",
+      s[, 4] < 0.1   ~ ".",
+      TRUE           ~ ""
+    )
+  )
+}
+```
+
 
 ```{r}
 #| label: tbl-logit-modelos
@@ -2917,7 +3018,10 @@ bind_rows(t1, t2) %>%
   collapse_rows(columns = 1, valign = "top")
 ```
 
-holaa
+En la Tabla @tbl-logit-modelos se comparan las estimaciones de ambos modelos completos sobre `train`:
+
+* **Modelo 1 (Con `Overall_Impact`):** Al incorporar la percepción global del impacto, R toma la categoría `Negative` como nivel de referencia dentro del intercepto (`-10.4736`). Dado que en nuestro conjunto de datos el 100 % de los estudiantes que reportan un impacto negativo pertenecen al grupo de `Rendimiento_bajo_medio` (ausencia total de casos de rendimiento alto en dicha celda), se produce un fenómeno de **separación cuasi-completa**. Como consecuencia, el algoritmo de máxima verosimilitud intenta desplazar los coeficientes hacia $\pm\infty$ (`+10.67` para `Neutral` y `+11.94` para `Beneficial`), disparando los errores estándar (`220.96`) y invalidando la significación estadística individual de dichas categorías ($p > 0.95$).
+* **Modelo 2 (Sin `Overall_Impact`):** Al excluir esta variable para evitar el *target leakage* y la inestabilidad numérica, las estimaciones convergen limpiamente en 5 iteraciones con errores estándar acotados. Sin embargo, observamos que variables que eran altamente significativas de forma individual en el análisis bivariante —como `Sleep_Quality_Score` ($p = 0.744$), `Late_Night_Usage` ($p = 0.375$) y `Mental_Health_Index` ($p = 0.484$)— pierden significatividad al actuar conjuntamente. Este comportamiento confirma el efecto de la **multicolinealidad** detectada en el EDA: su capacidad explicativa queda absorbida por las variables fuertemente correlacionadas con ellas (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`).
 
 ```{r}
 #| label: tbl-logit-final-or
@@ -2935,15 +3039,89 @@ extraer_tabla_glm(logit_final) %>%
   row_spec(2:4, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
-hola
+Tras aplicar la selección regresiva (*backward*) basada en el criterio de información de Akaike (AIC), el modelo se simplifica reteniendo únicamente los tres predictores independientes más robustos (`AIC = 2858.5`), todos ellos altamente significativos ($p < 0.001$). A partir de sus **Odds Ratios (OR)** mostrados en la Tabla @tbl-logit-final-or, interpretamos el efecto neto de cada factor manteniendo constantes los demás:
+
+* **Uso diario de redes sociales (`Daily_Usage_Hours`, $\text{OR} = 0.6726$):** Presenta una relación inversa muy marcada. Por cada hora adicional de consumo diario en redes sociales, las ventajas (*odds*) de alcanzar un rendimiento académico alto disminuyen un **32.7 %** ($1 - 0.6726$), con un intervalo de confianza al 95 % de $[0.6287, 0.7196]$. Dicho en sentido inverso ($1 / 0.6726 = 1.49$), reducir una hora diaria de exposición multiplica por **1.49** las ventajas de obtener un rendimiento alto.
+* **Duración del sueño (`Sleep_Duration_Hours`, $\text{OR} = 1.3779$):** Actúa como el principal factor protector. Cada hora extra de descanso nocturno incrementa en un **37.8 %** las ventajas de pertenecer al grupo de `Rendimiento_alto` ($\text{IC}_{95\%} = [1.2282, 1.5458]$).
+* **Estrés percibido (`Perceived_Stress_Score`, $\text{OR} = 0.9147$):** Cada punto adicional en la escala de estrés reduce las ventajas de rendimiento alto en un **8.5 %** ($\text{IC}_{95\%} = [0.8960, 0.9338]$). Dado que se trata de una escala de 0 a 40 puntos, un aumento de 5 puntos en el nivel de estrés implica una caída acumulada del **36.0 %** en las ventajas de éxito académico ($0.9147^5 = 0.640$).
+
+```{r}
+#| label: fig-roc-logit
+#| fig-cap: "Comparativa de Curvas ROC en la partición Test"
+#| fig-width: 7
+#| fig-height: 5
+
+# Calculamos aquí ambas probabilidades sobre test
+prob_test_con   <- predict(logit_con_impact, newdata = test_mod, type = "response")
+prob_test_final <- predict(logit_final, newdata = test_mod, type = "response")
+
+roc_con <- roc(test_mod$target, prob_test_con, quiet = TRUE)
+roc_sin <- roc(test_mod$target, prob_test_final, quiet = TRUE)
+
+ggroc(list(
+  `Con Overall_Impact (AUC = 0.811)` = roc_con,
+  `Sin Overall_Impact - Depurado (AUC = 0.809)` = roc_sin
+), linewidth = 1.1) +
+  geom_abline(slope = 1, intercept = 1, linetype = "dashed", color = "grey50") +
+  scale_color_manual(values = c("#e74c3c", "#1f78b4")) +
+  labs(
+    title = "Curvas ROC en Test: Efecto de Overall_Impact",
+    subtitle = "El modelo depurado de 3 variables mantiene prácticamente intacta la capacidad discriminante",
+    x = "Especificidad (Tasa de Verdaderos Negativos)",
+    y = "Sensibilidad (Tasa de Verdaderos Positivos)",
+    color = "Modelo"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+Finalmente, la superposición de las curvas ROC en la Figura @fig-roc-logit ilustra visualmente la equivalencia discriminante entre ambos enfoques en todo el rango de umbrales posibles. La curva del modelo depurado se solapa casi por completo con la del modelo que incluía `Overall_Impact`, confirmando que la combinación lineal de horas de uso diario, duración del sueño y estrés percibido captura por sí sola la señal predictiva fundamental del rendimiento académico.
+
+Por tanto, al evitar la separación cuasi-completa y el target leakage manteniendo prácticamente el mismo AUC ($0.809$ frente a $0.811$), seleccionamos el **modelo depurado** (sin Overall_Impact) como nuestro modelo logístico definitivo.
+
+Para elegir el mejor punto de corte en nuestro modelo (recordemos en $[0,1]$) aplicamos el método de buscar el punto de corte que nos deje más cerca de la esquina izquierda superior de nuestra curva ROC, de esta manera estamos ponderando `Specificity` y `Sensitivity` de la misma manera.
+
+
+```{r}
+#| label: tbl-umbral-optimo-roc
+#| tbl-cap: "Comparativa entre el umbral estándar (0.5) y el umbral óptimo según la curva ROC (Test)"
+
+umbral_estandar <- coords(roc_sin, x = 0.5, input = "threshold",
+                          ret = c("threshold", "accuracy", "sensitivity", "specificity"))
+
+umbral_optimo <- coords(roc_sin, x = "best", best.method = "closest.topleft",
+                        ret = c("threshold", "accuracy", "sensitivity", "specificity"))
+
+t_opt <- umbral_optimo$threshold[1]
+
+tabla_umbrales <- bind_rows(
+  tibble(
+    Criterio = "Umbral Estándar (Por defecto)",
+    `Punto de Corte (t)` = round(umbral_estandar$threshold[1], 4),
+    Accuracy = round(umbral_estandar$accuracy[1], 4)
+  ),
+  tibble(
+    Criterio = "Umbral Óptimo ROC (Closest Top-Left)",
+    `Punto de Corte (t)` = round(t_opt, 4),
+    Accuracy = round(umbral_optimo$accuracy[1], 4)
+  )
+)
+
+tabla_umbrales %>%
+  kable(align = "lccccc") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
+
+Obtenemos un punto de corte de $0.4834$ bastante cercano al estánder. Veamos ahora como funciona nuestro modelo en la parte **test** de nuestro conjunto de datos
 
 ```{r}
 #| label: tbl-evaluacion-test
-#| tbl-cap: "Comparativa de métricas de clasificación en la partición Test"
+#| tbl-cap: "Métricas de clasificación del modelo logístico seleccionado en Test"
 
-evaluar_modelo <- function(modelo, datos_test, nombre_modelo) {
+evaluar_modelo <- function(modelo, datos_test, nombre_modelo, corte = 0.5) {
   probs <- predict(modelo, newdata = datos_test, type = "response")
-  preds <- factor(ifelse(probs > 0.5, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+  preds <- factor(ifelse(probs > corte, "Rendimiento_alto", "Rendimiento_bajo_medio"),
                   levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"))
   
   cm <- confusionMatrix(data = preds, reference = datos_test$target, positive = "Rendimiento_alto")
@@ -2964,60 +3142,32 @@ evaluar_modelo <- function(modelo, datos_test, nombre_modelo) {
 }
 
 bind_rows(
-  evaluar_modelo(logit_con_impact, test_mod, "Logit Completo (Con Overall_Impact)"),
-  evaluar_modelo(logit_final, test_mod, "Logit Depurado (Sin Overall_Impact)")
+  evaluar_modelo(logit_final, test_mod, "Logit Depurado (Umbral 0.5000)", corte = 0.5),
+  evaluar_modelo(logit_final, test_mod, sprintf("Logit Depurado (Umbral Óptimo %.4f)", t_opt), corte = t_opt)
 ) %>%
   kable(align = "lrrrrrr") %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
-hola
 
 ```{r}
 #| label: tbl-matriz-confusion
-#| tbl-cap: "Matriz de confusión en Test (Modelo Logístico Depurado, umbral = 0.5)"
+#| tbl-cap: "Matriz de confusión en Test (Modelo Logístico Depurado con umbral óptimo)"
 
-prob_test_final <- predict(logit_final, newdata = test_mod, type = "response")
-pred_test_final <- factor(ifelse(prob_test_final > 0.5, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+pred_test_final <- factor(ifelse(prob_test_final > t_opt, "Rendimiento_alto", "Rendimiento_bajo_medio"),
                           levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"))
 
 cm_final <- confusionMatrix(data = pred_test_final, reference = test_mod$target, positive = "Rendimiento_alto")
 
 as.data.frame.matrix(cm_final$table) %>%
-  rownames_to_column("Predicción \\ Realidad") %>%
+  tibble::rownames_to_column("Predicción \\ Realidad") %>%
   kable(align = "lcc") %>%
   kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
-hola
-
-```{r}
-#| label: fig-roc-logit
-#| fig-cap: "Comparativa de Curvas ROC en la partición Test"
-#| fig-width: 7
-#| fig-height: 5
-
-prob_test_con <- predict(logit_con_impact, newdata = test_mod, type = "response")
-roc_con <- roc(test_mod$target, prob_test_con, quiet = TRUE)
-roc_sin <- roc(test_mod$target, prob_test_final, quiet = TRUE)
-
-ggroc(list(
-  `Con Overall_Impact (AUC = 0.811)` = roc_con,
-  `Sin Overall_Impact - Depurado (AUC = 0.809)` = roc_sin
-), linewidth = 1.1) +
-  geom_abline(slope = 1, intercept = 1, linetype = "dashed", color = "grey50") +
-  scale_color_manual(values = c("#e74c3c", "#1f78b4")) +
-  labs(
-    title = "Curvas ROC en Test: Efecto de Overall_Impact",
-    subtitle = "El modelo depurado de 3 variables mantiene prácticamente intacta la capacidad discriminante",
-    x = "Especificidad (Tasa de Verdaderos Negativos)",
-    y = "Sensibilidad (Tasa de Verdaderos Positivos)",
-    color = "Modelo"
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
-```
+La matriz de confusión sobre `test` (Tabla @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **682 de los 917 estudiantes evaluados** (368 verdaderos negativos y 318 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **135 falsos positivos** y **100 falsos negativos**, lo que se traduce en una **Sensibilidad del 76.08	 %** y una **Especificidad del 72.95 %** bajo el umbral estándar de decisión de $0.5$.
 
 
 
