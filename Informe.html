@@ -40,19 +40,31 @@ ul.task-list li input[type="checkbox"] {
 <link href="Informe_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="Informe_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="Informe_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="Informe_files/libs/bootstrap/bootstrap-c2e55264ed47ce3b2e0326a2269f9400.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="Informe_files/libs/bootstrap/bootstrap-62e2d20df198e8a01bb734742f2e28cf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <link href="Informe_files/libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+
 <script src="Informe_files/libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
 <link href="Informe_files/libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
+
 <script src="Informe_files/libs/datatables-binding-0.34.0/datatables.js"></script>
+
 <script src="Informe_files/libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+
 <link href="Informe_files/libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+
 <link href="Informe_files/libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
+
 <script src="Informe_files/libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+
 <link href="Informe_files/libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+
 <script src="Informe_files/libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+
 <script src="Informe_files/libs/kePrint-0.0.1/kePrint.js"></script>
+
 <link href="Informe_files/libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -185,6 +197,10 @@ window.Quarto = {
   </ul></li>
   <li><a href="#validación-externa-frente-al-rendimiento-académico-target" id="toc-validación-externa-frente-al-rendimiento-académico-target" class="nav-link" data-scroll-target="#validación-externa-frente-al-rendimiento-académico-target"><span class="header-section-number">11.6</span> Validación externa frente al rendimiento académico (<code>target</code>)</a></li>
   </ul></li>
+  <li><a href="#aprendizaje-supervisado" id="toc-aprendizaje-supervisado" class="nav-link" data-scroll-target="#aprendizaje-supervisado"><span class="header-section-number">12</span> Aprendizaje Supervisado</a>
+  <ul class="collapse">
+  <li><a href="#regresión-logística" id="toc-regresión-logística" class="nav-link" data-scroll-target="#regresión-logística"><span class="header-section-number">12.1</span> Regresión Logística</a></li>
+  </ul></li>
   <li><a href="#uso-de-inteligencia-artificial" id="toc-uso-de-inteligencia-artificial" class="nav-link" data-scroll-target="#uso-de-inteligencia-artificial">Uso de Inteligencia Artificial</a>
   <ul class="collapse">
   <li><a href="#tareas-desarrolladas-e-integración-en-el-flujo-de-trabajo" id="toc-tareas-desarrolladas-e-integración-en-el-flujo-de-trabajo" class="nav-link" data-scroll-target="#tareas-desarrolladas-e-integración-en-el-flujo-de-trabajo">Tareas desarrolladas e integración en el flujo de trabajo</a></li>
@@ -271,8 +287,8 @@ window.Quarto = {
 <p>A continuación, se presenta una tabla interactiva con una vista preliminar de los datos. Esta herramienta permite explorar las primeras filas de forma dinámica, facilitando la verificación inicial de los tipos de variables, la detección de posibles valores ausentes y la comprensión general de la estructura del dataset antes de proceder con los análisis estadísticos y los modelos.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-a5197e346262ea674300" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-a5197e346262ea674300">{"x":{"filter":"none","vertical":false,"caption":"<caption>Vista interactiva de los datos<\/caption>","data":[["1","2","3","4","5","6","7","8","9","10"],["STU_2024000","STU_2024001","STU_2024002","STU_2024003","STU_2024004","STU_2024005","STU_2024006","STU_2024007","STU_2024008","STU_2024009"],[19,19,17,16,17,16,20,19,18,18],["Female","Female","Female","Female","Male","Male","Male","Female","Female","Female"],["Undergraduate","Undergraduate","High School","High School","High School","High School","Undergraduate","Undergraduate","Undergraduate","Undergraduate"],["Snapchat","Instagram","TikTok","YouTube","LinkedIn","TikTok","TikTok","TikTok","YouTube","Reddit"],[7.5,4.6,10.9,6,3.3,6.2,5.6,1.2,3.3,4.7],[1.5,1.3,1.7,2.3,2.6,1.6,1.8,2.4,1.8,1.7],["Smartphone","Smartphone","Smartphone","Tablet","Smartphone","Smartphone","Smartphone","Smartphone","Smartphone","Smartphone"],[5.9,7.9,5.2,7.6,7.6,5.9,8.300000000000001,8.1,6.4,7.9],[2,3,1,4,4,1,3,5,2,2],["Sí","Sí","Sí","Sí","Sí","No","No","No","No","No"],["Always","Sometimes","Frequently","Sometimes","Never","Rarely","Sometimes","Always","Frequently","Frequently"],[20,17,18,15,16,10,10,6,23,6],[73,90,70,82,84,66,88,95,88,96],[2.73,3.21,3,3.42,3.41,3.21,3.72,3.37,3.59,3.66],["Neutral","Beneficial","Neutral","Beneficial","Beneficial","Beneficial","Beneficial","Beneficial","Beneficial","Beneficial"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Student_ID<\/th>\n      <th>Age<\/th>\n      <th>Gender<\/th>\n      <th>Academic_Level<\/th>\n      <th>Primary_Platform<\/th>\n      <th>Daily_Usage_Hours<\/th>\n      <th>Weekend_Extra_Hours<\/th>\n      <th>Device_Type<\/th>\n      <th>Sleep_Duration_Hours<\/th>\n      <th>Sleep_Quality_Score<\/th>\n      <th>Late_Night_Usage<\/th>\n      <th>Social_Comparison_Frequency<\/th>\n      <th>Perceived_Stress_Score<\/th>\n      <th>Mental_Health_Index<\/th>\n      <th>Academic_Performance_GPA<\/th>\n      <th>Overall_Impact<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"scrollX":true,"columnDefs":[{"className":"dt-right","targets":[2,6,7,9,10,13,14,15]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"Student_ID","targets":1},{"name":"Age","targets":2},{"name":"Gender","targets":3},{"name":"Academic_Level","targets":4},{"name":"Primary_Platform","targets":5},{"name":"Daily_Usage_Hours","targets":6},{"name":"Weekend_Extra_Hours","targets":7},{"name":"Device_Type","targets":8},{"name":"Sleep_Duration_Hours","targets":9},{"name":"Sleep_Quality_Score","targets":10},{"name":"Late_Night_Usage","targets":11},{"name":"Social_Comparison_Frequency","targets":12},{"name":"Perceived_Stress_Score","targets":13},{"name":"Mental_Health_Index","targets":14},{"name":"Academic_Performance_GPA","targets":15},{"name":"Overall_Impact","targets":16}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a0f4d24afb4db4e56a2a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a0f4d24afb4db4e56a2a">{"x":{"filter":"none","vertical":false,"caption":"<caption>Vista interactiva de los datos<\/caption>","data":[["1","2","3","4","5","6","7","8","9","10"],["STU_2024000","STU_2024001","STU_2024002","STU_2024003","STU_2024004","STU_2024005","STU_2024006","STU_2024007","STU_2024008","STU_2024009"],[19,19,17,16,17,16,20,19,18,18],["Female","Female","Female","Female","Male","Male","Male","Female","Female","Female"],["Undergraduate","Undergraduate","High School","High School","High School","High School","Undergraduate","Undergraduate","Undergraduate","Undergraduate"],["Snapchat","Instagram","TikTok","YouTube","LinkedIn","TikTok","TikTok","TikTok","YouTube","Reddit"],[7.5,4.6,10.9,6,3.3,6.2,5.6,1.2,3.3,4.7],[1.5,1.3,1.7,2.3,2.6,1.6,1.8,2.4,1.8,1.7],["Smartphone","Smartphone","Smartphone","Tablet","Smartphone","Smartphone","Smartphone","Smartphone","Smartphone","Smartphone"],[5.9,7.9,5.2,7.6,7.6,5.9,8.300000000000001,8.1,6.4,7.9],[2,3,1,4,4,1,3,5,2,2],["Sí","Sí","Sí","Sí","Sí","No","No","No","No","No"],["Always","Sometimes","Frequently","Sometimes","Never","Rarely","Sometimes","Always","Frequently","Frequently"],[20,17,18,15,16,10,10,6,23,6],[73,90,70,82,84,66,88,95,88,96],[2.73,3.21,3,3.42,3.41,3.21,3.72,3.37,3.59,3.66],["Neutral","Beneficial","Neutral","Beneficial","Beneficial","Beneficial","Beneficial","Beneficial","Beneficial","Beneficial"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Student_ID<\/th>\n      <th>Age<\/th>\n      <th>Gender<\/th>\n      <th>Academic_Level<\/th>\n      <th>Primary_Platform<\/th>\n      <th>Daily_Usage_Hours<\/th>\n      <th>Weekend_Extra_Hours<\/th>\n      <th>Device_Type<\/th>\n      <th>Sleep_Duration_Hours<\/th>\n      <th>Sleep_Quality_Score<\/th>\n      <th>Late_Night_Usage<\/th>\n      <th>Social_Comparison_Frequency<\/th>\n      <th>Perceived_Stress_Score<\/th>\n      <th>Mental_Health_Index<\/th>\n      <th>Academic_Performance_GPA<\/th>\n      <th>Overall_Impact<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"scrollX":true,"columnDefs":[{"className":"dt-right","targets":[2,6,7,9,10,13,14,15]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"Student_ID","targets":1},{"name":"Age","targets":2},{"name":"Gender","targets":3},{"name":"Academic_Level","targets":4},{"name":"Primary_Platform","targets":5},{"name":"Daily_Usage_Hours","targets":6},{"name":"Weekend_Extra_Hours","targets":7},{"name":"Device_Type","targets":8},{"name":"Sleep_Duration_Hours","targets":9},{"name":"Sleep_Quality_Score","targets":10},{"name":"Late_Night_Usage","targets":11},{"name":"Social_Comparison_Frequency","targets":12},{"name":"Perceived_Stress_Score","targets":13},{"name":"Mental_Health_Index","targets":14},{"name":"Academic_Performance_GPA","targets":15},{"name":"Overall_Impact","targets":16}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <section id="descripcion-de-las-variables" class="level2" data-number="3.1">
@@ -344,7 +360,7 @@ window.Quarto = {
 </tbody>
 </table></td>
 <td style="text-align: left; vertical-align: middle;">12 distinct values</td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAJgAAABuBAMAAAApJ8cWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAApElEQVRo3u3ZQQ7AEBCFYVfQG5Qb1P3v1gYLUg1mZtHF/xYWI75IhNA6RyTxTY6Qc/rtjLCUAwYGZoaVHRpssJjbCwwMDAzMEquXKSOsjAcDW8F2LglTbGd+YGBgT0Jz+quxbiQYGBiYGlv72LeIlRIYGBgY2KA0O2+3sDiZHxiYHfb910GA1Y7/YoONKsfSezVssLomWqwotaTFulL/ElbGEUluIHZGBQx2aX8AAAAASUVORK5CYII=" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -395,7 +411,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAFcAAABmBAMAAABMwBBXAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAAZElEQVRYw+3UQQrAIAxEUY+gN6jJDer979aN4DIZsKXC/+u3EGFSyplZpmtiH4nAYLCCpQ22TPV1HD+4Lxz/BhgMFrG0wZ/cDfHI9Dz2AQaDN2Npg7H8BJsJ2G8wGLwZSxs8rQe+irM73gMangAAAABJRU5ErkJggg==" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -437,7 +453,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAGkAAABOCAQAAACJIvA/AAAD+mlDQ1BpY2MAADiNjVVdaBxVFD6bubMrJM6D1Kamkg7+NZS0bFLRhNro/mWzbdwsk2y0QZDJ7N2daSYz4/ykaSk+FEEQwajgk+D/W8EnIWqr7YstorRQogSDKPjQ+keh0hcJ67kzs7uTuGu9y9z55pzvfufec+7eC5C4LFuW3iUCLBquLeXT4rPH5sTEOnTBfdANfdAtK46VKpUmARvjwr/a7e8gxt7X9rf3/2frrlBHAYjdhdisOMoi4mUA/hXFsl2ABEH7yAnXYvgJxDtsnCDiEsO1AFcYng/wss+ZkTKIX0UsKKqM/sTbiAfnI/ZaBAdz8NuOPDWorSkiy0XJNquaTiPTvYP7f7ZF3WvE24NPj7MwfRTfA7j2lypyluGHEJ9V5Nx0iK8uabPFEP9luWkJ8SMAXbu8hXIK8T7EY1V7vBzodKmqN9HAK6fUmWcQ34N4dcE8ysbuRPy1MV+cCnV+UpwM5g8eAODiKi2wevcjHrBNaSqIy41XaDbH8oj4uOYWZgJ97i1naTrX0DmlZopBLO6L4/IRVqc+xFepnpdC/V8ttxTGJT2GXpwMdMgwdfz1+nZXnZkI4pI5FwsajCUvVrXxQsh/V7UnpBBftnR/j+LcyE3bk8oBn7+fGuVQkx+T7Vw+xBWYjclAwYR57BUwYBNEkCAPaXxbYKOnChroaKHopWih+NXg7N/CKfn+ALdUav7I6+jRMEKm/yPw0KrC72hVI7wMfnloq3XQCWZwI9QxSS9JkoP4HCKT5DAZIaMgkifJU2SMZNE6Sg41x5Yic2TzudHUeQEjUp83i7yL6HdBxv5nZJjgtM/FSp83ENjP2M9rypXXbl46fW5Xi7tGVp+71nPpdCRnGmotdMja1J1yz//CX+fXsF/nN1oM/gd+A3/r21a3Nes0zFYKfbpvW8RH8z1OZD6lLVVsYbOjolk1VvoCH8sAfbl4uwhnBlv85PfJP5JryfeSHyZ/497kPuHOc59yn3HfgMhd4C5yX3JfcR9zn0dq1HnvNGvur6OxCuZpl1Hcn0Ja2C08KGSFPcLDwmRLT+gVhoQJYS96djerE40XXbsGx7BvZKt9rIAXqXPsbqyz1uE/VEaWBid8puPvMwNObuOEI0k/GSKFbbt6hO31pnZ+Sz3ar4HGc/FsPAVifF98ND4UP8Jwgxnfi75R7PHUcumyyw7ijGmdtLWa6orDyeTjYgqvMioWDOXAoCjruui7HNGmDrWXaOUAsHsyOMJvSf79F9t5pWVznwY4/Cc791q2OQ/grAPQ+2jLNoBn473vAKw+pnj2UngnxGLfAjjVg8PBV08az6sf6/VbeG4l3gDYfL1e//v9en3zA9TfALig/wP/JXgLtNfFGQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAAmJLR0QA/4ePzL8AAAAHdElNRQfqCxoSDiyAhiLdAAAA0klEQVR42u3awQ3CMBAFURulR4qgHuiBKuFq58JpF+Yzc4uQojxpHSkr5mukdfn2A0j6T9KxXjwaDtZtVtx1ffBj/+laDHoW33+MyMGTREgSIUmEJBGSREgSIUmEJBEKJJ0+1Ds+pKub6yKiZNPR0qoIHLxA0naW7twF+XJmmvd4Ne0vtcDBk0RIEiFJhCQRkkRIEiFJhCQRCiS5x/vV3OPRCiR9WE3W/CGwkXReTTLff4GDJ4mQJEKSCEkiJImQJEKSCEkiFEhKX01mFDh4kgi9AbCpEje7M3wDAAAAPXRFWHRpY2M6Y29weXJpZ2h0AENvcHlyaWdodCAyMDA3IEFwcGxlIEluYy4sIGFsbCByaWdodHMgcmVzZXJ2ZWQunmbcKQAAACN0RVh0aWNjOmRlc2NyaXB0aW9uAEdlbmVyaWMgUkdCIFByb2ZpbGUapziOAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAGkAAABOBAMAAADRBSWHAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAAV0lEQVRYw+3UuQ0AIAwEQUqADng6gP57Q0iERsiOeHbzSS44594trwpSfqrS5CoKhfpA2X4jqLpHZVVxs7wcCoU6Vdke4Pxns/9hUquxPAqF+lXZfuPFOgtfml2Hz5QfAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -515,7 +531,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAD0AAACsBAMAAAA6drk8AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAAiklEQVRYw+3WUQqAIBBFUZfQ7KB0B+P+9xZCkJLjhKhT8O7v+VF4Us7Z54X2y0OsB4ePcG1/JLQNcu/bHhgOn+fa/ojmenprzfPHyHB4r2v7IqGV+6+dMbtfiuHwHtf2RUKr9593PO9XBIe/dW1fK/bd8vDx7yf83279/1O+vOr57xgOH+va/iw7Adzmz2N9h8ghAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -539,7 +555,7 @@ window.Quarto = {
 </tbody>
 </table></td>
 <td style="text-align: left; vertical-align: middle;">129 distinct values</td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAJgAAABuBAMAAAApJ8cWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAAsElEQVRo3u3Yyw2AIBBFUVrQDtQOpP/e1FloNPwGJn7ifQsSNiePoJDgHKlJd864Zei0CWOTXwOmx/S7kMD09cDAwMDAbsfk5LfCDsceU11ROUxVDwwMDAwM7KOYXJ5W2DbMYGBgYA9iBYdaOebz9cDAXoilfwMllq73DezypNGGxZyfYtGPrQaL1gNLY6FdqMZC9YywXoq2Yftae5m2YXu9d2KyVivsGP6FjSZxpCYL7+UfjtP2qGkAAAAASUVORK5CYII=" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -563,7 +579,7 @@ window.Quarto = {
 </tbody>
 </table></td>
 <td style="text-align: left; vertical-align: middle;">43 distinct values</td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAJgAAABuBAMAAAApJ8cWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAAjElEQVRo3u3ZwQ2AIAxAUVbADcQNZP/dPNgmSiho4cb/FxITHpyEaAjkKdZL0h4/1caOfAcGBgYGtg62yUEyBxNEMT2lpmAynmBgYGBgYGBgYGBgD6xz6/6H5fYOC0yXnoIVs8DAwMDAwMAqWHp/yhvDjFmLY8ZfNx8mIxiYgZU3+SFMHxtvjbECeboAf4pG0terURcAAAAASUVORK5CYII=" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -605,7 +621,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAIoAAABOBAMAAAAN0JP1AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAAYklEQVRYw+3WsQ3AIAwFUVbICJgNwv67pQkUsZLi44LIdz2vsWRTCr1ls3oI3UrrIxQUFBSUbyVm7ypPMyi2lpu00omCgoLyCyVmY+50A3ZSxCv/UJr240BBQUFJqMTsXfJdCWfi0oUR9CsAAAAASUVORK5CYII=" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -629,7 +645,7 @@ window.Quarto = {
 </tbody>
 </table></td>
 <td style="text-align: left; vertical-align: middle;">73 distinct values</td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAJgAAABuBAMAAAApJ8cWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECNvM/8JAAAAuklEQVRo3u3YDQqEIBCGYa+QN6huUPe/WyobZWq2jrv9vR8UCc1DoGSNUqQkTSa6M2lzdx3FRhOwkzE7o10trDfHAAb2G8yt1VqYM8DAwOpje7vK19i483hgl8bcOqiF9Z4BBgYGBgb2JEzPW2YMS/Rf0thcHsPsCQwMDAxMgHl9KSnmlb8ci7QRyjE3uiumgx9pCRaUg4Ft2utCLKz6L+Z/KX+wRDsqi9mLAEtUgS2j5f29ngBxFCnJBDI8NITbmpexAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -696,7 +712,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAEAAAAB9BAMAAADgo3ieAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECTxV2qqAAAAbElEQVRYw+3TsQ3AIAxEUVbwCMAGsP9uUaIoEIRzDTYp7tevsXQO4R+lIXm6Qa6vCgGBMYCbFLVlIE3Tr+huISAwAXCT2/7i7OuK6xICAhMAN+n6F3EO2hUEBC4AblLUFv4FALkQELgCuMndHavTjwYiAsUwAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -729,7 +745,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAGUAAAA3CAQAAAC/M0y4AAAD+mlDQ1BpY2MAADiNjVVdaBxVFD6bubMrJM6D1Kamkg7+NZS0bFLRhNro/mWzbdwsk2y0QZDJ7N2daSYz4/ykaSk+FEEQwajgk+D/W8EnIWqr7YstorRQogSDKPjQ+keh0hcJ67kzs7uTuGu9y9z55pzvfufec+7eC5C4LFuW3iUCLBquLeXT4rPH5sTEOnTBfdANfdAtK46VKpUmARvjwr/a7e8gxt7X9rf3/2frrlBHAYjdhdisOMoi4mUA/hXFsl2ABEH7yAnXYvgJxDtsnCDiEsO1AFcYng/wss+ZkTKIX0UsKKqM/sTbiAfnI/ZaBAdz8NuOPDWorSkiy0XJNquaTiPTvYP7f7ZF3WvE24NPj7MwfRTfA7j2lypyluGHEJ9V5Nx0iK8uabPFEP9luWkJ8SMAXbu8hXIK8T7EY1V7vBzodKmqN9HAK6fUmWcQ34N4dcE8ysbuRPy1MV+cCnV+UpwM5g8eAODiKi2wevcjHrBNaSqIy41XaDbH8oj4uOYWZgJ97i1naTrX0DmlZopBLO6L4/IRVqc+xFepnpdC/V8ttxTGJT2GXpwMdMgwdfz1+nZXnZkI4pI5FwsajCUvVrXxQsh/V7UnpBBftnR/j+LcyE3bk8oBn7+fGuVQkx+T7Vw+xBWYjclAwYR57BUwYBNEkCAPaXxbYKOnChroaKHopWih+NXg7N/CKfn+ALdUav7I6+jRMEKm/yPw0KrC72hVI7wMfnloq3XQCWZwI9QxSS9JkoP4HCKT5DAZIaMgkifJU2SMZNE6Sg41x5Yic2TzudHUeQEjUp83i7yL6HdBxv5nZJjgtM/FSp83ENjP2M9rypXXbl46fW5Xi7tGVp+71nPpdCRnGmotdMja1J1yz//CX+fXsF/nN1oM/gd+A3/r21a3Nes0zFYKfbpvW8RH8z1OZD6lLVVsYbOjolk1VvoCH8sAfbl4uwhnBlv85PfJP5JryfeSHyZ/497kPuHOc59yn3HfgMhd4C5yX3JfcR9zn0dq1HnvNGvur6OxCuZpl1Hcn0Ja2C08KGSFPcLDwmRLT+gVhoQJYS96djerE40XXbsGx7BvZKt9rIAXqXPsbqyz1uE/VEaWBid8puPvMwNObuOEI0k/GSKFbbt6hO31pnZ+Sz3ar4HGc/FsPAVifF98ND4UP8Jwgxnfi75R7PHUcumyyw7ijGmdtLWa6orDyeTjYgqvMioWDOXAoCjruui7HNGmDrWXaOUAsHsyOMJvSf79F9t5pWVznwY4/Cc791q2OQ/grAPQ+2jLNoBn473vAKw+pnj2UngnxGLfAjjVg8PBV08az6sf6/VbeG4l3gDYfL1e//v9en3zA9TfALig/wP/JXgLtNfFGQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAAmJLR0QA/4ePzL8AAAAHdElNRQfqCxoSDiyAhiLdAAAAoElEQVRo3u3YTQqAIBQAYY3u2B3qPHWHTllbDVr0A46P+XZuxIFnkPlIUQytD2BK7JSxXGzdXZw536SkNLU+2yN7tQo0YKYQmUJkCpEpRKYQmUJkCpEpRKYQXf7t93e7IOTykSW/3qaV8vSBBixQSnVX1oZPesvn6YY86f3xuQk0YKYQmUJkCpEpRKYQmUJkCpEpRKYQRX3S61ugATOF6ASrDwvHwXGkbQAAAD10RVh0aWNjOmNvcHlyaWdodABDb3B5cmlnaHQgMjAwNyBBcHBsZSBJbmMuLCBhbGwgcmlnaHRzIHJlc2VydmVkLp5m3CkAAAAjdEVYdGljYzpkZXNjcmlwdGlvbgBHZW5lcmljIFJHQiBQcm9maWxlGqc4jgAAAABJRU5ErkJggg==" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAGUAAAA3BAMAAADnFJkAAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECTxV2qqAAAAP0lEQVRIx2NgGH5AiQSgANWjbEw8GNUzqmdUz/DWQ04ZIkgCEKCzHgJewKoHf7gZjeoZ1TOqZwTpIacMGU4AAM9RXE6bK1iVAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -789,7 +805,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAEIAAAB9BAMAAADkVqijAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECTxV2qqAAAAbUlEQVRYw+3TsQ2AMAxE0azgEUg2iPffDQpABOV0Ddgp7tevsXQuZZ3q0WbTTtHcXUIiV/CdGu5DUZ/BW666hESK4Ds13F//Mja5ZaxLSAQJvtPEf4G/f18hIREq+E7D/wWI9r5AQiJc8J2u0A5JZ5bLQm/ZUwAAAABJRU5ErkJggg==" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -813,7 +829,7 @@ window.Quarto = {
 </tbody>
 </table></td>
 <td style="text-align: left; vertical-align: middle;">41 distinct values</td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAJgAAABuBAMAAAApJ8cWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECTxV2qqAAAAjUlEQVRo3u3ZQQqAIBBAUa9gN0hvkPe/WxudhSLKOETK/6tIetQiTXKONPm6K+RuP18XSzkwMDAtVl7JYIHFbDxgYGBgp2EyW1pgcgIMDAwMDAwM7EBMPpwssNhcCwa2Pzaxu5jH0vgWwcDAwPbC+j+RFFg5AAP7AmuX+AVMRv6LyfNaYDJSbyqWcqTpBV2taFx9wQRzAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4454 (99.0%)</td>
 <td style="text-align: center;">46 (1.0%)</td>
 </tr>
@@ -837,7 +853,7 @@ window.Quarto = {
 </tbody>
 </table></td>
 <td style="text-align: left; vertical-align: middle;">67 distinct values</td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAJgAAABuBAMAAAApJ8cWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECTxV2qqAAAAp0lEQVRo3u3WzQ2AIAyGYVbQEXQD3X83FRNJCH8tTTD6fgcOHJ6Q0lCcI5pM0szLlWhTje1ntp9gUeH6sOh4YGBgI7H7XbTCggMGBgY2Ggu/FwMsHA9sHOav1ArziwyLR2YflnXAwN6HVZpfiJUdMDAwMDCwOtYwmNqxte6A/Q7zLWaFXc4O1oo9tbfAHgcMLNNieizh6LGE8zEsVy4pVnRUWHcc0eQAQfZjFwJrHIUAAAAASUVORK5CYII=" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
@@ -861,7 +877,7 @@ window.Quarto = {
 </tbody>
 </table></td>
 <td style="text-align: left; vertical-align: middle;">194 distinct values</td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAJgAAABuBAMAAAApJ8cWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECTxV2qqAAAAmUlEQVRo3u3ZSwqAIBSFYbeQO0h3kPvfW6AOrtiD7nUQ+p+BSHA+HIhkOUc02T7Hh5xdPtNjKQcM7BErey6MwWKeHwqsLmMMVptg82FlmwzCohjBwMDAwMDA1sOaFwsr1jTBwMDAwH6LeXn6m7GLJhgYGNjCmJdfeM3YbRNsWUz+QzBjsgP2gvn+9mzAUteZBQsyQzF1HNHkBAk7a1C9O+egAAAAAElFTkSuQmCC" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4415 (98.1%)</td>
 <td style="text-align: center;">85 (1.9%)</td>
 </tr>
@@ -903,14 +919,14 @@ window.Quarto = {
 </tr>
 </tbody>
 </table></td>
-<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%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" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
+<td style="text-align: left; vertical-align: middle; padding: 0; background-color: transparent;"><img src="data:image/png;base64,%20iVBORw0KGgoAAAANSUhEUgAAAIcAAABOBAMAAAD4LhhFAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAPUExURf////3+/aampvDw8P///7GHRIEAAAACdFJOUwAAdpPNOAAAAAFiS0dEAIgFHUgAAAAHdElNRQfqCxsLECTxV2qqAAAAX0lEQVRYw+3UsQ3AIAxEUUYgGyTHBrD/bmkioggajCvn/96vsXQp0SxJh7n8IKVVEBAQEJARcdlYuxAX0dtlRkrrgYCAgARBXOZx+fAHiHY6xxevBwICAhIXcdlY+nYD0vrkvdHuVNAAAAAASUVORK5CYII=" class="img-fluid" style="border:none;background-color:transparent;padding:0;max-width:max-content;"></td>
 <td style="text-align: center;">4500 (100.0%)</td>
 <td style="text-align: center;">0 (0.0%)</td>
 </tr>
 </tbody>
 </table>
 
-<p>Generated by <a href="https://github.com/dcomtois/summarytools">summarytools</a> 1.1.5 (<a href="https://www.r-project.org/">R</a> version 4.5.2)<br>2026-11-26</p>
+<p>Generated by <a href="https://github.com/dcomtois/summarytools">summarytools</a> 1.1.5 (<a href="https://www.r-project.org/">R</a> version 4.6.1)<br>2026-11-27</p>
 </div>
 <p>En base a este primer vistazo a los datos no hemos detectado ningún valor claramente erróneo que haya que tratar. Por tanto proseguimos a la siguiente parte.</p>
 </section>
@@ -2110,7 +2126,7 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Edad vs Horas de Uso</td>
-<td style="text-align: center;">6563856986</td>
+<td style="text-align: center;">6563856987</td>
 <td style="text-align: center;">-</td>
 <td style="text-align: center;">&lt; 2.2 ×10^(−16)</td>
 <td style="text-align: center;">Sí</td>
@@ -3360,23 +3376,23 @@ window.Quarto = {
 <p>Para determinar cómo se calcula la disimilitud entre dos clústeres durante el proceso de fusión, evaluamos cuatro criterios clásicos de enlace sobre la matriz de distancias de Gower: enlace promedio (<em>average</em>), enlace simple (<em>single</em>), enlace completo (<em>complete</em>) y el <strong>método de Ward</strong>. Para comparar objetivamente la solidez de la estructura de agrupamiento generada por cada criterio, empleamos el coeficiente aglomerativo (<span class="math inline">\(AC \in [0, 1]\)</span>), donde valores más próximos a <span class="math inline">\(1\)</span> indican una estructura de clústeres más compacta y mejor definida.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="sncjrvketn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#sncjrvketn table {
+<div id="bobsvjoqqp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#bobsvjoqqp table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#sncjrvketn thead, #sncjrvketn tbody, #sncjrvketn tfoot, #sncjrvketn tr, #sncjrvketn td, #sncjrvketn th {
+#bobsvjoqqp thead, #bobsvjoqqp tbody, #bobsvjoqqp tfoot, #bobsvjoqqp tr, #bobsvjoqqp td, #bobsvjoqqp th {
   border-style: none;
 }
 
-#sncjrvketn p {
+#bobsvjoqqp p {
   margin: 0;
   padding: 0;
 }
 
-#sncjrvketn .gt_table {
+#bobsvjoqqp .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3402,12 +3418,12 @@ window.Quarto = {
   border-left-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_caption {
+#bobsvjoqqp .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#sncjrvketn .gt_title {
+#bobsvjoqqp .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -3419,7 +3435,7 @@ window.Quarto = {
   border-bottom-width: 0;
 }
 
-#sncjrvketn .gt_subtitle {
+#bobsvjoqqp .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3431,7 +3447,7 @@ window.Quarto = {
   border-top-width: 0;
 }
 
-#sncjrvketn .gt_heading {
+#bobsvjoqqp .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3443,13 +3459,13 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_bottom_border {
+#bobsvjoqqp .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_col_headings {
+#bobsvjoqqp .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3464,7 +3480,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_col_heading {
+#bobsvjoqqp .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3484,7 +3500,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#sncjrvketn .gt_column_spanner_outer {
+#bobsvjoqqp .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3496,15 +3512,15 @@ window.Quarto = {
   padding-right: 4px;
 }
 
-#sncjrvketn .gt_column_spanner_outer:first-child {
+#bobsvjoqqp .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#sncjrvketn .gt_column_spanner_outer:last-child {
+#bobsvjoqqp .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#sncjrvketn .gt_column_spanner {
+#bobsvjoqqp .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -3516,11 +3532,11 @@ window.Quarto = {
   width: 100%;
 }
 
-#sncjrvketn .gt_spanner_row {
+#bobsvjoqqp .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#sncjrvketn .gt_group_heading {
+#bobsvjoqqp .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3546,7 +3562,7 @@ window.Quarto = {
   text-align: left;
 }
 
-#sncjrvketn .gt_empty_group_heading {
+#bobsvjoqqp .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -3561,15 +3577,15 @@ window.Quarto = {
   vertical-align: middle;
 }
 
-#sncjrvketn .gt_from_md > :first-child {
+#bobsvjoqqp .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#sncjrvketn .gt_from_md > :last-child {
+#bobsvjoqqp .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#sncjrvketn .gt_row {
+#bobsvjoqqp .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3588,7 +3604,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#sncjrvketn .gt_stub {
+#bobsvjoqqp .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3601,7 +3617,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#sncjrvketn .gt_stub_row_group {
+#bobsvjoqqp .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3615,15 +3631,15 @@ window.Quarto = {
   vertical-align: top;
 }
 
-#sncjrvketn .gt_row_group_first td {
+#bobsvjoqqp .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#sncjrvketn .gt_row_group_first th {
+#bobsvjoqqp .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#sncjrvketn .gt_summary_row {
+#bobsvjoqqp .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3633,16 +3649,16 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#sncjrvketn .gt_first_summary_row {
+#bobsvjoqqp .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_first_summary_row.thick {
+#bobsvjoqqp .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#sncjrvketn .gt_last_summary_row {
+#bobsvjoqqp .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3652,7 +3668,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_grand_summary_row {
+#bobsvjoqqp .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3662,7 +3678,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#sncjrvketn .gt_first_grand_summary_row {
+#bobsvjoqqp .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3672,7 +3688,7 @@ window.Quarto = {
   border-top-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_last_grand_summary_row_top {
+#bobsvjoqqp .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3682,11 +3698,11 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_striped {
+#bobsvjoqqp .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#sncjrvketn .gt_table_body {
+#bobsvjoqqp .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3695,7 +3711,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_footnotes {
+#bobsvjoqqp .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3709,7 +3725,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_footnote {
+#bobsvjoqqp .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3718,7 +3734,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#sncjrvketn .gt_sourcenotes {
+#bobsvjoqqp .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3732,7 +3748,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#sncjrvketn .gt_sourcenote {
+#bobsvjoqqp .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -3740,72 +3756,72 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#sncjrvketn .gt_left {
+#bobsvjoqqp .gt_left {
   text-align: left;
 }
 
-#sncjrvketn .gt_center {
+#bobsvjoqqp .gt_center {
   text-align: center;
 }
 
-#sncjrvketn .gt_right {
+#bobsvjoqqp .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#sncjrvketn .gt_font_normal {
+#bobsvjoqqp .gt_font_normal {
   font-weight: normal;
 }
 
-#sncjrvketn .gt_font_bold {
+#bobsvjoqqp .gt_font_bold {
   font-weight: bold;
 }
 
-#sncjrvketn .gt_font_italic {
+#bobsvjoqqp .gt_font_italic {
   font-style: italic;
 }
 
-#sncjrvketn .gt_super {
+#bobsvjoqqp .gt_super {
   font-size: 65%;
 }
 
-#sncjrvketn .gt_footnote_marks {
+#bobsvjoqqp .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#sncjrvketn .gt_asterisk {
+#bobsvjoqqp .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#sncjrvketn .gt_indent_1 {
+#bobsvjoqqp .gt_indent_1 {
   text-indent: 5px;
 }
 
-#sncjrvketn .gt_indent_2 {
+#bobsvjoqqp .gt_indent_2 {
   text-indent: 10px;
 }
 
-#sncjrvketn .gt_indent_3 {
+#bobsvjoqqp .gt_indent_3 {
   text-indent: 15px;
 }
 
-#sncjrvketn .gt_indent_4 {
+#bobsvjoqqp .gt_indent_4 {
   text-indent: 20px;
 }
 
-#sncjrvketn .gt_indent_5 {
+#bobsvjoqqp .gt_indent_5 {
   text-indent: 25px;
 }
 
-#sncjrvketn .katex-display {
+#bobsvjoqqp .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#sncjrvketn div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#bobsvjoqqp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -3865,23 +3881,23 @@ window.Quarto = {
 <p>Generamos una tabla de evaluación interna sobre el dendograma.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="vyzesyyich" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#vyzesyyich table {
+<div id="pmvqylpjgz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#pmvqylpjgz table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#vyzesyyich thead, #vyzesyyich tbody, #vyzesyyich tfoot, #vyzesyyich tr, #vyzesyyich td, #vyzesyyich th {
+#pmvqylpjgz thead, #pmvqylpjgz tbody, #pmvqylpjgz tfoot, #pmvqylpjgz tr, #pmvqylpjgz td, #pmvqylpjgz th {
   border-style: none;
 }
 
-#vyzesyyich p {
+#pmvqylpjgz p {
   margin: 0;
   padding: 0;
 }
 
-#vyzesyyich .gt_table {
+#pmvqylpjgz .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3907,12 +3923,12 @@ window.Quarto = {
   border-left-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_caption {
+#pmvqylpjgz .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#vyzesyyich .gt_title {
+#pmvqylpjgz .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -3924,7 +3940,7 @@ window.Quarto = {
   border-bottom-width: 0;
 }
 
-#vyzesyyich .gt_subtitle {
+#pmvqylpjgz .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3936,7 +3952,7 @@ window.Quarto = {
   border-top-width: 0;
 }
 
-#vyzesyyich .gt_heading {
+#pmvqylpjgz .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3948,13 +3964,13 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_bottom_border {
+#pmvqylpjgz .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_col_headings {
+#pmvqylpjgz .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3969,7 +3985,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_col_heading {
+#pmvqylpjgz .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3989,7 +4005,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#vyzesyyich .gt_column_spanner_outer {
+#pmvqylpjgz .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -4001,15 +4017,15 @@ window.Quarto = {
   padding-right: 4px;
 }
 
-#vyzesyyich .gt_column_spanner_outer:first-child {
+#pmvqylpjgz .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#vyzesyyich .gt_column_spanner_outer:last-child {
+#pmvqylpjgz .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#vyzesyyich .gt_column_spanner {
+#pmvqylpjgz .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -4021,11 +4037,11 @@ window.Quarto = {
   width: 100%;
 }
 
-#vyzesyyich .gt_spanner_row {
+#pmvqylpjgz .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#vyzesyyich .gt_group_heading {
+#pmvqylpjgz .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4051,7 +4067,7 @@ window.Quarto = {
   text-align: left;
 }
 
-#vyzesyyich .gt_empty_group_heading {
+#pmvqylpjgz .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -4066,15 +4082,15 @@ window.Quarto = {
   vertical-align: middle;
 }
 
-#vyzesyyich .gt_from_md > :first-child {
+#pmvqylpjgz .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#vyzesyyich .gt_from_md > :last-child {
+#pmvqylpjgz .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#vyzesyyich .gt_row {
+#pmvqylpjgz .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4093,7 +4109,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#vyzesyyich .gt_stub {
+#pmvqylpjgz .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -4106,7 +4122,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vyzesyyich .gt_stub_row_group {
+#pmvqylpjgz .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -4120,15 +4136,15 @@ window.Quarto = {
   vertical-align: top;
 }
 
-#vyzesyyich .gt_row_group_first td {
+#pmvqylpjgz .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#vyzesyyich .gt_row_group_first th {
+#pmvqylpjgz .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#vyzesyyich .gt_summary_row {
+#pmvqylpjgz .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -4138,16 +4154,16 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vyzesyyich .gt_first_summary_row {
+#pmvqylpjgz .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_first_summary_row.thick {
+#pmvqylpjgz .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#vyzesyyich .gt_last_summary_row {
+#pmvqylpjgz .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4157,7 +4173,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_grand_summary_row {
+#pmvqylpjgz .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -4167,7 +4183,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vyzesyyich .gt_first_grand_summary_row {
+#pmvqylpjgz .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4177,7 +4193,7 @@ window.Quarto = {
   border-top-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_last_grand_summary_row_top {
+#pmvqylpjgz .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4187,11 +4203,11 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_striped {
+#pmvqylpjgz .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#vyzesyyich .gt_table_body {
+#pmvqylpjgz .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -4200,7 +4216,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_footnotes {
+#pmvqylpjgz .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -4214,7 +4230,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_footnote {
+#pmvqylpjgz .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -4223,7 +4239,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vyzesyyich .gt_sourcenotes {
+#pmvqylpjgz .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -4237,7 +4253,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vyzesyyich .gt_sourcenote {
+#pmvqylpjgz .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -4245,72 +4261,72 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vyzesyyich .gt_left {
+#pmvqylpjgz .gt_left {
   text-align: left;
 }
 
-#vyzesyyich .gt_center {
+#pmvqylpjgz .gt_center {
   text-align: center;
 }
 
-#vyzesyyich .gt_right {
+#pmvqylpjgz .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#vyzesyyich .gt_font_normal {
+#pmvqylpjgz .gt_font_normal {
   font-weight: normal;
 }
 
-#vyzesyyich .gt_font_bold {
+#pmvqylpjgz .gt_font_bold {
   font-weight: bold;
 }
 
-#vyzesyyich .gt_font_italic {
+#pmvqylpjgz .gt_font_italic {
   font-style: italic;
 }
 
-#vyzesyyich .gt_super {
+#pmvqylpjgz .gt_super {
   font-size: 65%;
 }
 
-#vyzesyyich .gt_footnote_marks {
+#pmvqylpjgz .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#vyzesyyich .gt_asterisk {
+#pmvqylpjgz .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#vyzesyyich .gt_indent_1 {
+#pmvqylpjgz .gt_indent_1 {
   text-indent: 5px;
 }
 
-#vyzesyyich .gt_indent_2 {
+#pmvqylpjgz .gt_indent_2 {
   text-indent: 10px;
 }
 
-#vyzesyyich .gt_indent_3 {
+#pmvqylpjgz .gt_indent_3 {
   text-indent: 15px;
 }
 
-#vyzesyyich .gt_indent_4 {
+#pmvqylpjgz .gt_indent_4 {
   text-indent: 20px;
 }
 
-#vyzesyyich .gt_indent_5 {
+#pmvqylpjgz .gt_indent_5 {
   text-indent: 25px;
 }
 
-#vyzesyyich .katex-display {
+#pmvqylpjgz .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#vyzesyyich div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#pmvqylpjgz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -4380,23 +4396,23 @@ window.Quarto = {
 <p>Una vez que hemos obtenido las particiones en <span class="math inline">\(K = 5\)</span> grupos mediante ambos enfoques metodológicos, el algoritmo particional PAM y el método jerárquico aglomerativo de Ward, vamos a contrastar ambas soluciones para evaluar su grado de concordancia y solidez estructural. Dado que las etiquetas numéricas asignadas por cada algoritmo (<span class="math inline">\(1, \dots, 5\)</span>) son arbitrarias y no tienen por qué coincidir directamente, cruzamos ambas clasificaciones mediante una tabla de contingencia.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="zgjisdnqkg" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#zgjisdnqkg table {
+<div id="jyswhxqhom" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#jyswhxqhom table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#zgjisdnqkg thead, #zgjisdnqkg tbody, #zgjisdnqkg tfoot, #zgjisdnqkg tr, #zgjisdnqkg td, #zgjisdnqkg th {
+#jyswhxqhom thead, #jyswhxqhom tbody, #jyswhxqhom tfoot, #jyswhxqhom tr, #jyswhxqhom td, #jyswhxqhom th {
   border-style: none;
 }
 
-#zgjisdnqkg p {
+#jyswhxqhom p {
   margin: 0;
   padding: 0;
 }
 
-#zgjisdnqkg .gt_table {
+#jyswhxqhom .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -4422,12 +4438,12 @@ window.Quarto = {
   border-left-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_caption {
+#jyswhxqhom .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#zgjisdnqkg .gt_title {
+#jyswhxqhom .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -4439,7 +4455,7 @@ window.Quarto = {
   border-bottom-width: 0;
 }
 
-#zgjisdnqkg .gt_subtitle {
+#jyswhxqhom .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -4451,7 +4467,7 @@ window.Quarto = {
   border-top-width: 0;
 }
 
-#zgjisdnqkg .gt_heading {
+#jyswhxqhom .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -4463,13 +4479,13 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_bottom_border {
+#jyswhxqhom .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_col_headings {
+#jyswhxqhom .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -4484,7 +4500,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_col_heading {
+#jyswhxqhom .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -4504,7 +4520,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#zgjisdnqkg .gt_column_spanner_outer {
+#jyswhxqhom .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -4516,15 +4532,15 @@ window.Quarto = {
   padding-right: 4px;
 }
 
-#zgjisdnqkg .gt_column_spanner_outer:first-child {
+#jyswhxqhom .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#zgjisdnqkg .gt_column_spanner_outer:last-child {
+#jyswhxqhom .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#zgjisdnqkg .gt_column_spanner {
+#jyswhxqhom .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -4536,11 +4552,11 @@ window.Quarto = {
   width: 100%;
 }
 
-#zgjisdnqkg .gt_spanner_row {
+#jyswhxqhom .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#zgjisdnqkg .gt_group_heading {
+#jyswhxqhom .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4566,7 +4582,7 @@ window.Quarto = {
   text-align: left;
 }
 
-#zgjisdnqkg .gt_empty_group_heading {
+#jyswhxqhom .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -4581,15 +4597,15 @@ window.Quarto = {
   vertical-align: middle;
 }
 
-#zgjisdnqkg .gt_from_md > :first-child {
+#jyswhxqhom .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#zgjisdnqkg .gt_from_md > :last-child {
+#jyswhxqhom .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#zgjisdnqkg .gt_row {
+#jyswhxqhom .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4608,7 +4624,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#zgjisdnqkg .gt_stub {
+#jyswhxqhom .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -4621,7 +4637,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#zgjisdnqkg .gt_stub_row_group {
+#jyswhxqhom .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -4635,15 +4651,15 @@ window.Quarto = {
   vertical-align: top;
 }
 
-#zgjisdnqkg .gt_row_group_first td {
+#jyswhxqhom .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#zgjisdnqkg .gt_row_group_first th {
+#jyswhxqhom .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#zgjisdnqkg .gt_summary_row {
+#jyswhxqhom .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -4653,16 +4669,16 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#zgjisdnqkg .gt_first_summary_row {
+#jyswhxqhom .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_first_summary_row.thick {
+#jyswhxqhom .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#zgjisdnqkg .gt_last_summary_row {
+#jyswhxqhom .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4672,7 +4688,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_grand_summary_row {
+#jyswhxqhom .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -4682,7 +4698,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#zgjisdnqkg .gt_first_grand_summary_row {
+#jyswhxqhom .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4692,7 +4708,7 @@ window.Quarto = {
   border-top-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_last_grand_summary_row_top {
+#jyswhxqhom .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4702,11 +4718,11 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_striped {
+#jyswhxqhom .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#zgjisdnqkg .gt_table_body {
+#jyswhxqhom .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -4715,7 +4731,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_footnotes {
+#jyswhxqhom .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -4729,7 +4745,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_footnote {
+#jyswhxqhom .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -4738,7 +4754,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#zgjisdnqkg .gt_sourcenotes {
+#jyswhxqhom .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -4752,7 +4768,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#zgjisdnqkg .gt_sourcenote {
+#jyswhxqhom .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -4760,72 +4776,72 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#zgjisdnqkg .gt_left {
+#jyswhxqhom .gt_left {
   text-align: left;
 }
 
-#zgjisdnqkg .gt_center {
+#jyswhxqhom .gt_center {
   text-align: center;
 }
 
-#zgjisdnqkg .gt_right {
+#jyswhxqhom .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#zgjisdnqkg .gt_font_normal {
+#jyswhxqhom .gt_font_normal {
   font-weight: normal;
 }
 
-#zgjisdnqkg .gt_font_bold {
+#jyswhxqhom .gt_font_bold {
   font-weight: bold;
 }
 
-#zgjisdnqkg .gt_font_italic {
+#jyswhxqhom .gt_font_italic {
   font-style: italic;
 }
 
-#zgjisdnqkg .gt_super {
+#jyswhxqhom .gt_super {
   font-size: 65%;
 }
 
-#zgjisdnqkg .gt_footnote_marks {
+#jyswhxqhom .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#zgjisdnqkg .gt_asterisk {
+#jyswhxqhom .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#zgjisdnqkg .gt_indent_1 {
+#jyswhxqhom .gt_indent_1 {
   text-indent: 5px;
 }
 
-#zgjisdnqkg .gt_indent_2 {
+#jyswhxqhom .gt_indent_2 {
   text-indent: 10px;
 }
 
-#zgjisdnqkg .gt_indent_3 {
+#jyswhxqhom .gt_indent_3 {
   text-indent: 15px;
 }
 
-#zgjisdnqkg .gt_indent_4 {
+#jyswhxqhom .gt_indent_4 {
   text-indent: 20px;
 }
 
-#zgjisdnqkg .gt_indent_5 {
+#jyswhxqhom .gt_indent_5 {
   text-indent: 25px;
 }
 
-#zgjisdnqkg .katex-display {
+#jyswhxqhom .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#zgjisdnqkg div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#jyswhxqhom div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -4924,23 +4940,23 @@ Clustering Jerárquico (Método de Ward)
 <p>Paraa ver qué rasgos definen a cada uno de los cinco segmentos formados por el algoritmo PAM, calculamos el tamaño absoluto y relativo (<code>Peso %</code>) de cada grupo, los valores promedio en escala original de las cinco variables cuantitativas seleccionadas y la proporción de estudiantes con uso nocturno de redes sociales (<code>Late_Night_Usage</code>). Esto nos permite identificar los patrones de comportamiento propios de cada conglomerado y asignarles una etiqueta descriptiva.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="ulojmgiijw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#ulojmgiijw table {
+<div id="kvtmwptdbm" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kvtmwptdbm table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#ulojmgiijw thead, #ulojmgiijw tbody, #ulojmgiijw tfoot, #ulojmgiijw tr, #ulojmgiijw td, #ulojmgiijw th {
+#kvtmwptdbm thead, #kvtmwptdbm tbody, #kvtmwptdbm tfoot, #kvtmwptdbm tr, #kvtmwptdbm td, #kvtmwptdbm th {
   border-style: none;
 }
 
-#ulojmgiijw p {
+#kvtmwptdbm p {
   margin: 0;
   padding: 0;
 }
 
-#ulojmgiijw .gt_table {
+#kvtmwptdbm .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -4966,12 +4982,12 @@ Clustering Jerárquico (Método de Ward)
   border-left-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_caption {
+#kvtmwptdbm .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#ulojmgiijw .gt_title {
+#kvtmwptdbm .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -4983,7 +4999,7 @@ Clustering Jerárquico (Método de Ward)
   border-bottom-width: 0;
 }
 
-#ulojmgiijw .gt_subtitle {
+#kvtmwptdbm .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -4995,7 +5011,7 @@ Clustering Jerárquico (Método de Ward)
   border-top-width: 0;
 }
 
-#ulojmgiijw .gt_heading {
+#kvtmwptdbm .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -5007,13 +5023,13 @@ Clustering Jerárquico (Método de Ward)
   border-right-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_bottom_border {
+#kvtmwptdbm .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_col_headings {
+#kvtmwptdbm .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -5028,7 +5044,7 @@ Clustering Jerárquico (Método de Ward)
   border-right-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_col_heading {
+#kvtmwptdbm .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -5048,7 +5064,7 @@ Clustering Jerárquico (Método de Ward)
   overflow-x: hidden;
 }
 
-#ulojmgiijw .gt_column_spanner_outer {
+#kvtmwptdbm .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -5060,15 +5076,15 @@ Clustering Jerárquico (Método de Ward)
   padding-right: 4px;
 }
 
-#ulojmgiijw .gt_column_spanner_outer:first-child {
+#kvtmwptdbm .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#ulojmgiijw .gt_column_spanner_outer:last-child {
+#kvtmwptdbm .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#ulojmgiijw .gt_column_spanner {
+#kvtmwptdbm .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -5080,11 +5096,11 @@ Clustering Jerárquico (Método de Ward)
   width: 100%;
 }
 
-#ulojmgiijw .gt_spanner_row {
+#kvtmwptdbm .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#ulojmgiijw .gt_group_heading {
+#kvtmwptdbm .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -5110,7 +5126,7 @@ Clustering Jerárquico (Método de Ward)
   text-align: left;
 }
 
-#ulojmgiijw .gt_empty_group_heading {
+#kvtmwptdbm .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -5125,15 +5141,15 @@ Clustering Jerárquico (Método de Ward)
   vertical-align: middle;
 }
 
-#ulojmgiijw .gt_from_md > :first-child {
+#kvtmwptdbm .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#ulojmgiijw .gt_from_md > :last-child {
+#kvtmwptdbm .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#ulojmgiijw .gt_row {
+#kvtmwptdbm .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -5152,7 +5168,7 @@ Clustering Jerárquico (Método de Ward)
   overflow-x: hidden;
 }
 
-#ulojmgiijw .gt_stub {
+#kvtmwptdbm .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -5165,7 +5181,7 @@ Clustering Jerárquico (Método de Ward)
   padding-right: 5px;
 }
 
-#ulojmgiijw .gt_stub_row_group {
+#kvtmwptdbm .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -5179,15 +5195,15 @@ Clustering Jerárquico (Método de Ward)
   vertical-align: top;
 }
 
-#ulojmgiijw .gt_row_group_first td {
+#kvtmwptdbm .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#ulojmgiijw .gt_row_group_first th {
+#kvtmwptdbm .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#ulojmgiijw .gt_summary_row {
+#kvtmwptdbm .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -5197,16 +5213,16 @@ Clustering Jerárquico (Método de Ward)
   padding-right: 5px;
 }
 
-#ulojmgiijw .gt_first_summary_row {
+#kvtmwptdbm .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_first_summary_row.thick {
+#kvtmwptdbm .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#ulojmgiijw .gt_last_summary_row {
+#kvtmwptdbm .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -5216,7 +5232,7 @@ Clustering Jerárquico (Método de Ward)
   border-bottom-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_grand_summary_row {
+#kvtmwptdbm .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -5226,7 +5242,7 @@ Clustering Jerárquico (Método de Ward)
   padding-right: 5px;
 }
 
-#ulojmgiijw .gt_first_grand_summary_row {
+#kvtmwptdbm .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -5236,7 +5252,7 @@ Clustering Jerárquico (Método de Ward)
   border-top-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_last_grand_summary_row_top {
+#kvtmwptdbm .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -5246,11 +5262,11 @@ Clustering Jerárquico (Método de Ward)
   border-bottom-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_striped {
+#kvtmwptdbm .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#ulojmgiijw .gt_table_body {
+#kvtmwptdbm .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -5259,7 +5275,7 @@ Clustering Jerárquico (Método de Ward)
   border-bottom-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_footnotes {
+#kvtmwptdbm .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -5273,7 +5289,7 @@ Clustering Jerárquico (Método de Ward)
   border-right-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_footnote {
+#kvtmwptdbm .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -5282,7 +5298,7 @@ Clustering Jerárquico (Método de Ward)
   padding-right: 5px;
 }
 
-#ulojmgiijw .gt_sourcenotes {
+#kvtmwptdbm .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -5296,7 +5312,7 @@ Clustering Jerárquico (Método de Ward)
   border-right-color: #D3D3D3;
 }
 
-#ulojmgiijw .gt_sourcenote {
+#kvtmwptdbm .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -5304,72 +5320,72 @@ Clustering Jerárquico (Método de Ward)
   padding-right: 5px;
 }
 
-#ulojmgiijw .gt_left {
+#kvtmwptdbm .gt_left {
   text-align: left;
 }
 
-#ulojmgiijw .gt_center {
+#kvtmwptdbm .gt_center {
   text-align: center;
 }
 
-#ulojmgiijw .gt_right {
+#kvtmwptdbm .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#ulojmgiijw .gt_font_normal {
+#kvtmwptdbm .gt_font_normal {
   font-weight: normal;
 }
 
-#ulojmgiijw .gt_font_bold {
+#kvtmwptdbm .gt_font_bold {
   font-weight: bold;
 }
 
-#ulojmgiijw .gt_font_italic {
+#kvtmwptdbm .gt_font_italic {
   font-style: italic;
 }
 
-#ulojmgiijw .gt_super {
+#kvtmwptdbm .gt_super {
   font-size: 65%;
 }
 
-#ulojmgiijw .gt_footnote_marks {
+#kvtmwptdbm .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#ulojmgiijw .gt_asterisk {
+#kvtmwptdbm .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#ulojmgiijw .gt_indent_1 {
+#kvtmwptdbm .gt_indent_1 {
   text-indent: 5px;
 }
 
-#ulojmgiijw .gt_indent_2 {
+#kvtmwptdbm .gt_indent_2 {
   text-indent: 10px;
 }
 
-#ulojmgiijw .gt_indent_3 {
+#kvtmwptdbm .gt_indent_3 {
   text-indent: 15px;
 }
 
-#ulojmgiijw .gt_indent_4 {
+#kvtmwptdbm .gt_indent_4 {
   text-indent: 20px;
 }
 
-#ulojmgiijw .gt_indent_5 {
+#kvtmwptdbm .gt_indent_5 {
   text-indent: 25px;
 }
 
-#ulojmgiijw .katex-display {
+#kvtmwptdbm .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#ulojmgiijw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#kvtmwptdbm div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -5532,6 +5548,552 @@ Clustering Jerárquico (Método de Ward)
 <li><p><strong>Identificación precisa del grupo crítico:</strong> El Clúster 5 delimita nítidamente el perfil de mayor deterioro digital y psicológico, donde el exceso de uso diario, la falta de sueño y el alto estrés coinciden casi por completo con el bajo rendimiento escolar.</p></li>
 </ul>
 <p>Gracias a estos resultados podemos ver que las variables seleccionadas en el análisis exploratorio contienen información relevante y bien estructurada para distinguir los distintos niveles de rendimiento académico. Por lo que, esperamos que en el siguiente paso, el aprendizaje supervisado, los clasificadores contarán con relaciones claras y estructuradas para predecir el rendimiento académico con exito.</p>
+</section>
+</section>
+<section id="aprendizaje-supervisado" class="level1" data-number="12">
+<h1 data-number="12"><span class="header-section-number">12</span> Aprendizaje Supervisado</h1>
+<section id="regresión-logística" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="regresión-logística"><span class="header-section-number">12.1</span> Regresión Logística</h2>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = target ~ Daily_Usage_Hours + Sleep_Duration_Hours + 
+    Sleep_Quality_Score + Late_Night_Usage + Perceived_Stress_Score + 
+    Mental_Health_Index + Overall_Impact, family = "binomial", 
+    data = train_mod)
+
+Coefficients:
+                           Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)              -10.473602 220.959038  -0.047    0.962    
+Daily_Usage_Hours         -0.372319   0.042725  -8.714  &lt; 2e-16 ***
+Sleep_Duration_Hours       0.317661   0.072157   4.402 1.07e-05 ***
+Sleep_Quality_Score        0.031366   0.068905   0.455    0.649    
+Late_Night_UsageSí        -0.100224   0.096749  -1.036    0.300    
+Perceived_Stress_Score    -0.079417   0.011318  -7.017 2.27e-12 ***
+Mental_Health_Index       -0.011317   0.008087  -1.399    0.162    
+Overall_ImpactNeutral     10.669224 220.957654   0.048    0.961    
+Overall_ImpactBeneficial  11.940156 220.957573   0.054    0.957    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 3913.3  on 2837  degrees of freedom
+Residual deviance: 2826.9  on 2829  degrees of freedom
+AIC: 2844.9
+
+Number of Fisher Scoring iterations: 15</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = target ~ Daily_Usage_Hours + Sleep_Duration_Hours + 
+    Sleep_Quality_Score + Late_Night_Usage + Perceived_Stress_Score + 
+    Mental_Health_Index, family = "binomial", data = train_mod)
+
+Coefficients:
+                        Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)             1.160868   0.801927   1.448    0.148    
+Daily_Usage_Hours      -0.398469   0.041954  -9.498  &lt; 2e-16 ***
+Sleep_Duration_Hours    0.324832   0.072111   4.505 6.65e-06 ***
+Sleep_Quality_Score     0.022578   0.069209   0.326    0.744    
+Late_Night_UsageSí     -0.085880   0.096898  -0.886    0.375    
+Perceived_Stress_Score -0.091092   0.011036  -8.254  &lt; 2e-16 ***
+Mental_Health_Index    -0.005566   0.007954  -0.700    0.484    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 3913.3  on 2837  degrees of freedom
+Residual deviance: 2849.1  on 2831  degrees of freedom
+AIC: 2863.1
+
+Number of Fisher Scoring iterations: 5</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = target ~ Daily_Usage_Hours + Sleep_Duration_Hours + 
+    Perceived_Stress_Score, family = "binomial", data = train_mod)
+
+Coefficients:
+                       Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)             0.71002    0.51129   1.389    0.165    
+Daily_Usage_Hours      -0.39661    0.03444 -11.515  &lt; 2e-16 ***
+Sleep_Duration_Hours    0.32056    0.05867   5.464 4.66e-08 ***
+Perceived_Stress_Score -0.08913    0.01054  -8.454  &lt; 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 3913.3  on 2837  degrees of freedom
+Residual deviance: 2850.5  on 2834  degrees of freedom
+AIC: 2858.5
+
+Number of Fisher Scoring iterations: 5</code></pre>
+</div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Odds Ratios e IC 95% - Modelo Logístico Depurado</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">OR</th>
+<th style="text-align: right;">2.5 %</th>
+<th style="text-align: right;">97.5 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">2.0340</td>
+<td style="text-align: right;">0.7467</td>
+<td style="text-align: right;">5.5407</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Daily_Usage_Hours</td>
+<td style="text-align: right;">0.6726</td>
+<td style="text-align: right;">0.6287</td>
+<td style="text-align: right;">0.7196</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sleep_Duration_Hours</td>
+<td style="text-align: right;">1.3779</td>
+<td style="text-align: right;">1.2282</td>
+<td style="text-align: right;">1.5458</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Perceived_Stress_Score</td>
+<td style="text-align: right;">0.9147</td>
+<td style="text-align: right;">0.8960</td>
+<td style="text-align: right;">0.9338</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Comparativa de rendimiento en la partición Test</caption>
+<colgroup>
+<col style="width: 37%">
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 10%">
+<col style="width: 9%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Sensitivity</th>
+<th style="text-align: right;">Specificity</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">F1_Score</th>
+<th style="text-align: right;">AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Logit (Con Overall_Impact)</td>
+<td style="text-align: right;">0.7437</td>
+<td style="text-align: right;">0.7608</td>
+<td style="text-align: right;">0.7295</td>
+<td style="text-align: right;">0.7020</td>
+<td style="text-align: right;">0.7302</td>
+<td style="text-align: right;">0.8109</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Logit Depurado (Sin Overall_Impact)</td>
+<td style="text-align: right;">0.7415</td>
+<td style="text-align: right;">0.7392</td>
+<td style="text-align: right;">0.7435</td>
+<td style="text-align: right;">0.7071</td>
+<td style="text-align: right;">0.7228</td>
+<td style="text-align: right;">0.8090</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confusion Matrix and Statistics
+
+                        Reference
+Prediction               Rendimiento_bajo_medio Rendimiento_alto
+  Rendimiento_bajo_medio                    371              109
+  Rendimiento_alto                          128              309
+                                          
+               Accuracy : 0.7415          
+                 95% CI : (0.7119, 0.7696)
+    No Information Rate : 0.5442          
+    P-Value [Acc &gt; NIR] : &lt;2e-16          
+                                          
+                  Kappa : 0.4809          
+                                          
+ Mcnemar's Test P-Value : 0.2423          
+                                          
+            Sensitivity : 0.7392          
+            Specificity : 0.7435          
+         Pos Pred Value : 0.7071          
+         Neg Pred Value : 0.7729          
+             Prevalence : 0.4558          
+         Detection Rate : 0.3370          
+   Detection Prevalence : 0.4766          
+      Balanced Accuracy : 0.7414          
+                                          
+       'Positive' Class : Rendimiento_alto
+                                          </code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Informe_files/figure-html/unnamed-chunk-86-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>HOLLLAA</p>
+<p>holaa</p>
+<div class="cell">
+<div id="tbl-logit-modelos" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-logit-modelos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Estimación de parámetros: Modelo con Overall_Impact vs.&nbsp;Modelo sin Overall_Impact
+</figcaption>
+<div aria-describedby="tbl-logit-modelos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Modelo</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Predictor</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Coef. (β)</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Error Est.</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Estadístico z</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">p-valor</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Sig.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td rowspan="9" style="text-align: left; vertical-align: top !important;">1. Con Overall_Impact</td>
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">-10.4736</td>
+<td style="text-align: right;">220.9590</td>
+<td style="text-align: right;">-0.05</td>
+<td style="text-align: right;">0.9622</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Daily_Usage_Hours</td>
+<td style="text-align: right;">-0.3723</td>
+<td style="text-align: right;">0.0427</td>
+<td style="text-align: right;">-8.71</td>
+<td style="text-align: right;">&lt; 2.2e-16</td>
+<td style="text-align: right;">***</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sleep_Duration_Hours</td>
+<td style="text-align: right;">0.3177</td>
+<td style="text-align: right;">0.0722</td>
+<td style="text-align: right;">4.40</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sleep_Quality_Score</td>
+<td style="text-align: right;">0.0314</td>
+<td style="text-align: right;">0.0689</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;">0.6490</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Late_Night_UsageSí</td>
+<td style="text-align: right;">-0.1002</td>
+<td style="text-align: right;">0.0967</td>
+<td style="text-align: right;">-1.04</td>
+<td style="text-align: right;">0.3002</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Perceived_Stress_Score</td>
+<td style="text-align: right;">-0.0794</td>
+<td style="text-align: right;">0.0113</td>
+<td style="text-align: right;">-7.02</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">***</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mental_Health_Index</td>
+<td style="text-align: right;">-0.0113</td>
+<td style="text-align: right;">0.0081</td>
+<td style="text-align: right;">-1.40</td>
+<td style="text-align: right;">0.1617</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Overall_ImpactNeutral</td>
+<td style="text-align: right;">10.6692</td>
+<td style="text-align: right;">220.9577</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.9615</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Overall_ImpactBeneficial</td>
+<td style="text-align: right;">11.9402</td>
+<td style="text-align: right;">220.9576</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.9569</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td rowspan="7" style="text-align: left; vertical-align: top !important;">2. Sin Overall_Impact</td>
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">1.1609</td>
+<td style="text-align: right;">0.8019</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">0.1477</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Daily_Usage_Hours</td>
+<td style="text-align: right;">-0.3985</td>
+<td style="text-align: right;">0.0420</td>
+<td style="text-align: right;">-9.50</td>
+<td style="text-align: right;">&lt; 2.2e-16</td>
+<td style="text-align: right;">***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sleep_Duration_Hours</td>
+<td style="text-align: right;">0.3248</td>
+<td style="text-align: right;">0.0721</td>
+<td style="text-align: right;">4.50</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">***</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sleep_Quality_Score</td>
+<td style="text-align: right;">0.0226</td>
+<td style="text-align: right;">0.0692</td>
+<td style="text-align: right;">0.33</td>
+<td style="text-align: right;">0.7443</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Late_Night_UsageSí</td>
+<td style="text-align: right;">-0.0859</td>
+<td style="text-align: right;">0.0969</td>
+<td style="text-align: right;">-0.89</td>
+<td style="text-align: right;">0.3755</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Perceived_Stress_Score</td>
+<td style="text-align: right;">-0.0911</td>
+<td style="text-align: right;">0.0110</td>
+<td style="text-align: right;">-8.25</td>
+<td style="text-align: right;">&lt; 2.2e-16</td>
+<td style="text-align: right;">***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mental_Health_Index</td>
+<td style="text-align: right;">-0.0056</td>
+<td style="text-align: right;">0.0080</td>
+<td style="text-align: right;">-0.70</td>
+<td style="text-align: right;">0.4840</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>holaa</p>
+<div class="cell">
+<div id="tbl-logit-final-or" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-logit-final-or-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Modelo Logístico Depurado (Backward AIC): Coeficientes y Odds Ratios con IC 95%
+</figcaption>
+<div aria-describedby="tbl-logit-final-or-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Predictor</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Coef. (β)</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Error Est.</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Estadístico z</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">p-valor</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Sig.</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Odds Ratio (OR)</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">IC 95%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">0.7100</td>
+<td style="text-align: right;">0.5113</td>
+<td style="text-align: right;">1.39</td>
+<td style="text-align: right;">0.1649</td>
+<td style="text-align: right;"></td>
+<td style="text-align: center;">2.0340</td>
+<td style="text-align: right;">[0.7467, 5.5407]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">Daily_Usage_Hours</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">-0.3966</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">0.0344</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">-11.51</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">&lt; 2.2e-16</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">***</td>
+<td style="text-align: center; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">0.6726</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">[0.6287, 0.7196]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">Sleep_Duration_Hours</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">0.3206</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">0.0587</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">5.46</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">0.0000</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">***</td>
+<td style="text-align: center; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">1.3779</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">[1.2282, 1.5458]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">Perceived_Stress_Score</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">-0.0891</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">0.0105</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">-8.45</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">&lt; 2.2e-16</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">***</td>
+<td style="text-align: center; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">0.9147</td>
+<td style="text-align: right; font-weight: bold; color: rgba(27, 94, 32, 1) !important; background-color: rgba(232, 245, 233, 1) !important;">[0.8960, 0.9338]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>hola</p>
+<div class="cell">
+<div id="tbl-evaluacion-test" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-evaluacion-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Comparativa de métricas de clasificación en la partición Test
+</figcaption>
+<div aria-describedby="tbl-evaluacion-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Modelo</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Accuracy</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Sensitivity</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Specificity</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Precision</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">F1-Score</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Logit Completo (Con Overall_Impact)</td>
+<td style="text-align: right;">0.7437</td>
+<td style="text-align: right;">0.7608</td>
+<td style="text-align: right;">0.7295</td>
+<td style="text-align: right;">0.7020</td>
+<td style="text-align: right;">0.7302</td>
+<td style="text-align: right;">0.8109</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Logit Depurado (Sin Overall_Impact)</td>
+<td style="text-align: right;">0.7415</td>
+<td style="text-align: right;">0.7392</td>
+<td style="text-align: right;">0.7435</td>
+<td style="text-align: right;">0.7071</td>
+<td style="text-align: right;">0.7228</td>
+<td style="text-align: right;">0.8090</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>hola</p>
+<div class="cell">
+<div id="tbl-matriz-confusion" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-matriz-confusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Matriz de confusión en Test (Modelo Logístico Depurado, umbral = 0.5)
+</figcaption>
+<div aria-describedby="tbl-matriz-confusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-bordered table-condensed cell caption-top table-sm table-striped small">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: left; empty-cells: hide; border-bottom: hidden;"></th>
+<th colspan="2" data-quarto-table-cell-role="th" style="text-align: center; border-bottom: hidden; padding-bottom: 0; padding-left: 3px; padding-right: 3px;"><div style="border-bottom: 1px solid #ddd; padding-bottom: 5px; ">
+Clase Real (Referencia)
+</div></th>
+</tr>
+<tr class="even">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Predicción \ Realidad</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Rendimiento_bajo_medio</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Rendimiento_alto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Rendimiento_bajo_medio</td>
+<td style="text-align: center;">371</td>
+<td style="text-align: center;">109</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rendimiento_alto</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">309</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>hola</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-roc-logit" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-roc-logit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Informe_files/figure-html/fig-roc-logit-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-roc-logit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Comparativa de Curvas ROC en la partición Test
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="uso-de-inteligencia-artificial" class="level1 unnumbered">

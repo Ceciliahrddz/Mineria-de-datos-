@@ -5,6 +5,7 @@ format:
   html:
     theme: cosmo
     toc: true
+    embed-resources: true
     toc-location: left
     toc-depth: 3
     number-sections: true
@@ -36,6 +37,8 @@ pacman::p_load(summarytools,
                psych,
                gt,
                factoextra,
+               pROC,
+               tibble,
                nortest)
 
 #library(summarytools)
@@ -156,7 +159,7 @@ En esta sección realizamos una inspección descriptiva individual de todas las 
 #| results: asis
 #(dfSummary(datos, graph.col = FALSE))
 print(
-  dfSummary(select(datos, -Student_ID), graph.col = TRUE), # Activamos la columna de gráficos
+  dfSummary(dplyr::select(datos, -Student_ID), graph.col = TRUE), # Activamos la columna de gráficos
   method = "render",
   headings = FALSE,      # Oculta cabeceras repetitivas
   bootstrap.css = FALSE  # Evita conflictos con el diseño de Quarto
@@ -2893,6 +2896,130 @@ Podemos decir que la segmentación resultante es altamente **coherente e interpr
 * **Identificación precisa del grupo crítico:** El Clúster 5 delimita nítidamente el perfil de mayor deterioro digital y psicológico, donde el exceso de uso diario, la falta de sueño y el alto estrés coinciden casi por completo con el bajo rendimiento escolar.
 
 Gracias a estos resultados podemos ver que las variables seleccionadas en el análisis exploratorio contienen información relevante y bien estructurada para distinguir los distintos niveles de rendimiento académico. Por lo que, esperamos que en el siguiente paso, el aprendizaje supervisado, los clasificadores contarán con relaciones claras y estructuradas para predecir el rendimiento académico con exito. 
+
+# Aprendizaje Supervisado
+
+## Regresión Logística
+
+holaa
+
+```{r}
+#| label: tbl-logit-modelos
+#| tbl-cap: "Estimación de parámetros: Modelo con Overall_Impact vs. Modelo sin Overall_Impact"
+
+t1 <- extraer_tabla_glm(logit_con_impact) %>% mutate(Modelo = "1. Con Overall_Impact")
+t2 <- extraer_tabla_glm(logit_sin_impact) %>% mutate(Modelo = "2. Sin Overall_Impact")
+
+bind_rows(t1, t2) %>%
+  dplyr::select(Modelo, everything()) %>%
+  kable(align = "llrrrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  collapse_rows(columns = 1, valign = "top")
+```
+
+holaa
+
+```{r}
+#| label: tbl-logit-final-or
+#| tbl-cap: "Modelo Logístico Depurado (Backward AIC): Coeficientes y Odds Ratios con IC 95%"
+
+or_mat <- exp(cbind(OR = coef(logit_final), confint.default(logit_final)))
+
+extraer_tabla_glm(logit_final) %>%
+  mutate(
+    `Odds Ratio (OR)` = round(or_mat[, 1], 4),
+    `IC 95%` = sprintf("[%.4f, %.4f]", or_mat[, 2], or_mat[, 3])
+  ) %>%
+  kable(align = "lrrrrrcr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2:4, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
+
+hola
+
+```{r}
+#| label: tbl-evaluacion-test
+#| tbl-cap: "Comparativa de métricas de clasificación en la partición Test"
+
+evaluar_modelo <- function(modelo, datos_test, nombre_modelo) {
+  probs <- predict(modelo, newdata = datos_test, type = "response")
+  preds <- factor(ifelse(probs > 0.5, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+                  levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"))
+  
+  cm <- confusionMatrix(data = preds, reference = datos_test$target, positive = "Rendimiento_alto")
+  prec <- cm$byClass["Pos Pred Value"]
+  rec  <- cm$byClass["Sensitivity"]
+  f1   <- 2 * prec * rec / (prec + rec)
+  auc_val <- auc(roc(datos_test$target, probs, quiet = TRUE))
+  
+  tibble(
+    Modelo = nombre_modelo,
+    Accuracy = round(cm$overall["Accuracy"], 4),
+    Sensitivity = round(rec, 4),
+    Specificity = round(cm$byClass["Specificity"], 4),
+    Precision = round(prec, 4),
+    `F1-Score` = round(f1, 4),
+    AUC = round(as.numeric(auc_val), 4)
+  )
+}
+
+bind_rows(
+  evaluar_modelo(logit_con_impact, test_mod, "Logit Completo (Con Overall_Impact)"),
+  evaluar_modelo(logit_final, test_mod, "Logit Depurado (Sin Overall_Impact)")
+) %>%
+  kable(align = "lrrrrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+hola
+
+```{r}
+#| label: tbl-matriz-confusion
+#| tbl-cap: "Matriz de confusión en Test (Modelo Logístico Depurado, umbral = 0.5)"
+
+prob_test_final <- predict(logit_final, newdata = test_mod, type = "response")
+pred_test_final <- factor(ifelse(prob_test_final > 0.5, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+                          levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"))
+
+cm_final <- confusionMatrix(data = pred_test_final, reference = test_mod$target, positive = "Rendimiento_alto")
+
+as.data.frame.matrix(cm_final$table) %>%
+  rownames_to_column("Predicción \\ Realidad") %>%
+  kable(align = "lcc") %>%
+  kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE) %>%
+  add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
+```
+
+hola
+
+```{r}
+#| label: fig-roc-logit
+#| fig-cap: "Comparativa de Curvas ROC en la partición Test"
+#| fig-width: 7
+#| fig-height: 5
+
+prob_test_con <- predict(logit_con_impact, newdata = test_mod, type = "response")
+roc_con <- roc(test_mod$target, prob_test_con, quiet = TRUE)
+roc_sin <- roc(test_mod$target, prob_test_final, quiet = TRUE)
+
+ggroc(list(
+  `Con Overall_Impact (AUC = 0.811)` = roc_con,
+  `Sin Overall_Impact - Depurado (AUC = 0.809)` = roc_sin
+), linewidth = 1.1) +
+  geom_abline(slope = 1, intercept = 1, linetype = "dashed", color = "grey50") +
+  scale_color_manual(values = c("#e74c3c", "#1f78b4")) +
+  labs(
+    title = "Curvas ROC en Test: Efecto de Overall_Impact",
+    subtitle = "El modelo depurado de 3 variables mantiene prácticamente intacta la capacidad discriminante",
+    x = "Especificidad (Tasa de Verdaderos Negativos)",
+    y = "Sensibilidad (Tasa de Verdaderos Positivos)",
+    color = "Modelo"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
