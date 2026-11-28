@@ -2363,62 +2363,86 @@ Al analizar cada grupo por separado, observamos que la gran mayoría de las barr
 
 Este resultado es muy importante porque confirma que la partición en $K = 5$ grupos tiene una base estructural sólida y equilibrada en tamaño. Gracias a esto podemos ver que los Clústeres 1 y 3 representarán los perfiles más puros y claramente diferenciados del alumnado, mientras que los Clústeres 2, 4 y 5 recogerán subgrupos intermedios con mayor solapamiento natural, algo completamente esperable al integrar simultáneamente variables numéricas y categóricas mediante la distancia de Gower.
 
-### Proyección bidimensional de los clústeres (MDS) {.unnumbered}
-Para visualizar cómo se distribuyen espacialmente los cinco conglomerados obtenidos mediante el algoritmo PAM, realizamos la matriz de disimilitudes de Gower sobre un plano bidimensional utilizando un Escalamiento Multidimensional Métrico (MDS). Esta representación permite observar de forma intuitiva el grado de cercanía, separación y solapamiento existente entre los distintos perfiles de estudiantes en el espacio de variables mixtas.
+### Diferencias de cada clúster
 
+Para facilitar la interpretación del perfil que recoge cada clúster, representamos un gráfico de barras agrupadas por clúster y por cada una de las tres dimensiones del modelo híbrido (`PC1`, `Late_Night_Usage` y `Overall_Impact`). 
+
+Dado que `Late_Night_Usage` es binaria (`No` = 0, `Sí` = 1) y `Overall_Impact` es categórica ordinal (codificada en niveles numéricos equidistantes según su orden natural), ambas se transformaron numéricamente y se estandarizaron ($Z$-score) junto con `PC1`. De este modo, el valor $0$ representa la media global de la muestra y la altura de cada barra refleja cuánto se desvía cada clúster por encima o por debajo del promedio en cada indicador.
 
 ```{r}
-#| message: false
-#| warning: false
-#| fig-width: 8
-#| fig-height: 5.5
-#| cache: true
+# 1. Define dataframe, dos variables y componente principal a incluir
+df_datos <- train
+vars_dos <- c("Late_Night_Usage", "Overall_Impact")
+comp_pc  <- "PC1"
 
-library(ggplot2)
-
-# Paleta de 5 tonos acorde con el informe
-paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
-
-# 1. Cálculo de las 2 dimensiones mediante MDS Métrico sobre la matriz de Gower
-mds_gower <- cmdscale(dist_gower, k = 2)
-
-df_mds_pam <- data.frame(
-  Dim1 = mds_gower[, 1],
-  Dim2 = mds_gower[, 2],
-  Cluster = factor(pam_res$clustering)
+# Paleta de 3 colores para los 3 indicadores
+paleta_indicadores <- c(
+  "Late_Night_Usage" = "#2980B9",  # Azul
+  "Overall_Impact"   = "#E67E22",  # Naranja
+  "PC1"              = "#27AE60"   # Verde
 )
 
-# 2. Gráfico de proyección de los 5 clústeres (solo puntos, sin elipses)
-ggplot(df_mds_pam, aes(x = Dim1, y = Dim2, color = Cluster)) +
-  geom_hline(yintercept = 0, linetype = "dotted", color = "gray65") +
-  geom_vline(xintercept = 0, linetype = "dotted", color = "gray65") +
-  geom_point(alpha = 0.65, size = 1.8) +
-  scale_color_manual(values = paleta_5) +
-  labs(
-    title = "Proyección de los 5 Clústeres (MDS sobre Gower)",
-    subtitle = "Representación bidimensional de las disimilitudes mixtas (PAM, K = 5)",
-    x = "Dimensión 1 (MDS)",
-    y = "Dimensión 2 (MDS)",
-    color = "Clúster"
+# 2. Extraer puntuaciones del PCA, convertir categóricas a numérico y estandarizar
+scores_pc <- as.data.frame(pca_res$x)
+n_clusters <- length(unique(pam_res$clustering))
+
+df_combinado <- df_datos %>%
+  select(all_of(vars_dos)) %>%
+  mutate(across(all_of(vars_dos), ~ as.numeric(as.factor(.)))) %>%
+  mutate(!!comp_pc := scores_pc[[comp_pc]]) %>%
+  mutate(across(everything(), ~ as.numeric(scale(.)))) %>%
+  mutate(Cluster = factor(pam_res$clustering, labels = paste("Clúster", 1:n_clusters)))
+
+# 3. Calcular media estandarizada por clúster
+resumen_cluster <- df_combinado %>%
+  group_by(Cluster) %>%
+  summarise(across(everything(), ~ mean(., na.rm = TRUE)), .groups = "drop") %>%
+  pivot_longer(
+    cols = -Cluster,
+    names_to = "Indicador",
+    values_to = "Media_Z"
+  ) %>%
+  mutate(Indicador = factor(Indicador, levels = c(vars_dos, comp_pc)))
+
+# Posiciones de las líneas verticales entre clústeres (1.5, 2.5, ...)
+separadores_x <- seq(1.5, n_clusters - 0.5, by = 1)
+
+# 4. Gráfico: Clústeres en X, 3 barritas juntas por clúster y líneas verticales divisoras
+ggplot(resumen_cluster, aes(x = Cluster, y = Media_Z, fill = Indicador)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#7F8C8D", linewidth = 0.8) +
+  geom_vline(xintercept = separadores_x, linetype = "solid", color = "#BDC3C7", linewidth = 0.7) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.62, alpha = 0.92) +
+  scale_fill_manual(
+    values = paleta_indicadores,
+    labels = c("Uso Nocturno", "Impacto Percibido", "PC1 (Carga Digital/Estrés)")
   ) +
-  theme_minimal(base_size = 12) +
+  labs(
+    title = "Perfil de cada Clúster según Indicadores Seleccionados",
+    subtitle = "Valores estandarizados (Z-score); 0 indica la media global",
+    x = NULL,
+    y = "Media estandarizada (Z-score)",
+    fill = "Indicador"
+  ) +
+  theme_minimal(base_size = 11) +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833", size = 14),
-    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 8)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 8)),
-    legend.position = "bottom",
-    legend.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#555555"),
+    axis.text.x = element_text(face = "bold", size = 10.5, color = "#1C2833"),
+    panel.grid.major.x = element_blank(), # Limpia las líneas verticales de fondo para que destaquen los separadores
+    legend.position = "bottom"
   )
 ```
 
-En esta proyección bidimensional podemos observar lo siguiente: 
+ - **Clúster 1 (Perfil equilibrado y protegido)**: Presenta un bajo uso nocturno combinado con niveles reducidos de carga digital y estrés (PC1 por debajo de la media), lo que se traduce en un impacto percibido notablemente inferior al promedio global.
 
-- **Separación vertical en tres franjas (`Dimensión 2`):** Los estudiantes se distribuyen en tres bandas horizontales claramente diferenciadas (en torno a $+0,1$, $0,0$ y $-0,1$). Esto ocurre porque la matriz de disimilitudes de Gower integra variables categóricas y ordinales, cuyos saltos discretos entre niveles generan esa estratificación vertical.
-- **Ordenación secuencial horizontal (`Dimensión 1`):** Dentro de cada franja, los cinco clústeres se disponen de forma ordenada y contigua de izquierda a derecha: en la banda inferior se suceden los Clústeres 3, 1 y 5, mientras que en la banda superior se sitúan los Clústeres 2 y 4 junto con el extremo derecho del Clúster 5.
+ - **Clúster 2 (Uso nocturno de baja carga)**: Combina un elevado uso nocturno con bajos niveles de estrés y carga digital (PC1 reducido). A pesar del hábito nocturno, el bajo nivel de estrés amortigua el desgaste, manteniendo un impacto percibido favorable (inferior a la media).
+ 
+ - **Clúster 3 (Subgrupo nocturno extremo)**: Muy similar al Clúster 2 en baja carga digital, estrés reducido e impacto favorable, diferenciándose solo por un uso nocturno aún más marcado. Al no distinguirse en las variables clave del rendimiento, todo indica que su separación frente al Clúster 2 está impulsada por el resto de variables del conjunto (demográficas o de plataforma) que no están asociadas al target.
+ 
+ - **Clúster 4 (Perfil intermedio o normativo)**: Se caracteriza por un bajo uso nocturno acompañado de valores cercanos a la media global tanto en carga digital/estrés (PC1) como en el impacto percibido, representando el comportamiento estándar de la muestra.
+ 
+ - **Clúster 5 (Perfil de estrés crítico sin uso nocturno)**: Representa el grupo más extremo en términos de malestar. Aunque estos estudiantes apenas utilizan dispositivos por la noche, registran los niveles más elevados de carga digital y estrés (PC1 muy superior a la media), lo que desencadena el mayor impacto negativo percibido. Este contraste frente al Clúster 2 evidencia que la carga psicosocial pesa más que el horario de conexión.
 
-Este mapa confirma que los cinco conglomerados obtenidos con PAM poseen una gran consistencia y no responden a una partición aleatoria. Asimismo, evidencia que la segmentación resultante combina simultáneamente el gradiente continuo de los hábitos digitales, el descanso y el estrés (`Dimensión 1`) con las diferencias cualitativas entre categorías (`Dimensión 2`), justificando el acierto de haber empleado un enfoque para datos mixtos frente a métodos puramente numéricos.
 
 ## Clustering Jerárquico Aglomerativo
 A diferencia de los métodos particionales como PAM,que asignan cada observación directamente a uno de los $K$ medoides iniciales, el clustering jerárquico aglomerativo (*AGNES*) parte de $n$ conglomerados individuales (uno por cada estudiante) y los fusiona iterativamente  según su similitud hasta reunir toda la muestra en una única estructura anidada.
