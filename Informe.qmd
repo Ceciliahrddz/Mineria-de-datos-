@@ -3193,7 +3193,287 @@ as.data.frame.matrix(cm_final$table) %>%
 
 La matriz de confusión sobre `test` (Tabla @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **682 de los 917 estudiantes evaluados** (368 verdaderos negativos y 318 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **135 falsos positivos** y **100 falsos negativos**, lo que se traduce en una **Sensibilidad del 76.08	 %** y una **Especificidad del 72.95 %** bajo el umbral estándar de decisión de $0.5$.
 
+## Naive-Bayes
 
+
+### Fundamento metodológico
+El clasificador **Naive Bayes** es un modelo probabilístico basado en el Teorema de Bayes que estima la probabilidad posterior de pertenencia a cada clase del rendimiento académico dado un vector de características $\mathbf{X} = (X_1, \dots, X_p)$:
+
+$$P(Y = c \mid \mathbf{X}) \propto P(Y = c) \prod_{j=1}^{p} P(X_j \mid Y = c)$$
+
+El calificativo *naive* (ingenuo) responde a su hipótesis fundamental: **asume independencia condicional entre todas las variables predictoras dada la clase**. Para las variables cuantitativas continuas empleamos estimación no paramétrica de densidad por núcleo (*Kernel Density Estimation*, KDE), evitando imponer normalidad estricta, mientras que para las variables categóricas aplicamos suavizado de Laplace (`laplace = 1`).
+
+Dado que en el análisis exploratorio comprobamos que cinco de las variables cuantitativas seleccionadas presentan una fuerte colinealidad (concentrando el $77,8\,\%$ de su varianza en `PC1`), planteamos dos especificaciones comparativas:
+
+1. **Modelo Completo (7 variables):** Incorpora directamente las siete variables significativas del análisis bivariante (`Daily_Usage_Hours`, `Sleep_Duration_Hours`, `Sleep_Quality_Score`, `Perceived_Stress_Score`, `Mental_Health_Index`, `Late_Night_Usage` y `Overall_Impact`).
+2. **Modelo Reducido con PCA (3 variables):** Sustituye el bloque cuantitativo colineal por la primera componente principal (`PC1`) junto con las dos variables categóricas (`Late_Night_Usage` y `Overall_Impact`), alineándose mejor con el supuesto de independencia del algoritmo.
+
+### Comparativa mediante Curvas ROC y selección del modelo
+
+```{r}
+library(dplyr)
+library(caret)
+library(naivebayes)
+library(pROC)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+
+# 1. Preparación de variables para el Modelo 1 (7 variables)
+vars_modelo <- c(
+  "Daily_Usage_Hours",
+  "Sleep_Duration_Hours",
+  "Sleep_Quality_Score",
+  "Late_Night_Usage",
+  "Perceived_Stress_Score",
+  "Mental_Health_Index",
+  "Overall_Impact"
+)
+
+train_nb_7 <- train %>%
+  select(all_of(vars_modelo), target) %>%
+  mutate(
+    target           = as.factor(target),
+    Late_Night_Usage = as.factor(Late_Night_Usage),
+    Overall_Impact   = factor(
+      Overall_Impact,
+      levels = c("Negative", "Neutral", "Beneficial"),
+      ordered = TRUE
+    )
+  )
+
+test_nb_7 <- test %>%
+  select(all_of(vars_modelo), target) %>%
+  mutate(
+    target           = factor(target, levels = levels(train_nb_7$target)),
+    Late_Night_Usage = factor(Late_Night_Usage, levels = levels(train_nb_7$Late_Night_Usage)),
+    Overall_Impact   = factor(
+      Overall_Impact,
+      levels = c("Negative", "Neutral", "Beneficial"),
+      ordered = TRUE
+    )
+  )
+
+# 2. Preparación de variables para el Modelo 2 (PC1 + 2 categóricas)
+# Proyectamos test sobre el PCA entrenado exclusivamente en train
+vars_pca  <- rownames(pca_res$rotation)
+pc1_train <- pca_res$x[, 1]
+pc1_test  <- predict(pca_res, newdata = test[, vars_pca])[, 1]
+
+train_nb_pca <- data.frame(
+  PC1              = pc1_train,
+  Late_Night_Usage = factor(train$Late_Night_Usage),
+  Overall_Impact   = factor(
+    train$Overall_Impact,
+    levels = c("Negative", "Neutral", "Beneficial"),
+    ordered = TRUE
+  ),
+  target           = as.factor(train$target)
+)
+
+test_nb_pca <- data.frame(
+  PC1              = pc1_test,
+  Late_Night_Usage = factor(test$Late_Night_Usage, levels = levels(train_nb_pca$Late_Night_Usage)),
+  Overall_Impact   = factor(
+    test$Overall_Impact,
+    levels = c("Negative", "Neutral", "Beneficial"),
+    ordered = TRUE
+  ),
+  target           = factor(test$target, levels = levels(train_nb_pca$target))
+)
+
+# 3. Ajuste de ambos modelos Naive Bayes
+modelo_nb_7   <- naive_bayes(target ~ ., data = train_nb_7, usekernel = TRUE, laplace = 1)
+modelo_nb_pca <- naive_bayes(target ~ ., data = train_nb_pca, usekernel = TRUE, laplace = 1)
+
+clase_positiva <- levels(train_nb_7$target)[2] # "Rendimiento_alto"
+clase_negativa <- levels(train_nb_7$target)[1] # "Rendimiento_bajo_medio"
+
+# 4. Probabilidades en test y curvas ROC
+probs_test_7   <- predict(modelo_nb_7, newdata = test_nb_7 %>% select(-target), type = "prob")[, clase_positiva]
+probs_test_pca <- predict(modelo_nb_pca, newdata = test_nb_pca %>% select(-target), type = "prob")[, clase_positiva]
+
+roc_7   <- roc(test_nb_7$target, probs_test_7, levels = c(clase_negativa, clase_positiva), quiet = TRUE)
+roc_pca <- roc(test_nb_pca$target, probs_test_pca, levels = c(clase_negativa, clase_positiva), quiet = TRUE)
+
+# 5. Gráfico comparativo de Curvas ROC
+ggroc(
+  list(
+    "Modelo 1: 7 Variables" = roc_7,
+    "Modelo 2: PC1 + 2 Categóricas" = roc_pca
+  ),
+  linewidth = 1.1,
+  legacy.axes = TRUE
+) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "#7F8C8D") +
+  scale_color_manual(
+    values = c("#2980B9", "#E67E22"),
+    labels = c(
+      sprintf("Modelo 1: 7 Variables (AUC = %.3f)", auc(roc_7)),
+      sprintf("Modelo 2: PC1 + Categóricas (AUC = %.3f)", auc(roc_pca))
+    )
+  ) +
+  labs(
+    title = "Comparativa de Curvas ROC: Naive Bayes",
+    subtitle = "Evaluación de capacidad discriminante sobre el conjunto de prueba (test)",
+    x = "1 - Especificidad (Tasa de Falsos Positivos)",
+    y = "Sensibilidad (Tasa de Verdaderos Positivos)",
+    color = "Especificación"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#555555"),
+    legend.position = "bottom"
+  )
+```
+
+Al comparar ambas curvas ROC, observamos que sus trayectorias y áreas bajo la curva (AUC) son prácticamente idénticas ($0.803$ vs $0.7942$). La gran diferencia se halla en valores medianos de la **sensibilidad**, donde se ve claramente una superiores de del modelo más complejo. Sin embargo al buscar el punto más cercano a la esquina superior izquierda, no tendremos casi diferencia entre ambos modelos.
+
+Además, observamos que el hecho de intentar quedarnos con variables **menos variables** para intentar evitar el problema de la independencia entre variables, no ha provocado una mejoría de nuestro modelo. 
+
+Bajo el principio de parsimonia, seleccionamos el Modelo 2 (`PC1` + `Late_Night_Usage` + `Overall_Impact`) como modelo final de esta familia: logra exactamente el mismo poder discriminante empleando menos de la mitad de variables, reduce la complejidad computacional y elimina la redundancia entre las cinco variables cuantitativas correlacionadas.
+
+Determinación del umbral óptimo y evaluación en TestPara maximizar simultáneamente la capacidad de detección de ambas clases sin privilegiar ninguna, determinamos el punto de corte óptimo sobre el conjunto de entrenamiento buscando el punto de la curva ROC más cercano a la esquina superior izquierda $(0, 1)$, es decir, aquel que minimiza la distancia euclídea $\sqrt{(1 - \text{Sensibilidad})^2 + (1 - \text{Especificidad})^2}$.
+
+Ahora calculamos el umbral óptimo sobre la **curva ROC** del conjunto `train`.
+
+```{r}
+#| label: tbl-umbral-optimo-nb
+#| tbl-cap: "Comparativa entre el umbral estándar (0.5) y el umbral óptimo según la curva ROC (Train)"
+#| message: false
+#| warning: false
+
+# 1. Calcular probabilidades y curva ROC en TRAIN (para evitar data leakage)
+probs_train_pca <- predict(
+  modelo_nb_pca,
+  newdata = train_nb_pca %>% select(-target),
+  type = "prob"
+)[, clase_positiva]
+
+roc_train_pca <- roc(
+  response  = train_nb_pca$target,
+  predictor = probs_train_pca,
+  levels    = c(clase_negativa, clase_positiva),
+  quiet     = TRUE
+)
+
+umbral_estandar_nb <- coords(
+  roc_train_pca,
+  x = 0.5,
+  input = "threshold",
+  ret = c("threshold", "accuracy", "sensitivity", "specificity")
+)
+
+umbral_optimo_nb <- coords(
+  roc_train_pca,
+  x = "best",
+  best.method = "closest.topleft",
+  ret = c("threshold", "accuracy", "sensitivity", "specificity")
+)
+
+t_opt_nb <- umbral_optimo_nb$threshold[1]
+
+tabla_umbrales_nb <- bind_rows(
+  tibble(
+    Criterio = "Umbral Estándar (Por defecto)",
+    `Punto de Corte (t)` = round(umbral_estandar_nb$threshold[1], 4),
+    Accuracy = round(umbral_estandar_nb$accuracy[1], 4)
+  ),
+  tibble(
+    Criterio = "Umbral Óptimo ROC (Closest Top-Left)",
+    `Punto de Corte (t)` = round(t_opt_nb, 4),
+    Accuracy = round(umbral_optimo_nb$accuracy[1], 4)
+  )
+)
+
+tabla_umbrales_nb %>%
+  kable(align = "lcc") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
+
+Obtenemos un umbral de corte de **0.5841**, ligeramente más desplazado a la derecha del umbral predeterminado $0.5$. Esto tiene sentido, pues durante la creación del modelo nos dimos cuenta que está ligeramente desbalanceado hacia la predicción del rendimiento **alto**.
+
+De hecho, en el modelo más completo (7 variables), el desajuste era aún mayor. Esto puede ser provocado por una correlación interna entre las variables y la violación del supuesto de independencia.
+
+Veamos como precide el modelo sobre el conjunto test.
+
+```{r}
+#| label: tbl-evaluacion-test-nb
+#| tbl-cap: "Métricas de clasificación del modelo Naive Bayes reducido en Test"
+#| message: false
+#| warning: false
+
+evaluar_modelo_nb <- function(probs, datos_test, nombre_modelo, corte = 0.5) {
+  preds <- factor(
+    ifelse(probs > corte, clase_positiva, clase_negativa),
+    levels = c(clase_negativa, clase_positiva)
+  )
+  
+  cm <- confusionMatrix(data = preds, reference = datos_test$target, positive = clase_positiva)
+  prec <- cm$byClass["Pos Pred Value"]
+  rec  <- cm$byClass["Sensitivity"]
+  f1   <- 2 * prec * rec / (prec + rec)
+  auc_val <- auc(roc(datos_test$target, probs, levels = c(clase_negativa, clase_positiva), quiet = TRUE))
+  
+  tibble(
+    Modelo = nombre_modelo,
+    Accuracy = round(cm$overall["Accuracy"], 4),
+    Sensitivity = round(rec, 4),
+    Specificity = round(cm$byClass["Specificity"], 4),
+    Precision = round(prec, 4),
+    `F1-Score` = round(f1, 4),
+    AUC = round(as.numeric(auc_val), 4)
+  )
+}
+
+bind_rows(
+  evaluar_modelo_nb(probs_test_pca, test_nb_pca, "Naive Bayes PCA (Umbral 0.5000)", corte = 0.5),
+  evaluar_modelo_nb(probs_test_pca, test_nb_pca, sprintf("Naive Bayes PCA (Umbral Óptimo %.4f)", t_opt_nb), corte = t_opt_nb)
+) %>%
+  kable(align = "lrrrrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
+
+Observamos una ligera caída del **Accuracy** al pasarnos al conjunto test (hecho normal), donde la elección del umbral óptimo no ha ayudado a equilibrar la **Sensibilidad** y **Especifidad** del modelo.
+
+```{r}
+#| label: tbl-matriz-confusion-nb
+#| tbl-cap: "Matriz de confusión en Test (Modelo Naive Bayes reducido con umbral óptimo)"
+#| message: false
+#| warning: false
+
+pred_test_final_nb <- factor(
+  ifelse(probs_test_pca > t_opt_nb, clase_positiva, clase_negativa),
+  levels = c(clase_negativa, clase_positiva)
+)
+
+cm_final_nb <- confusionMatrix(
+  data = pred_test_final_nb,
+  reference = test_nb_pca$target,
+  positive = clase_positiva
+)
+
+as.data.frame.matrix(cm_final_nb$table) %>%
+  tibble::rownames_to_column("Predicción \\ Realidad") %>%
+  kable(align = "lcc") %>%
+  kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE) %>%
+  add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
+```
+
+A partir de la matriz de confusión obtenida en el conjunto de prueba (`test`, con un total de $927$ observaciones), podemos extraer las siguientes conclusiones sobre el comportamiento del modelo Naive Bayes reducido tras ajustar su punto de corte ($t = 0,5841$):
+
+- **Capacidad global de acierto:** El modelo clasifica correctamente a **$664$ de los $927$ estudiantes** ($353 + 311$), alcanzando una **exactitud (*accuracy*) del $71,63\,\%$** y cometiendo $263$ errores ($28,37\,\%$).
+
+- **Equilibrio entre ambas clases:** Al sustituir el umbral estándar ($0,50$) por el óptimo de la curva ROC, el clasificador logra un reparto mucho más simétrico entre sensibilidad y especificidad:
+  - **Detección del rendimiento alto (`Sensibilidad = 73,70 %`):** De los $422$ estudiantes con rendimiento alto real ($311 + 111$), identifica correctamente a **$311$** (verdaderos positivos), dejando escapar a $111$ (falsos negativos).
+  - **Detección del rendimiento bajo/medio (`Especificidad = 69,90 %`):** De los $505$ estudiantes con rendimiento bajo o medio real ($353 + 152$), acierta en **$353$** casos (verdaderos negativos) y clasifica erróneamente a $152$ como rendimiento alto (falsos positivos).
+
+- **Fiabilidad de las predicciones:** Cuando el modelo predice que un estudiante tendrá un rendimiento alto, acierta en el **$67,17\,\%$** de las ocasiones ($\frac{311}{311 + 152}$), mientras que cuando predice rendimiento bajo o medio su fiabilidad asciende al **$76,08\,\%$** ($\frac{353}{353 + 111}$).
+
+En conjunto, los resultados confirman que el ajuste del umbral corrige el sesgo inicial hacia la clase positiva y ofrece un rendimiento equilibrado y sólido utilizando únicamente tres dimensiones (`PC1`, `Late_Night_Usage` y `Overall_Impact`).
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
