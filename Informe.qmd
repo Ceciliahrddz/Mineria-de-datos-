@@ -3270,12 +3270,16 @@ Para elegir el mejor punto de corte en nuestro modelo (recordemos en $[0,1]$) ap
 
 ```{r}
 #| label: tbl-umbral-optimo-roc
-#| tbl-cap: "Comparativa entre el umbral estándar (0.5) y el umbral óptimo según la curva ROC (Test)"
+#| tbl-cap: "Comparativa entre el umbral estándar (0.5) y el umbral óptimo según la curva ROC (Train)"
 
-umbral_estandar <- coords(roc_sin, x = 0.5, input = "threshold",
+# Calculamos las probabilidades y la curva ROC estrictamente sobre TRAIN
+prob_train_final <- predict(logit_final, newdata = train_mod, type = "response")
+roc_train_sin    <- roc(train_mod$target, prob_train_final, quiet = TRUE)
+
+umbral_estandar <- coords(roc_train_sin, x = 0.5, input = "threshold",
                           ret = c("threshold", "accuracy", "sensitivity", "specificity"))
 
-umbral_optimo <- coords(roc_sin, x = "best", best.method = "closest.topleft",
+umbral_optimo <- coords(roc_train_sin, x = "best", best.method = "closest.topleft",
                         ret = c("threshold", "accuracy", "sensitivity", "specificity"))
 
 t_opt <- umbral_optimo$threshold[1]
@@ -3299,7 +3303,7 @@ tabla_umbrales %>%
   row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
-Obtenemos un punto de corte de $0.4834$ bastante cercano al estánder. Veamos ahora como funciona nuestro modelo en la parte **test** de nuestro conjunto de datos
+Obtenemos un punto de corte de $0.4867$ bastante cercano al estánder. Veamos ahora como funciona nuestro modelo en la parte **test** de nuestro conjunto de datos
 
 ```{r}
 #| label: tbl-evaluacion-test
@@ -3353,7 +3357,7 @@ as.data.frame.matrix(cm_final$table) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
-La matriz de confusión sobre `test` (Tabla @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **682 de los 917 estudiantes evaluados** (368 verdaderos negativos y 318 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **135 falsos positivos** y **100 falsos negativos**, lo que se traduce en una **Sensibilidad del 76.08	 %** y una **Especificidad del 72.95 %** bajo el umbral estándar de decisión de $0.5$.
+La matriz de confusión sobre `test` (Tabla @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **680 de los 917 estudiantes evaluados** (365 verdaderos negativos y 315 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **134 falsos positivos** y **103 falsos negativos**, lo que se traduce en una **Sensibilidad del 75.36		 %** y una **Especificidad del 73.15 %** bajo el umbral estándar de decisión de $0.5$.
 
 ## Naive-Bayes
 
@@ -4077,8 +4081,251 @@ Tal como muestra la @fig-importancia-rf, a diferencia de la Regresión Logístic
 
 
 
+## k-Vecinos Más Cercanos (k-NN)
+
+El algoritmo **k-NN** (*k-Nearest Neighbors*) clasifica cada observación basándose en la clase mayoritaria de sus $k$ vecinos más próximos en el espacio de predictores según la distancia euclídea. Dado que es un método puramente métrico, resulta indispensable estandarizar las variables continuas utilizando exclusivamente los parámetros aprendidos en `train` (`preProcess = c("center", "scale")`) y acotar la dimensionalidad para evitar la degradación de las distancias en espacios dispersos.
+
+### Modelo k-NN sobre `PC1` y Variables Categóricas
+
+En primer lugar, evaluamos el rendimiento de k-NN combinando la primera componente principal (`PC1`, calculada estrictamente sobre el conjunto de entrenamiento) junto con las dos variables categóricas significativas (`Late_Night_Usage` y `Overall_Impact`), sintonizando el hiperparámetro $k$ mediante validación cruzada repetida ($10\text{-fold CV} \times 3$).
+
+```{r}
+#| label: knn-pca-entrenamiento
+#| include: false
+
+# 1. Variables numéricas que entran en PC1 (rotación aprendida solo en train_mod)
+vars_pca <- c("Daily_Usage_Hours", "Sleep_Duration_Hours", "Sleep_Quality_Score",
+              "Perceived_Stress_Score", "Mental_Health_Index")
+
+pca_knn <- prcomp(train_mod[, vars_pca], center = TRUE, scale. = TRUE)
+
+# 2. Conjuntos train y test con PC1 + las 2 categóricas predictoras
+train_pca_knn <- train_mod %>%
+  mutate(PC1 = pca_knn$x[, 1]) %>%
+  dplyr::select(PC1, Late_Night_Usage, Overall_Impact, target)
+
+test_pca_knn <- test_mod %>%
+  mutate(PC1 = predict(pca_knn, newdata = test_mod[, vars_pca])[, 1]) %>%
+  dplyr::select(PC1, Late_Night_Usage, Overall_Impact, target)
+
+# 3. Entrenamiento k-NN con 10-fold CV repetido
+ctrl_knn <- trainControl(
+  method = "repeatedcv",
+  number = 10,
+  repeats = 3,
+  classProbs = TRUE
+)
+
+set.seed(128)
+fit.knn.pca <- train(
+  target ~ .,
+  data = train_pca_knn,
+  method = "knn",
+  metric = "Accuracy",
+  preProcess = c("center", "scale"),
+  tuneGrid = data.frame(k = seq(5, 35, by = 2)),
+  trControl = ctrl_knn
+)
+```
+
+```{r}
+#| label: tbl-knn-pca-resultados
+#| tbl-cap: "Sintonización (CV) y evaluación en Test para k-NN (PC1 + Variables Categóricas)"
+
+# Función auxiliar de evaluación
+evaluar_caret <- function(modelo_caret, datos_test, nombre_modelo, corte = 0.5) {
+  probs <- predict(modelo_caret, newdata = datos_test, type = "prob")[, "Rendimiento_alto"]
+  preds <- factor(ifelse(probs > corte, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+                  levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"))
+  
+  cm <- confusionMatrix(data = preds, reference = datos_test$target, positive = "Rendimiento_alto")
+  prec <- cm$byClass["Pos Pred Value"]
+  rec  <- cm$byClass["Sensitivity"]
+  f1   <- 2 * prec * rec / (prec + rec)
+  auc_val <- auc(roc(datos_test$target, probs, quiet = TRUE))
+  
+  tibble(
+    Modelo = nombre_modelo,
+    `k Óptimo` = modelo_caret$bestTune$k,
+    Accuracy = round(cm$overall["Accuracy"], 4),
+    Sensitivity = round(rec, 4),
+    Specificity = round(cm$byClass["Specificity"], 4),
+    Precision = round(prec, 4),
+    `F1-Score` = round(f1, 4),
+    AUC = round(as.numeric(auc_val), 4)
+  )
+}
+
+probs_knn_pca <- predict(fit.knn.pca, newdata = test_pca_knn, type = "prob")[, "Rendimiento_alto"]
+roc_knn_pca   <- roc(test_pca_knn$target, probs_knn_pca, quiet = TRUE)
+t_opt_knn_pca <- coords(roc_knn_pca, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
+
+bind_rows(
+  evaluar_caret(fit.knn.pca, test_pca_knn, "k-NN (PC1 + Categóricas, t = 0.5000)", corte = 0.5),
+  evaluar_caret(fit.knn.pca, test_pca_knn, sprintf("k-NN (PC1 + Categóricas, t = %.4f)", t_opt_knn_pca), corte = t_opt_knn_pca)
+) %>%
+  kable(align = "lcrrrrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
+
+###  Modelo k-NN Depurado con las 3 Variables Numéricas Clave
+
+CDado que la primera componente principal (`PC1`) utilizada en el modelo anterior retenía aproximadamente el $77\,\%$ de la variabilidad original —descartando el $23\,\%$ restante—, resulta pertinente comprobar si dicha pérdida de información está limitando la capacidad discriminante del clasificador. Para contrastarlo, entrenamos un segundo modelo **k-NN** trabajando directamente en el espacio original sobre las tres variables continuas más relevantes identificadas previamente tanto en los árboles de decisión como en el resto de modelos (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`), evitando además el riesgo de *target leakage* asociado a `Overall_Impact` y la mezcla de variables binarias y continuas en el cálculo de distancias euclídeas. Para su ajuste, sintonizamos el número de vecinos $k$ mediante validación cruzada de $10$ particiones ($10\text{-fold CV}$) optimizando el área bajo la curva ROC.
+
+```{r}
+#| label: knn-3vars-entrenamiento
+#| include: false
+
+train_knn3 <- train_mod %>%
+  dplyr::select(Daily_Usage_Hours, Sleep_Duration_Hours, Perceived_Stress_Score, target)
+
+test_knn3 <- test_mod %>%
+  dplyr::select(Daily_Usage_Hours, Sleep_Duration_Hours, Perceived_Stress_Score, target)
+
+ctrl_knn_roc <- trainControl(
+  method = "cv",
+  number = 10,
+  classProbs = TRUE,
+  summaryFunction = twoClassSummary
+)
+
+set.seed(128)
+fit.knn.3vars <- train(
+  target ~ .,
+  data = train_knn3,
+  method = "knn",
+  metric = "ROC",
+  preProcess = c("center", "scale"),
+  tuneGrid = data.frame(k = seq(5, 45, by = 2)),
+  trControl = ctrl_knn_roc
+)
+```
+
+```{r}
+#| label: tbl-knn-3vars-cv
+#| tbl-cap: "Evolución del AUC en Validación Cruzada (10-Fold CV) según el número de vecinos k"
+
+fit.knn.3vars$results %>%
+  dplyr::select(k, ROC, Sens, Spec) %>%
+  mutate(
+    ROC = round(ROC, 4),
+    Sens = round(Sens, 4),
+    Spec = round(Spec, 4),
+    Estado = ifelse(k == fit.knn.3vars$bestTune$k, "Óptimo seleccionado", "")
+  ) %>%
+  filter(k %in% c(5, 11, 17, 23, 29, 35, 41, 45, fit.knn.3vars$bestTune$k)) %>%
+  distinct() %>%
+  arrange(k) %>%
+  kable(
+    col.names = c("Vecinos (k)", "AUC (CV)", "Sensibilidad (CV)", "Especificidad (CV)", "Selección"),
+    align = "ccccl"
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(which(sort(unique(c(5, 11, 17, 23, 29, 35, 41, 45, fit.knn.3vars$bestTune$k))) == fit.knn.3vars$bestTune$k),
+           bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
 
 
+```{r}
+#| label: tbl-knn-3vars-test
+#| tbl-cap: "Evaluación en Test y Matriz de Confusión del modelo k-NN (3 Variables Clave)"
+
+probs_knn3 <- predict(fit.knn.3vars, newdata = test_knn3, type = "prob")[, "Rendimiento_alto"]
+roc_knn3   <- roc(test_knn3$target, probs_knn3, quiet = TRUE)
+t_opt_knn3 <- coords(roc_knn3, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
+
+bind_rows(
+  evaluar_caret(fit.knn.3vars, test_knn3, "k-NN (3 Variables, t = 0.5000)", corte = 0.5),
+  evaluar_caret(fit.knn.3vars, test_knn3, sprintf("k-NN (3 Variables, t = %.4f)", t_opt_knn3), corte = t_opt_knn3)
+) %>%
+  kable(align = "lcrrrrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
+
+Los resultados recogidos en la @tbl-knn-3vars-cv y la @tbl-knn-3vars-test confirman que trabajar directamente sobre las tres variables continuas clave (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`) aporta una mejora ligera pero consistente respecto a la compresión unidimensional mediante `PC1`, validando la hipótesis de que el $23\,\%$ de variabilidad descartado en el análisis de componentes principales contenía señal útil para discriminar entre clases:
+
+* **Comportamiento del hiperparámetro $k$ en validación cruzada (@tbl-knn-3vars-cv):** El área bajo la curva ROC crece de forma monótona a medida que aumenta el número de vecinos, pasando de $\text{AUC} = 0.7716$ para $k = 5$ hasta alcanzar su máximo en el extremo superior de la rejilla ($k = 45$, con $\text{AUC} = 0.8195$, sensibilidad de $0.7398$ y especificidad de $0.7340$). Esta preferencia por vecindarios amplios refleja la necesidad del clasificador de suavizar el ruido local en la región central donde ambas clases se solapan.
+* **Desempeño sobre la partición de prueba (@tbl-knn-3vars-test):** Al evaluar el modelo con $k = 45$ en `test`, se obtiene un $\text{AUC} = 0.8035$. Con el umbral estándar ($t = 0.5000$), el modelo alcanza un *Accuracy* del $72.41\,\%$ ($\text{F1-Score} = 0.7041$), mientras que al ajustar el punto de corte mediante el criterio óptimo ROC ($t = 0.5275$), el *Accuracy* asciende al **$72.74\,\%$**, mejorando la especificidad hasta el $74.35\,\%$ y la precisión al $69.81\,\%$ a costa de una leve reducción en sensibilidad ($70.81\,\%$).
+* **Convergencia con el techo predictivo del problema:** Pese a evitar la pérdida de varianza del PCA y operar directamente en el espacio tridimensional original, el clasificador k-NN vuelve a estabilizarse en el entorno del $72.7\text{–}74\,\%$ de exactitud observado en la regresión logística y la SVM radial, corroborando que la frontera real entre grupos es esencialmente suave y está acotada por el solapamiento intrínseco de los datos.
+
+```{r}
+#| label: tbl-knn-3vars-matriz
+#| tbl-cap: "Matriz de confusión en Test para k-NN (3 Variables, umbral óptimo ROC)"
+
+pred_knn3_opt <- factor(ifelse(probs_knn3 > t_opt_knn3, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+                        levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"))
+cf_knn3 <- confusionMatrix(pred_knn3_opt, test_knn3$target, positive = "Rendimiento_alto")
+
+as.data.frame.matrix(cf_knn3$table) %>%
+  tibble::rownames_to_column("Predicción \\ Realidad") %>%
+  kable(align = "lcc") %>%
+  kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE) %>%
+  add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
+```
+
+```{r}
+#| label: fig-3d-knn-3vars.
+#| fig-cap: "Frontera de decisión 3D de k-NN sobre Uso Diario, Horas de Sueño y Estrés Percibido"
+
+library(plotly)
+
+# 1. Creamos la malla 3D completa
+x_seq <- seq(min(test_knn3$Daily_Usage_Hours), max(test_knn3$Daily_Usage_Hours), length.out = 25)
+y_seq <- seq(min(test_knn3$Sleep_Duration_Hours), max(test_knn3$Sleep_Duration_Hours), length.out = 25)
+z_seq <- seq(min(test_knn3$Perceived_Stress_Score), max(test_knn3$Perceived_Stress_Score), length.out = 25)
+
+grid_3d <- expand.grid(
+  Daily_Usage_Hours = x_seq,
+  Sleep_Duration_Hours = y_seq,
+  Perceived_Stress_Score = z_seq
+)
+
+grid_3d$prob <- predict(fit.knn.3vars, newdata = grid_3d, type = "prob")[, "Rendimiento_alto"]
+
+# 2. Gráfico 3D con Isosuperficie exacta en el umbral t_opt_knn3
+plot_ly() %>%
+  add_markers(
+    data = test_knn3,
+    x = ~Daily_Usage_Hours,
+    y = ~Sleep_Duration_Hours,
+    z = ~Perceived_Stress_Score,
+    color = ~target,
+    colors = c("Rendimiento_bajo_medio" = "#E57373", "Rendimiento_alto" = "#2980B9"),
+    marker = list(size = 3.8, opacity = 0.72)
+  ) %>%
+  add_trace(
+    data = grid_3d,
+    x = ~Daily_Usage_Hours,
+    y = ~Sleep_Duration_Hours,
+    z = ~Perceived_Stress_Score,
+    value = ~prob,
+    type = "isosurface",
+    isomin = t_opt_knn3,
+    isomax = t_opt_knn3,
+    surface = list(count = 1, fill = 0.45),
+    colorscale = list(c(0, 1), c("#2ECC71", "#27AE60")),
+    showscale = FALSE,
+    name = "Frontera k-NN"
+  ) %>%
+  layout(
+    title = list(text = "Frontera de Decisión 3D de k-NN (3 Variables Clave)", y = 0.96),
+    margin = list(l = 0, r = 0, b = 0, t = 45),
+    legend = list(orientation = "h", x = 0.2, y = 0.92),
+    scene = list(
+      xaxis = list(title = "Uso Diario (h)"),
+      yaxis = list(title = "Horas de Sueño (h)"),
+      zaxis = list(title = "Estrés Percibido")
+    )
+  )
+```
+
+La figura ilustra de forma directa la geometría del espacio tridimensional formado por los tres predictores clave (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`) junto con la isosuperficie verde donde la probabilidad estimada por el modelo k-NN ($k = 45$) iguala el umbral óptimo de decisión ($t = 0.5275$):
+
+* **Estructura lineal-diagonal de la nube de datos:** Las observaciones no se distribuyen de manera uniforme por todo el cubo, sino que se concentran a lo largo de una franja diagonal estrecha. Esto refleja la fuerte correlación entre hábitos: los estudiantes con menor uso diario (en torno a $2\text{–}5\text{ h}$), mayor descanso ($7\text{–}9\text{ h}$) y bajo estrés percibido ($5\text{–}15$) se agrupan en el extremo inferior derecho (`Rendimiento_alto`, puntos azules), mientras que aquellos con uso elevado ($>8\text{ h}$), menor sueño ($4\text{–}6\text{ h}$) y estrés alto ($20\text{–}40$) se desplazan hacia el extremo superior izquierdo (`Rendimiento_bajo_medio`, puntos rojos). Algo conocido del análisis PCA.
+* **Geometría casi plana de la frontera de decisión:** A pesar de que k-NN es un clasificador no paramétrico capaz de generar fronteras altamente irregulares, la elección de un vecindario amplio ($k = 45$) produce una superficie de corte prácticamente plana y transversal a la diagonal principal de los datos. Este comportamiento confirma visualmente por qué los modelos lineales como la regresión logística alcanzan un rendimiento equivalente al de clasificadores locales o no lineales.
+* **Explicación visual del techo predictivo:** En la región central atravesada por la malla verde (aproximadamente entre $5$ y $7\text{ h}$ de uso diario y niveles intermedios de estrés), ambas clases coexisten mezcladas sin una separación limpia. Ninguna deformación local de la frontera permitiría aislar dichos puntos sin sobreajustar el ruido, lo que explica de manera intuitiva por qué la exactitud en `test` se estabiliza en torno al $72.7\text{–}74\,\%$.
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
