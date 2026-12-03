@@ -21,3 +21,8 @@ pROC
 tibble
 nortest
 cluster
+magrittr
+rpart
+randomForest
+rpart.plot
+naivebayes

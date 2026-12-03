@@ -53,10 +53,12 @@ pacman::p_load(summarytools,
                ggcorrplot,
                psych,
                gt,
+               cluster, 
                factoextra,
                pROC,
                magrittr,
                rpart,
+               randomForest,
                rpart.plot,
                tibble,
                nortest)
@@ -231,8 +233,8 @@ ggplot(datos, aes(x = Overall_Impact, y = Academic_Performance_GPA, fill = Overa
   theme(
     legend.position = "none",
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#2c3e50"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     panel.grid.major.x = element_blank()
   )
 ```
@@ -261,8 +263,8 @@ ggplot(datos, aes(x = Academic_Performance_GPA)) +
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#2c3e50"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     panel.grid.minor = element_blank()
   )
 ```
@@ -450,10 +452,10 @@ ggplot(train, aes(x = target, y = Age, fill = target)) +
   theme(
     legend.position = "none",
     # Título centrado (hjust = 0.5) y más grande (size = 16)
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = margin(b = 12)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = ggplot2::margin(b = 12)),
     # Nombres de variables en los ejes destacados
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     # Etiquetas de categorías
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
@@ -502,10 +504,10 @@ ggplot(train, aes(x = target, y = Daily_Usage_Hours, fill = target)) +
   theme(
     legend.position = "none",
     # Título destacado, centrado y más grande que los ejes
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833", margin = margin(b = 11)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833", margin = ggplot2::margin(b = 11)),
     # Nombres de variables en los ejes bien visibilizados y destacados
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     # Etiquetas de categorías
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
@@ -565,9 +567,9 @@ ggplot(train_prop_dev, aes(x = Device_Type, y = porcentaje, fill = target)) +
   ) +
   theme_minimal(base_size = 13) +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
     legend.position = "bottom",
@@ -616,10 +618,10 @@ ggplot(train, aes(x = target, y = Sleep_Quality_Score, fill = target)) +
   theme(
     legend.position = "none",
     # Título centrado (hjust = 0.5) y más grande que los ejes (size = 16)
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833", margin = margin(b = 12)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833", margin = ggplot2::margin(b = 12)),
     # Nombres de variables en los ejes bien visibles y destacados
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2:::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     # Etiquetas de categorías
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
@@ -682,9 +684,9 @@ ggplot(train_prop, aes(x = Late_Night_Usage, y = porcentaje, fill = target)) +
   ) +
   theme_minimal(base_size = 13) +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
     legend.position = "bottom",
@@ -745,9 +747,9 @@ ggplot(train_prop_scf, aes(x = Social_Comparison_Frequency, y = porcentaje, fill
   ) +
   theme_minimal(base_size = 13) +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "black", margin = margin(b = 11)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "black", margin = ggplot2::margin(b = 11)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11, angle = 30, hjust = 1),
     axis.text.y = element_text(size = 10),
     legend.position = "bottom",
@@ -794,9 +796,9 @@ ggplot(train, aes(x = target, y = Perceived_Stress_Score, fill = target)) +
   ) +
   theme_minimal(base_size = 13) +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
     panel.grid.major.x = element_blank()
@@ -843,9 +845,9 @@ ggplot(train, aes(x = target, y = Mental_Health_Index, fill = target)) +
   theme_minimal(base_size = 13) +
   theme(
     legend.position = "none",
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
     panel.grid.major.x = element_blank()
@@ -892,9 +894,9 @@ ggplot(train, aes(x = target, y = Sleep_Duration_Hours, fill = target)) +
   theme_minimal(base_size = 13) +
   theme(
     legend.position = "none",
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
     panel.grid.major.x = element_blank()
@@ -954,9 +956,9 @@ ggplot(train_prop_gen, aes(x = Gender, y = porcentaje, fill = target)) +
   ) +
   theme_minimal(base_size = 13) +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
     legend.position = "bottom",
@@ -1075,9 +1077,9 @@ ggplot(train_prop_acad, aes(x = Academic_Level, y = porcentaje, fill = target)) 
   ) +
   theme_minimal(base_size = 13) +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "black", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11, angle = 20, hjust = 1),
     axis.text.y = element_text(size = 10),
     legend.position = "bottom",
@@ -1143,15 +1145,15 @@ ggplot(train_prop_platform,
   theme(
     plot.title = element_text(
       face = "bold", hjust = 0.5, size = 16,
-      color = "#1C2833", margin = margin(b = 12)
+      color = "#1C2833", margin = ggplot2::margin(b = 12)
     ),
     axis.title.x = element_text(
       face = "bold", size = 12, color = "#1C2833",
-      margin = margin(t = 10)
+      margin = ggplot2::margin(t = 10)
     ),
     axis.title.y = element_text(
       face = "bold", size = 12, color = "#1C2833",
-      margin = margin(r = 10)
+      margin = ggplot2::margin(r = 10)
     ),
     axis.text.x = element_text(
       face = "bold", size = 11, angle = 30, hjust = 1
@@ -1202,9 +1204,9 @@ ggplot(train, aes(x = target, y = Weekend_Extra_Hours, fill = target)) +
   theme_minimal(base_size = 13) +
   theme(
     legend.position = "none",
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = margin(b = 12)),
-    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = margin(r = 10)),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16, color = "#1C2833", margin = ggplot2::margin(b = 12)),
+    axis.title.x = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", size = 12, color = "#1C2833", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 11),
     axis.text.y = element_text(size = 10),
     panel.grid.major.x = element_blank()
@@ -1253,8 +1255,8 @@ ggplot(train, aes(x = Overall_Impact, fill = target)) +
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     legend.position = "bottom",
     legend.title = element_text(face = "bold"),
     panel.grid.major.x = element_blank()
@@ -1312,8 +1314,8 @@ ggplot(train, aes(x = Mental_Health_Index, y = Daily_Usage_Hours, color = target
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     legend.position = "top",
     legend.title = element_text(face = "bold")
   )
@@ -1346,8 +1348,8 @@ ggplot(train, aes(x = factor(Sleep_Quality_Score), y = Sleep_Duration_Hours, fil
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     legend.position = "none"
   )
 ```
@@ -1441,8 +1443,8 @@ ggplot(train, aes(x = Perceived_Stress_Score, y = Mental_Health_Index, color = t
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     legend.position = "top",
     legend.title = element_text(face = "bold")
   )
@@ -1521,8 +1523,8 @@ p <- ggplot(train, aes(x = Age, y = Daily_Usage_Hours)) +
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10))
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10))
   )
 
 print(p)
@@ -1557,8 +1559,8 @@ ggplot(train, aes(x = Device_Type, fill = Late_Night_Usage)) +
   theme_minimal(base_size = 12) +
   theme(
     plot.title = element_text(face = "bold", hjust = 0.5, size = 14, color = "#1C2833"),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     legend.position = "none"
   )
 ```
@@ -1735,18 +1737,7 @@ El perfil de distribución estandarizada evidencia una separación clara entre l
 
 # Reducción de dimensionalidad (PCA)
 
-Para abordar la reducción de la dimensionalidad sobre el bloque de variables cuantitativas de nuestro estudio, optamos por aplicar un **Análisis de Componentes Principales (PCA)** en lugar de un Escalado Multidimensional (MDS). Aunque ambas técnicas persiguen simplificar estructuras multidimensionales, el PCA es más adecuado para nuestro caso por los siguientes motivos: 
-
-1. **Estructura de datos de partida:** El PCA trabaja directamente sobre nuestra tabla habitual de datos (donde cada fila es un estudiante y cada columna es una variable medida, como las horas de sueño o el estrés). En cambio, el MDS está pensado para partir de una tabla de distancias o similitudes (cuánto se parecen o diferencian los alumnos entre sí). 
-
-2. **Eliminación de variables redundantes:** En el análisis exploratorio vimos que varias variables cuantitativas están muy correlacionadas entre sí. Mientras que el MDS se centra principalmente en dibujar mapas visuales en 2D o 3D conservando distancias, el PCA combina las variables originales para crear nuevas variables totalmente independientes entre sí (incorreladas), resolviendo de raíz el problema de la redundancia.
-
-3. **Aplicación directa a nuevos datos (`test` y `valid`):** El PCA calcula unas fórmulas exactas (cargas) que nos permiten transformar los conjuntos de prueba (`test`) y validación (`valid`) usando únicamente lo aprendido en entrenamiento (`train`), evitando cualquier fuga de información (*data leakage*). El MDS clásico no permite proyectar datos nuevos de forma directa sin volver a recalcular todas las distancias desde cero.
-
-4. **Utilidad para los siguientes pasos de la práctica:** Como después vamos a hacer agrupamiento (*clustering*) y modelos predictivos, obtener componentes principales limpias y sin redundancia nos facilita mucho entrenar esos algoritmos.
-
-
-Además, hemos decidido aplicar el PCA sobre la totalidad de las variables cuantitativas (excluyendo únicamente el identificador y la variable objetivo) sin realizar un descarte previo basado en el `target`. Como el PCA es una técnica no supervisada orientada a preservar la estructura global de variabilidad de los datos, incluir todas las métricas evita perder posibles efectos multivariantes combinados.
+Optamos por aplicar PCA porque transforma nuestras variables correlacionadas en componentes ortogonales (incorreladas) que condensan la máxima varianza y eliminan la redundancia de cara a las fases posteriores de clustering y modelado supervisado. 
 
 
 ## Matriz base del PCA
@@ -1928,14 +1919,21 @@ El índice de KMO global alcanza un valor de `r round(kmo_res$MSA, 3)`, obtenemo
 ## Elección del número de componentes principales 
 Como ya hemos confirmado la viabilidad del análisis mediante los tests de Bartlett y KMO, ajustamos el PCA sobre las variables cuantitativas estandarizadas  de `train`. Para decidir cuántas componentes principales tenemos, combinamos el criterio de Kaiser ($\text{autovalor} > 1$) con el gráfico de sedimentación (*Scree Plot*) y el análisis paralelo.
 
-### Criterio de Kaiser y Gráfico de sedimentación (Scree Plot) {.unnumbered}
+### Criterio de Kaiser y Gráfico de sedimentación y Análisis paralélo de Horn {.unnumbered}
 
 ```{r}
+#| label: fig-scree-paralelo-pca
+#| fig-cap: "Gráfico de sedimentación (Scree Plot) y análisis paralelo de Horn para el PCA"
+#| fig-width: 12
+#| fig-height: 5.2
+#| message: false
+#| warning: false
 
-# 1. Ajuste del PCA estandarizado sobre train_num
+# ==========================================
+# 1. GRÁFICO DE SEDIMENTACIÓN (SCREE PLOT)
+# ==========================================
 pca_res <- prcomp(train_num, center = TRUE, scale. = TRUE)
 
-# 2. Autovalores y varianza explicada
 autovalores <- pca_res$sdev^2
 var_pct <- (autovalores / sum(autovalores)) * 100
 var_acum <- cumsum(var_pct)
@@ -1950,8 +1948,7 @@ df_scree <- data.frame(
   Var_Acum = var_acum
 )
 
-# 3. Gráfico de sedimentación (Scree Plot)
-ggplot(df_scree, aes(x = Componente, y = Autovalor, group = 1)) +
+g_scree <- ggplot(df_scree, aes(x = Componente, y = Autovalor, group = 1)) +
   geom_hline(yintercept = 1, linetype = "dashed", color = "#C0392B", linewidth = 0.9) +
   geom_line(color = "#2980B9", linewidth = 1) +
   geom_point(color = "#1C2833", size = 3) +
@@ -1972,6 +1969,7 @@ ggplot(df_scree, aes(x = Componente, y = Autovalor, group = 1)) +
   ) +
   ylim(0, max(autovalores) * 1.25) +
   labs(
+    title = "Gráfico de Sedimentación (Scree Plot)",
     x = "Componente Principal",
     y = "Autovalor"
   ) +
@@ -1980,22 +1978,10 @@ ggplot(df_scree, aes(x = Componente, y = Autovalor, group = 1)) +
     plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5),
     plot.subtitle = element_text(hjust = 0.5, color = "#555555")
   )
-```
 
-A partir del gráfico de sedimentación (*Scree Plot*) y de los porcentajes de varianza explicada, observamos lo siguiente:
-
-- **Concentración de la información en la primera dimensión (`PC1`):** La primera componente principal absorbe la mayor parte de la variabilidad del conjunto (77.8%), sintetizando el eje principal de bienestar, descanso y uso digital. Tras ella se produce una caída pronunciada hacia las siguientes componentes.
-
-- **Criterio de Kaiser (autovalor > 1):** Como trabajamos con variables estandarizadas donde cada variable original aporta una varianza unitaria igual a $1$, el criterio de Kaiser establece retener únicamente aquellas componentes cuyo autovalor supere la unidad, es decir, aquellas que están marcadas por encima de la línea discontinua roja, ya que explican más varianza que una variable original por sí sola. En este caso, únicamente la primera componente supera estrictamente la unidad (`PC1` $= 3,89$).
-
-- **Regla del "codo" (Scree Test):** Este método de carácter visual se basa en representar gráficamente los autovalores en orden decreciente para identificar qué componentes concentran una varianza significativamente superior al resto. Para interpretarlo, buscamos un punto de inflexión de la curva, lo que se conoce como el codo, donde la pendiente cae de forma brusca y la línea pasa a estabilizarse en un tramo casi plano. Las componentes situadas antes de esa ruptura son las que aportan información relevante. En nuestro gráfico observamos un primer punto de inflexión claro tras `PC1`, donde la pendiente cae bruscamente hacia la segunda componente (`PC2`), donde se halla el punto de inflexión o codo. A partir de ese punto, la pendiente se suaviza y forma una zona casi plana. Si retenemos `PC1` y `PC2` se conserva el $88,3$ % de la variabilidad total del conjunto original, logrando un equilibrio óptimo entre síntesis dimensional y preservación de la información.
-
-### Análisis paralelo de Horn {.unnumbered}
-El análisis paralelo contrasta los autovalores reales de nuestra muestra (línea azul) frente a los obtenidos mediante simulaciones aleatorias (línea roja discontinua). Como vemos en la imagen, únicamente `PC1` se sitúa claramente por encima del umbral aleatorio. 
-
-```{r}
-
-# 1. Cálculo del análisis paralelo sin imprimir mensajes de consola ni gráfico base
+# ==========================================
+# 2. ANÁLISIS PARALELO DE HORN
+# ==========================================
 set.seed(123)
 pa_res <- fa.parallel(
   train_num,
@@ -2004,7 +1990,6 @@ pa_res <- fa.parallel(
   plot = FALSE
 )
 
-# 2. Preparación de los datos (reales vs. simulados)
 df_pa_wide <- data.frame(
   Componente = factor(
     paste0("PC", seq_along(pa_res$pc.values)),
@@ -2021,8 +2006,7 @@ df_pa <- df_pa_wide %>%
     values_to = "Autovalor"
   )
 
-# 3. Gráfico idéntico al Scree Plot
-ggplot(df_pa, aes(x = Componente, y = Autovalor, group = Serie, color = Serie, linetype = Serie)) +
+g_pa <- ggplot(df_pa, aes(x = Componente, y = Autovalor, group = Serie, color = Serie, linetype = Serie)) +
   geom_line(linewidth = 1) +
   geom_point(aes(shape = Serie), size = 3) +
   geom_text(
@@ -2047,6 +2031,7 @@ ggplot(df_pa, aes(x = Componente, y = Autovalor, group = Serie, color = Serie, l
   ) +
   ylim(0, max(df_pa_wide$Real) * 1.2) +
   labs(
+    title = "Análisis Paralelo de Horn (PCA)",
     x = "Componente Principal",
     y = "Autovalor",
     color = NULL,
@@ -2059,17 +2044,15 @@ ggplot(df_pa, aes(x = Componente, y = Autovalor, group = Serie, color = Serie, l
     plot.subtitle = element_text(hjust = 0.5, color = "#555555"),
     legend.position = "bottom"
   )
+
+# ==========================================
+# 3. COMBINACIÓN LADO A LADO
+# ==========================================
+g_scree + g_pa
 ```
 
-### Decisión final sobre el número de componentes {.unnumbered}
+En ambos gráficos se observa que la primera componente principal (`PC1`) concentra la gran mayoría de variabilidad del conjunto, con un autovalor de 3.89, que explica el 77.8% de la variaznza total. Además vemos que la primera componente supera con claridad tanto el umbral del criterio de Kaiser (autovalor >1, marcado por la línea discontinua roja) como la curva de autovalores simulados aleatoriamente del análisis paralelo de Horn. Además, si aplicamos el método del codo, el cual es un criterio visual, presenciamos un cambio de pendiente muy pronunciad tras `PC1`. Por tanto, llegamos a que basta con retener una única componente principal para resumir la estructura pricipal de los datos sin pérdida relevante de información, evitando así mantener ejes secundarios que apenas aportan variabilidad. 
 
-Al contrastar los tres criterios de selección aplicados sobre las variables cuantitativas estandarizadas de `train`, observamos que cada método aporta un matiz distinto sobre la dimensionalidad óptima.
-
-* **Análisis paralelo de Horn:** Al ser el criterio más estricto, sugiere retener únicamente una componente principal (`PC1`), ya que es la única cuyo autovalor ($3,89$) supera con claridad el umbral aleatorio simulado.
-
-* **Criterio de Kaiser (autovalor > 1) y Gráfico de Sedimentación (Scree Plot):** El criterio de Kaiser sugiere retener 1 componente principale (`PC1` $= 3,89$, siendo la única que supera estrictamente la unidad), lo que permite alcanzar un $77.8$ % de varianza explicada acumulada antes de que la curva descienda hacia la zona de sedimentación.
-
-Como ambos criterios coinciden, decidimos quedarnos únicamente una componenete principal, esta componente retendrá el $77.8$ % de varianza acumulada.
 
 ## Interpretación de las componentes y proyección de los datos 
 Una vez retenida `PC1`, inspeccionamos la matriz de rotación para identificar qué variables originales dominan la componente.
@@ -2079,7 +2062,7 @@ Al examinar los pesos (*loadings*) de las variables estandarizadas en la matriz 
 
 * **Primera Componente Principal `PC1`:** Concentra de forma equilibrada las cinco variables correlacionadas del conjunto con cargas de magnitud muy similar (entre $0,419$ y $0,470$ en valor absoluto), pero con signos opuestos.
 
-  Por un lado, `Daily_Usage_Hours` ($0,462$) y `Perceived_Stress_Score` ($0,434$) puntúan en positivo. Sin embargo, `Mental_Health_Index` ($-0,470$), `Sleep_Duration_Hours` ($-0,450$) y `Sleep_Quality_Score` ($-0,419$) lo hacen en negativo. `Age` y `Weekend_Extra_Hours` tienen un peso prácticamente nulo ($-0,010$). Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
+  Por un lado, `Daily_Usage_Hours`  y `Perceived_Stress_Score`  puntúan en positivo. Sin embargo, `Mental_Health_Index` , `Sleep_Duration_Hours`  y `Sleep_Quality_Score`  lo hacen en negativo. `Age` y `Weekend_Extra_Hours` tienen un peso prácticamente nulo ($-0,010$). Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
 
 
 ```{r}
@@ -2099,7 +2082,6 @@ cargas_pca %>%
   ) %>%
   row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833")
 ```
-
 
 
 
@@ -2203,21 +2185,16 @@ resumen_pc1 %>%
   column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
 ```
 
-# Clustering
-En este apartado abordamos el agrupamiento (*clustering*) sobre la totalidad de las variables descriptivas del conjunto de entrenamiento (`train`), excluyendo únicamente el identificador (`Student_ID`) y la variable objetivo (`target`) para mantener el enfoque estrictamente no supervisado.
-
-## Métrica de disimilitud para datos mixtos: Distancia de Gower
+# Clustering No Jerárquico
+En este apartado abordamos el agrupamiento no jerárquico (*clustering*).  En el enfoque 1 sobre la totalidad de las variables descriptivas del conjunto de entrenamiento (`train`), excluyendo únicamente el identificador (`Student_ID`) y la variable objetivo (`target`) para mantener el enfoque estrictamente no supervisado y en el enfoque 2, únicamente sobre las variables que hemos obtenido como singnificativas tras el EDA.
 
 Dado que el conjunto de datos contiene simultáneamente variables cuantitativas, ordinales, binarias y nominales, hemos empleado la distancia de Gower como medida de disimilitud. Esta métrica permite combinar variables de distinta naturaleza en una única matriz de distancias, normalizando la contribución de cada variable para evitar que aquellas con mayor escala dominen el cálculo de las distancias entre observaciones.
 
-```{r}
-library(cluster)
-library(factoextra)
-library(dplyr)
-library(ggplot2)
-library(knitr)
-library(kableExtra)
 
+## Enfoque 1: Clustering sobre el conjunto completo (14 variables mixtas)
+
+
+```{r}
 # 1. Preparación de variables (todas excepto Student_ID y target)
 train_mixto <- train %>%
   select(-Student_ID, -target) %>%
@@ -2281,15 +2258,9 @@ ggplot(df_sil_gower, aes(x = factor(K), y = Silueta_Media, group = 1)) +
   )
 ```
 
-En este gráfico evaluamos la calidad de la agrupación obtenida con el algoritmo PAM (*k*-medoides) y la distancia de Gower al probar distintos números de clústeres (desde $K = 2$ hasta $K = 6$). La anchura media de silueta mide hasta qué punto cada estudiante encaja bien dentro de su propio grupo y, al mismo tiempo, está bien separado del grupo vecino más cercano, cuanto más alto es su valor, mejor definida está la partición.
+En este gráfico evaluamos la calidad de la agrupación obtenida con el algoritmo PAM (*k*-medoides) y la distancia de Gower al probar distintos números de clústeres. La anchura media de silueta mide hasta qué punto cada estudiante encaja bien dentro de su propio grupo y, al mismo tiempo, está bien separado del grupo vecino más cercano, cuanto más alto es su valor, mejor definida está la partición. Siguiendo el criterio de elegir el número de grupos que maximiza la silueta media, **seleccionamos $K = 5$ como el número óptimo de clústeres** para segmentar a los estudiantes en cinco perfiles diferenciados.
 
-Al observar cómo cambia este indicador según el número de grupos, vemos que se mantiene prácticamente estable en torno a $0,145$ para $K = 2$ y $K = 3$, desciende ligeramente en $K = 4$ ($0,136$) y alcanza su punto más alto en $K = 5$ con un valor de $0,162$, volviendo a caer en $K = 6$ ($0,138$). Siguiendo el criterio de elegir el número de grupos que maximiza la silueta media, **seleccionamos $K = 5$ como el número óptimo de clústeres** para segmentar a los estudiantes en cinco perfiles diferenciados.
-
-## Clustering no jerárquico: algoritmo PAM ($K = 5$)
-Una vez fijado el número óptimo de grupos en $K = 5$, ajustamos el modelo definitivo mediante el algoritmo  *Partitioning Around Medoids (PAM)* o *k*-medoides sobre la matriz de disimilitudes de Gower. A diferencia de *k*-medias, PAM selecciona como centro de cada clúster a un estudiante real de la muestra (medoide) que minimiza la suma de distancias respecto al resto de miembros de su grupo.
-
-### Resumen de tamaños y silueta media por clúster {.unnumbered}
-La tabla muestra un reparto equilibrado de los estudiantes entre los cinco clústeres (entre el 16,1 % y el 22,3 % de la muestra). Todos presentan una anchura media de silueta positiva, destacando el Clúster 1 ($0,254$) y el Clúster 3 ($0,193$) como los grupos más compactos y mejor definidos, mientras que los Clústeres 2 ($0,104$) y 5 ($0,100$) actúan como perfiles intermedios con mayor dispersión interna.
+La tabla muestra un reparto equilibrado de los estudiantes entre los cinco clústeres (entre el 16,1 % y el 22,3 % de la muestra). Todos presentan una anchura media de silueta positiva, destacando el Clúster 1  y el Clúster 3 (como los grupos más compactos y mejor definidos, mientras que los Clústeres 2  y 5  actúan como perfiles intermedios con mayor dispersión interna.
 
 ```{r}
 #| message: false
@@ -2333,9 +2304,7 @@ tabla_silueta %>%
 ```
 
 
-### Análisis de silueta individual {.unnumbered}
-Para evaluar la calidad y consistencia de la partición, vamos a raelizar un gráfico de silueta individual. Con esta representación vamos a examinar el coeficiente de silueta ($s_i$) dentro de su conglomerado asignado, facilitando la verificación de la cohesión interna de los cinco grupos y la detección de posibles observaciones situadas en zonas fronterizas entre perfiles. 
-
+En el gráfico de silueta individual, cada barra muestra el coeficiente ($s_i$) de cada estudiante ordenado dentro de su grupo frente a la media global (0.162, línea discontinua roja). La mayoría de las barras son positivas, lo que indica una asignación coherente, destacando los clústeres 1 y 3 como los más estables y homogéneos. Mientras que los clústeres 2,4 y 5 presentan colas de valores negativos propias de zonas fronterizas o de transición, un resultado importante porque valida la partición equilibrada en K = 5 y anticipa grupos más puros frente a otros intermedios con mayor solapamiento natural al combinar variables mixtas mediante la distancia de Gower. 
 
 ```{r}
 #| message: false
@@ -2359,15 +2328,66 @@ fviz_silhouette(
   theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
 ```
 
-En esta representación, cada barra vertical muestra el coeficiente de silueta ($s_i$) de un estudiante ordenado de mayor a menor dentro de su conglomerado, mientras que la línea discontinua roja señala la anchura media global de toda la partición ($0,162$). 
 
-Al analizar cada grupo por separado, observamos que la gran mayoría de las barras se sitúa en valores positivos (por encima de $0$), lo que confirma que esos estudiantes están bien ubicados: se parecen más a los compañeros de su propio grupo que a los de cualquier otro clúster. Destacan especialmente el Clúster 1 (azul) y el Clúster 3 (verde) por ser los grupos más estables y homogéneos, presentando una caída muy suave de sus valores y apenas observaciones negativas (siendo casi inexistentes en el Clúster 1). Por el contrario, en los Clústeres 2 (rojo), 4 (amarillo) y 5 (morado) aparece una cola más pronunciada de barras hacia abajo con valores negativos, lo que indica observaciones situadas en zonas fronterizas o de transición entre perfiles vecinos.
 
-Este resultado es muy importante porque confirma que la partición en $K = 5$ grupos tiene una base estructural sólida y equilibrada en tamaño. Gracias a esto podemos ver que los Clústeres 1 y 3 representarán los perfiles más puros y claramente diferenciados del alumnado, mientras que los Clústeres 2, 4 y 5 recogerán subgrupos intermedios con mayor solapamiento natural, algo completamente esperable al integrar simultáneamente variables numéricas y categóricas mediante la distancia de Gower.
+#### Diferencias de cada clúster {.unnumbered}
+```{r}
+# Función auxiliar para extraer la categoría más frecuente (moda) y su % en variables nominales/ordinales
+moda_pct <- function(x) {
+  tab <- sort(table(x), decreasing = TRUE)
+  paste0(names(tab)[1], " (", round(tab[1] / length(x) * 100, 1), "%)")
+}
 
-### Diferencias de cada clúster
+df_perfiles_todas <- train %>%
+  mutate(Cluster = factor(pam_res$clustering)) %>%
+  group_by(Cluster) %>%
+  summarise(
+    N = n(),
+    # --- Variables significativas (7) ---
+    Uso_Diario = round(mean(Daily_Usage_Hours), 2),
+    H_Sueno = round(mean(Sleep_Duration_Hours), 2),
+    Calidad_Sueno = round(mean(Sleep_Quality_Score), 2),
+    Estres = round(mean(Perceived_Stress_Score), 2),
+    Salud_Mental = round(mean(Mental_Health_Index), 2),
+    Uso_Nocturno_Pct = round(mean(Late_Night_Usage %in% c("Yes", "Sí")) * 100, 1),
+    Impacto_Benef_Pct = round(mean(Overall_Impact == "Beneficial") * 100, 1),
+    # --- Variables descartadas en el EDA (7) ---
+    Edad = round(mean(Age), 2),
+    Horas_Extra_Finde = round(mean(Weekend_Extra_Hours), 2),
+    Genero_Moda = moda_pct(Gender),
+    Nivel_Acad_Moda = moda_pct(Academic_Level),
+    Plataforma_Moda = moda_pct(Primary_Platform),
+    Dispositivo_Moda = moda_pct(Device_Type),
+    Comp_Social_Moda = moda_pct(Social_Comparison_Frequency),
+    # --- Validación externa ---
+    Rend_Alto_Pct = round(mean(target == "Rendimiento_alto") * 100, 1),
+    .groups = "drop"
+  )
 
-Para facilitar la interpretación del perfil que recoge cada clúster, representamos un gráfico de barras agrupadas por clúster y por cada una de las tres dimensiones del modelo híbrido (`PC1`, `Late_Night_Usage` y `Overall_Impact`). 
+df_perfiles_todas %>%
+  kbl(
+    col.names = c(
+      "Cluster", "N",
+      "Uso_Diario", "H_Sueño", "Calidad_Sueño", "Estres", "Salud_Mental",
+      "Uso_Nocturno_Pct", "Impacto_Benef_Pct",
+      "Edad", "H_Extra_Finde", "Genero (Moda)", "Nivel_Acad (Moda)",
+      "Plataforma (Moda)", "Dispositivo (Moda)", "Comp_Social (Moda)",
+      "Rend_Alto_Pct"
+    ),
+    align = rep("c", 17)
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
+```
+
+En esta tabla de los 5 clúteres de PAM, podemos destacar tres conclusiones clave. Por un lado, confirmamos una gradación clara en los hábitos y el rendimiento, desde los pérfiles con mayor tasa de rendimiento alto (2 y 3) hasta el perfil crítico de sobreexposición (5). Además, las variables numéricas descartadas en el EDA, `Age` y `Weekend_Extra_Hours`, se mantienen prácticamente constantes en todos los grupos, mientras que las categóricas descartadas (`Gender` y `Primary_Platform`) sí son aprovechadas por la distancia de Gower apra subdividir los perfiles intermedios. 
+
+Además, para facilitar la interpretación del perfil que recoge cada clúster, representamos un gráfico de barras agrupadas por clúster y por cada una de las tres dimensiones del modelo híbrido (`PC1`, `Late_Night_Usage` y `Overall_Impact`). 
 
 Dado que `Late_Night_Usage` es binaria (`No` = 0, `Sí` = 1) y `Overall_Impact` es categórica ordinal (codificada en niveles numéricos equidistantes según su orden natural), ambas se transformaron numéricamente y se estandarizaron ($Z$-score) junto con `PC1`. De este modo, el valor $0$ representa la media global de la muestra y la altura de cada barra refleja cuánto se desvía cada clúster por encima o por debajo del promedio en cada indicador.
 
@@ -2445,9 +2465,149 @@ ggplot(resumen_cluster, aes(x = Cluster, y = Media_Z, fill = Indicador)) +
  
  - **Clúster 5 (Perfil de estrés crítico sin uso nocturno)**: Representa el grupo más extremo en términos de malestar. Aunque estos estudiantes apenas utilizan dispositivos por la noche, registran los niveles más elevados de carga digital y estrés (PC1 muy superior a la media), lo que desencadena el mayor impacto negativo percibido. Este contraste frente al Clúster 2 evidencia que la carga psicosocial pesa más que el horario de conexión.
 
+## Enfoque 2: Clustering solo sobre las variables significativas 
+Hemos decidido ver que ocurre con el clustering cuando lo aplicamos a las 7 variables significativas que hemos obtenido en el estudio de análisis exploratorio. 
 
-## Clustering Jerárquico Aglomerativo
-A diferencia de los métodos particionales como PAM,que asignan cada observación directamente a uno de los $K$ medoides iniciales, el clustering jerárquico aglomerativo (*AGNES*) parte de $n$ conglomerados individuales (uno por cada estudiante) y los fusiona iterativamente  según su similitud hasta reunir toda la muestra en una única estructura anidada.
+```{r}
+vars_sig_clust <- c(
+  "Daily_Usage_Hours",
+  "Sleep_Duration_Hours",
+  "Sleep_Quality_Score",
+  "Perceived_Stress_Score",
+  "Mental_Health_Index",
+  "Late_Night_Usage",
+  "Overall_Impact"
+)
+
+train_sig_mixto <- train %>%
+  select(all_of(vars_sig_clust)) %>%
+  mutate(
+    Late_Night_Usage = as.factor(Late_Night_Usage),
+    Overall_Impact = factor(
+      Overall_Impact,
+      levels = c("Negative", "Neutral", "Beneficial"),
+      ordered = TRUE
+    )
+  )
+
+# Matriz de disimilitudes de Gower sobre las variables significativas
+dist_gower_sig <- daisy(train_sig_mixto, metric = "gower")
+```
+
+```{r}
+set.seed(54685)
+
+sil_widths_sig <- sapply(2:6, function(k) {
+  pam_fit <- pam(dist_gower_sig, diss = TRUE, k = k)
+  pam_fit$silinfo$avg.width
+})
+
+df_sil_k <- data.frame(
+  K = 2:6,
+  Silueta_Media = sil_widths_sig
+)
+
+k_opt_sig <- df_sil_k$K[which.max(df_sil_k$Silueta_Media)]
+
+ggplot(df_sil_k, aes(x = factor(K), y = Silueta_Media, group = 1)) +
+  geom_line(color = "#2980B9", linewidth = 1) +
+  geom_point(color = "#1C2833", size = 3.5) +
+  geom_text(
+    aes(label = sprintf("%.3f", Silueta_Media)),
+    vjust = -0.8,
+    fontface = "bold",
+    size = 3.5,
+    color = "#1C2833"
+  ) +
+  ylim(0, max(sil_widths_sig) * 1.2) +
+  labs(
+    title = "Selección de K con Silueta Media (Gower + PAM, Variables Significativas)",
+    x = "Número de clústeres (K)",
+    y = "Anchura media de silueta"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+```
+
+Ahora obtenemos el máximo de la silueta media cuando K = 3 frente a los K = 5 clústeres que teníamos antes con todas las variables, esto significa que filtrar solo las variables significativas y eliminar las 7 columnas ruidosas o sin relación con el rendimiento, simplifica el espacio y los grupos quedan mucho más compactos y definidos. 
+
+```{r}
+set.seed(54685)
+pam_sig <- pam(dist_gower_sig, diss = TRUE, k = k_opt_sig)
+sil_pam_sig <- silhouette(pam_sig$cluster, dist_gower_sig)
+
+# Paleta de 3 colores
+paleta_3 <- c("#64B5F6", "#E57373", "#81C784")
+
+g_sil_sig <- fviz_silhouette(
+  sil_pam_sig,
+  palette = paleta_3,
+  print.summary = FALSE,
+  ggtheme = theme_minimal()
+) +
+  labs(title = paste0("Silueta Individual (PAM, K = ", k_opt_sig, ")")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+
+mds_sig <- cmdscale(dist_gower_sig, k = 2)
+df_mds_sig <- data.frame(
+  Dim1 = mds_sig[, 1],
+  Dim2 = mds_sig[, 2],
+  Cluster = factor(pam_sig$clustering)
+)
+
+g_sil_sig
+```
+
+En el gráfico de silueta individual para K = 3 sobre las variables significativas, la gran mayoría de los estudiantes presenta coeficientes positivos,  confirmando una partición mucho más compacta y limpia que con todas las variables. 
+
+#### Diferencias de cada clúster {.unnumbered}
+
+
+```{r}
+
+# Resumen de perfiles por clúster PAM (en escala original)
+df_perfiles_sig <- train %>%
+  mutate(Cluster = factor(pam_sig$clustering)) %>%
+  group_by(Cluster) %>%
+  summarise(
+    N = n(),
+    Uso_Diario = round(mean(Daily_Usage_Hours, na.rm = TRUE), 2),
+    H_Sueño = round(mean(Sleep_Duration_Hours, na.rm = TRUE), 2),
+    Calidad_Sueño = round(mean(Sleep_Quality_Score, na.rm = TRUE), 2),
+    Estres = round(mean(Perceived_Stress_Score, na.rm = TRUE), 2),
+    Salud_Mental = round(mean(Mental_Health_Index, na.rm = TRUE), 2),
+    Uso_Nocturno_Pct = round(mean(Late_Night_Usage == "Sí", na.rm = TRUE) * 100, 1),
+    Impacto_Benef_Pct = round(mean(Overall_Impact == "Beneficial", na.rm = TRUE) * 100, 1),
+    Rend_Alto_Pct = round(mean(target == "Rendimiento_alto", na.rm = TRUE) * 100, 1),
+    .groups = "drop"
+  )
+
+# Renderizado con la estética unificada de kableExtra
+df_perfiles_sig %>%
+  kbl(
+    align = rep("c", ncol(df_perfiles_sig))
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
+```
+
+En la caracterización de los 3 clústeres de PAM sobre las variables significativas, aunque no se obtiene ningún grupo completamente puro en términos de rendimiento académico, podemos destacar lo siguiente.
+
+* **Separación drástica de un perfil de alto riesgo (Clúster 3): ** Este grupo concentra los peores indicadores en todas las dimensiones del sueño, estrés e índice de salud mental. Como consecuencia, tiene solo un 14.4% de impacto beneficioso y una proporción residual de rendimiento  académico alto (4.6%). 
+
+* **División de los perfiles saludables según el hábito nocturno: ** Los dos grupos mayoritarios, los clústeres 1 y 2, comparten hábitos muy favorables y casi el mismo porcentaje de percepción de impacto beneficioso, pero se separan limpiamente por el uso nocturno. El clúster 1  (100% de uso nocturno) registra un 49.6% de rendimiento alto, mientras que el clúster 2 (0.0% de uso nocturno) sube hasta el 63.1%, confirmando que conectarse por la noche penaliza las notas incluso con buenos hábitos generales. 
+
+
+## Conclusión entre los dos conjuntos de variables {.unnumbered}
+Al comparar ambos enfoques en el clustering no jerárquico (PAM), el **subconjunto de variables significativas resulta claramente superior** en calidad estructural e interpretabilidad. Mientras que con las 14 variables completas (K = 5) el ruido de las columnas demográficas y de plataforma irrelevante reduce la silueta global y obliga al algoritmo a fragmentar los perfiles saludables según las categorías secundarias, Filtrar únicamente por las variables significativas (K=3) eleva la silueta media y produce una segmentación mucho más compacta y nítida, separando limpiamente los perfiles de alto riesgo de los dos perfiles saludables diferenciados por el hábito nocturno. En el siguiente apartado, vamos a ver si este comportamiento también se cumple al aplicar el clustering jerárquico aglomerativo. 
+
+# Clustering Jerárquico Aglomerativo
+A diferencia de los métodos particionales como PAM,que asignan cada observación directamente a uno de los $K$ medoides iniciales, el clustering jerárquico aglomerativo (*AGNES*) parte de $n$ conglomerados individuales (uno por cada estudiante) y los fusiona iterativamente  según su similitud hasta reunir toda la muestra en una única estructura anidada. Siguiendo la estructura del clustering no jerárquico, vamos a observar como es este método en dos conjuntos de variables, todas las variables (excepto `Student_ID` y `target`) y con las significativas. 
 
 ### Selección del método de enlace (*linkage*) {.unnumbered}
 La tabla compara la calidad estructural de las agrupaciones obtenidas según el criterio de enlace (*linkage*) aplicado sobre la matriz de disimilitudes de Gower. El **Método de Ward** obtiene con claridad el coeficiente aglomerativo más elevado (0,992), muy próximo al valor máximo teórico de 1 y superior al resto de enlaces. Esto demuestra que el criterio de Ward es el que logra identificar una estructura jerárquica más compacta y mejor definida al minimizar la varianza interna de los grupos, justificando su elección para construir el dendrograma y contrastarlo con la solución de PAM.
@@ -2824,8 +2984,8 @@ ggplot(df_plot_perfiles, aes(x = Variable, y = Media_Z, group = Cluster_Label, c
   theme(
     plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5, size = 14),
     plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 10.5),
     legend.position = "bottom",
     legend.text = element_text(size = 9.5),
@@ -2920,9 +3080,9 @@ ggplot(df_plot_ext, aes(x = Etiqueta_X, y = Porcentaje, fill = target)) +
   theme_minimal(base_size = 11.5) +
   theme(
     plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5, size = 14),
-    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5, margin = margin(b = 10)),
-    axis.title.x = element_text(face = "bold", margin = margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5, margin = ggplot2::margin(b = 10)),
+    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
+    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
     axis.text.x = element_text(face = "bold", size = 9.5, color = "#1C2833"),
     legend.position = "bottom",
     legend.title = element_text(face = "bold"),
@@ -3722,6 +3882,203 @@ La figura @fig-imp-arbol cuantifica la contribución porcentual de cada predicto
 ### Selección del modelo en esta familia {.unnumbered}
 
 Como hemos visto prescindir de `Overall_Impact` evita la fuga de información (*target leakage*), reduce la complejidad del árbol y logra un mejor equilibrio en `test`, seleccionamos el **Árbol de Decisión sin `Overall_Impact` con cp = `r sprintf("%.4f", dt_cv_sin$bestTune$cp)`** como modelo definitivo de esta familia para compararlo con el resto.
+
+
+## Random Forest 
+Aunque un único árbol de decisión ofrece reglas visuales muy claras, presenta una **alta varianza**: pequeñas variaciones en la muestra de entrenamiento pueden alterar la estructura completa de sus divisiones. Para superar esta limitación y aprovechar simultáneamente las variables significativas sin sufrir los efectos de la multicolinealidad, implementamos un modelo de ensamblado mediante **Random Forest**.
+
+Este algoritmo construye un bosque de $M = 500$ árboles de decisión descorrelacionados entre sí mediante dos mecanismos aleatorios:
+
+1. **Muestreo *Bootstrap* (*Bagging*):** Cada árbol se entrena sobre una muestra aleatoria con reemplazo de los estudiantes de entrenamiento, reservando aproximadamente un tercio de las observaciones (*Out-Of-Bag*, OOB) para estimar el error interno sin sesgo.
+2. **Selección aleatoria de predictores (`mtry`):** En cada división de cada árbol, el algoritmo evalúa únicamente un subconjunto aleatorio de `mtry` variables (en lugar de todas), evitando que una única variable dominante monopolice todos los árboles y reduciendo drásticamente la varianza del agregado final[cite: 2, 7].
+
+Siguiendo la misma estrategia experimental aplicada en los modelos anteriores, ajustamos dos especificaciones paralelas mediante validación cruzada de 10 pliegues (*10-fold CV*) sobre `train_mod`: una **incluyendo `Overall_Impact`** (7 predictores) y otra **sin `Overall_Impact`** (6 predictores), sintonizando en cada caso el número óptimo de variables candidatas por división (`mtry`)[cite: 2, 7].
+
+### Sintonización del hiperparámetro `mtry` mediante Validación Cruzada {.unnumbered}
+
+En un problema de clasificación con $p$ predictores, la regla heurística habitual sitúa `mtry` en torno a $\sqrt{p}$ (es decir, $\approx 2$ o $3$ variables en nuestro caso). Mediante validación cruzada de 10 pliegues sobre `train_mod`, evaluamos valores candidatos de `mtry` entre $2$ y $5$ maximizando el área bajo la curva ROC (`ROC`).
+
+```{r}
+#| label: rf-ajuste-dual
+#| include: false
+#| cache: true
+
+# Reutilizamos train_7 / test_7 (con Overall_Impact) y train_6 / test_6 (sin Overall_Impact)
+# y ctrl_cv (10-fold CV con savePredictions = "final") definidos en el apartado del Árbol de Decisión
+
+set.seed(123)
+rf_cv_con <- train(
+  target ~ .,
+  data = train_7,
+  method = "rf",
+  metric = "ROC",
+  trControl = ctrl_cv,
+  tuneGrid = expand.grid(mtry = c(2, 3, 4, 5)),
+  ntree = 500,
+  importance = TRUE
+)
+rf_con <- rf_cv_con$finalModel
+
+set.seed(123)
+rf_cv_sin <- train(
+  target ~ .,
+  data = train_6,
+  method = "rf",
+  metric = "ROC",
+  trControl = ctrl_cv,
+  tuneGrid = expand.grid(mtry = c(2, 3, 4, 5)),
+  ntree = 500,
+  importance = TRUE
+)
+rf_sin <- rf_cv_sin$finalModel
+
+mtry_opt_con <- rf_cv_con$bestTune$mtry
+mtry_opt_sin <- rf_cv_sin$bestTune$mtry
+```
+
+```{r}
+#| label: fig-rf-tuning
+#| fig-cap: "Evolución de la métrica ROC en Validación Cruzada (train) según el hiperparámetro mtry"
+#| fig-width: 9.5
+#| fig-height: 4.5
+
+library(gridExtra)
+
+p_rf_con <- ggplot(rf_cv_con) +
+  labs(
+    title = sprintf("CON Overall_Impact (mtry óptimo = %d)", mtry_opt_con),
+    x = "Variables por corte (mtry)",
+    y = "ROC (10-fold CV)"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+
+p_rf_sin <- ggplot(rf_cv_sin) +
+  labs(
+    title = sprintf("SIN Overall_Impact (mtry óptimo = %d)", mtry_opt_sin),
+    x = "Variables por corte (mtry)",
+    y = "ROC (10-fold CV)"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+
+grid.arrange(p_rf_con, p_rf_sin, ncol = 2)
+```
+
+Como se observa en la @fig-rf-tuning, en ambos escenarios el rendimiento máximo en validación cruzada se alcanza con valores bajos de `mtry` (`r mtry_opt_con` con Overall_Impact y `r mtry_opt_sin` sin Overall_Impact). Al restringir el número de variables candidatas en cada división a solo 2 predictores, se fuerza a que los 500 árboles exploren distintas combinaciones de hábitos digitales, descanso y estrés, maximizando la descorrelación entre árboles y evitando que las variables más colineales dominen todas las particiones. 
+
+### Comparativa en Test: con vs. sin `Overall_Impact` {.unnumbered}
+
+Para comprobar el efecto real de `Overall_Impact` sobre datos nunca vistos (`test`) en Random Forest, evaluamos los modelos ajustados mediante validación cruzada de 10 pliegues en `train` (uno incluyendo `Overall_Impact` y otro excluyéndola), tanto con el punto de corte estándar ($0,50$) como con el umbral óptimo obtenido a partir de las predicciones de validación cruzada en `train` . De este modo contrastamos si la variable subjetiva aporta una ganancia real en `test` o si el modelo limpio sin `Overall_Impact` mantiene un rendimiento competitivo evitando el *target leakage*.
+
+```{r}
+#| label: rf-eval-comparativa-con-sin
+#| tbl-cap: "Comparativa de métricas en Test: Random Forest con vs. sin Overall_Impact"
+
+# 1. Umbrales óptimos calculados SOLO sobre las predicciones CV de train
+roc_cv_rf_con <- roc(
+  response  = rf_cv_con$pred$obs,
+  predictor = rf_cv_con$pred$Rendimiento_alto,
+  quiet     = TRUE
+)
+t_opt_rf_con <- coords(
+  roc_cv_rf_con,
+  x = "best",
+  best.method = "closest.topleft",
+  ret = "threshold"
+)$threshold[1]
+
+roc_cv_rf_sin <- roc(
+  response  = rf_cv_sin$pred$obs,
+  predictor = rf_cv_sin$pred$Rendimiento_alto,
+  quiet     = TRUE
+)
+t_opt_rf_sin <- coords(
+  roc_cv_rf_sin,
+  x = "best",
+  best.method = "closest.topleft",
+  ret = "threshold"
+)$threshold[1]
+
+# 2. Comparativa en test (CON vs. SIN Overall_Impact)
+bind_rows(
+  evaluar_modelo(
+    rf_cv_con, test_7,
+    sprintf("RF CON Overall_Impact (mtry=%d, corte 0.50)", rf_cv_con$bestTune$mtry),
+    corte = 0.50
+  ),
+  evaluar_modelo(
+    rf_cv_con, test_7,
+    sprintf("RF CON Overall_Impact (mtry=%d, corte %.4f)", rf_cv_con$bestTune$mtry, t_opt_rf_con),
+    corte = t_opt_rf_con
+  ),
+  evaluar_modelo(
+    rf_cv_sin, test_6,
+    sprintf("RF SIN Overall_Impact (mtry=%d, corte 0.50)", rf_cv_sin$bestTune$mtry),
+    corte = 0.50
+  ),
+  evaluar_modelo(
+    rf_cv_sin, test_6,
+    sprintf("RF SIN Overall_Impact (mtry=%d, corte %.4f)", rf_cv_sin$bestTune$mtry, t_opt_rf_sin),
+    corte = t_opt_rf_sin
+  )
+) %>%
+  kable(align = "lrrrrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+Los resultados de la @rf-eval-comparativa-con-sin permite extraer las siguientes conclusiones sobre el comportamiento de Random Forest:
+
+* **Impacto limitado de `Overall_Impact` en datos no vistos:** Aunque incluir `Overall_Impact` apoya las divisiones en la autopercepción del alumno, las métricas en `test` (como *Accuracy* y *AUC*) son muy próximas entre ambas especificaciones, lo que confirma que los predictores conductuales, de descanso y de bienestar psicológico ya recogen gran parte de la señal discriminante sin recurrir a variables con riesgo de *target leakage*.
+
+* **Efecto del ajuste de umbral:** Comparar el corte estándar ($0,50$) frente al umbral óptimo fijado en validación cruzada muestra cómo cambia el equilibrio entre *Sensitivity* y *Specificity* en `test` sin ajustar el corte sobre los datos de prueba.
+
+* **Selección del modelo limpio para interpretar variables:** Por coherencia metodológica y para evitar la fuga de información (*target leakage*), tomamos como referencia el **Random Forest sin `Overall_Impact`** y analizamos a continuación qué variables impulsan sus predicciones.
+
+### Importancia de las variables en el modelo sin `Overall_Impact` {.unnumbered}
+
+Una de las principales ventajas de Random Forest frente a otros algoritmos de caja negra es que permite cuantificar la contribución real de cada predictor mediante dos métricas complementarias: el decremento medio en la exactitud (*Mean Decrease Accuracy*) al permutar aleatoriamente cada variable en las muestras OOB, y el decremento medio en la impureza de Gini (Mean Decrease Gini) acumulado en todas las particiones del bosque.
+
+```{r}
+#| label: fig-importancia-rf
+#| fig-cap: "Ranking de importancia de los predictores en el Random Forest limpio (sin Overall_Impact)"
+#| fig-width: 9.5
+#| fig-height: 4.5
+
+imp_rf_df <- as.data.frame(importance(rf_sin)) %>%
+  tibble::rownames_to_column("Variable")
+
+p_acc <- ggplot(imp_rf_df, aes(x = reorder(Variable, MeanDecreaseAccuracy), y = MeanDecreaseAccuracy)) +
+  geom_col(fill = "#2980B9", color = "#1C2833", width = 0.65, alpha = 0.9) +
+  coord_flip() +
+  labs(
+    title = "Importancia por Precisión (OOB)",
+    x = NULL,
+    y = "Mean Decrease Accuracy"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+
+p_gini <- ggplot(imp_rf_df, aes(x = reorder(Variable, MeanDecreaseGini), y = MeanDecreaseGini)) +
+  geom_col(fill = "#27AE60", color = "#1C2833", width = 0.65, alpha = 0.9) +
+  coord_flip() +
+  labs(
+    title = "Importancia por Pureza (Gini)",
+    x = NULL,
+    y = "Mean Decrease Gini"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+
+p_acc + p_gini
+```
+
+Tal como muestra la @fig-importancia-rf, a diferencia de la Regresión Logística, donde tuvimos que descartar tres variables por colinealidad, Random Forest logra extraer información útil de todo el bloque psicosocial y digital. Tanto por pérdida de precisión OOB como por pureza de nodos, `Daily_Usage_Hours`, `Mental_Health_Index`, `Perceived_Stress_Score` y `Sleep_Duration_Hours` lideran la capacidad predictiva del bosque, seguidos por la calidad del sueño (`Sleep_Quality_Score`) y, en menor medida, el hábito de uso nocturno (`Late_Night_Usage`), cuya información queda parcialmente recogida en las horas totales de uso y de descanso.
+
+
+
+
+
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
