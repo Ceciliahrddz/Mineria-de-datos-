@@ -4111,6 +4111,50 @@ Queremos seleccionar el modelo que maximice el *Accuracy* y mantenga equilibrado
 ## Evaluación del modelo ganador solo valid
 Una vez seleccionada la **Regresión Logística depurada de 3 variables** como modelo ganador en la comparativa de `test`, procedemos a evaluarla **una única vez** sobre el subconjunto reservado de validación, aplicando el mismo umbral óptimo fijado previamente en entrenamiento ($t = `r sprintf("%.4f", t_opt)`$) para simular su rendimiento real en producción.
 
+```{r}
+#| label: tbl-evaluacion-valid
+#| tbl-cap: "Métricas de clasificación del modelo logístico seleccionado en Validación"
+
+# 1. Preparamos los datos de validación con la misma función de limpieza
+valid_mod <- preparar_datos(valid)
+
+# 2. Evaluamos el modelo usando el umbral estándar (0.5) y el umbral óptimo de Train (t_opt)
+bind_rows(
+  evaluar_modelo(logit_final, valid_mod, "Logit Depurado (Umbral 0.5000)", corte = 0.5),
+  evaluar_modelo(logit_final, valid_mod, sprintf("Logit Depurado (Umbral Óptimo %.4f)", t_opt), corte = t_opt)
+) %>%
+  kable(align = "lrrrrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+```
+Hola
+```{r}
+#| label: tbl-matriz-confusion-valid
+#| tbl-cap: "Matriz de confusión en Validación (Modelo Logístico Depurado con umbral óptimo)"
+
+# Probabilidades y predicciones sobre valid_mod
+prob_valid_final <- predict(logit_final, newdata = valid_mod, type = "response")
+pred_valid_final <- factor(
+  ifelse(prob_valid_final > t_opt, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+  levels = c("Rendimiento_bajo_medio", "Rendimiento_alto")
+)
+
+# Matriz de confusión
+cm_valid <- confusionMatrix(
+  data = pred_valid_final, 
+  reference = valid_mod$target, 
+  positive = "Rendimiento_alto"
+)
+
+as.data.frame.matrix(cm_valid$table) %>%
+  tibble::rownames_to_column("Predicción \\ Realidad") %>%
+  kable(align = "lcc") %>%
+  kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE) %>%
+  add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
+```
+
+
+
 # Uso de Inteligencia Artificial {.unnumbered}
 
 En la elaboración de este trabajo hemos hecho uso puntual de un modelo de lenguaje de inteligencia artificial (LLM) como herramienta de apoyo técnico y de programación (Gemini AI). A continuación detallamos su alcance, integración y el proceso de verificación aplicado:
