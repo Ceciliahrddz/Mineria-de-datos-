@@ -1812,7 +1812,8 @@ corrplot(
 
 En la matriz de correlaciones anterior podemos distinguir claramente dos comportamientos entre las variables cuantitativas: 
 
-- **Variables independientes (sin relación):** La edad del estudiante (`Age`) y las horas extra de uso durante el fin de semana (`Weekend_Extra_Hours`) presentan coeficientes de correlación prácticamente nulos respecto al resto de variables (en torno a $|r| \le 0.02$). Esto indica que ambas actúan de forma incorreladas con respecto a los hábitos digitales, de descanso y de bienestar. Por tanto, podemos eliminarlas de nuestro análisis.
+- **Variables sin relación:** La edad del estudiante (`Age`) y las horas extra de uso durante el fin de semana (`Weekend_Extra_Hours`) presentan coeficientes de correlación prácticamente nulos respecto al resto de variables (en torno a $|r| \le 0.02$). Esto indica que ambas actúan de forma incorreladas con respecto a los hábitos digitales, de descanso y de bienestar. Por tanto, podemos eliminarlas de nuestro análisis.
+
 ```{r}
 # 1. Selección de las variables cuantitativas para el PCA (sin Age ni Weekend_Extra_Hours)
 vars_cuantitativas <- c(
@@ -1837,7 +1838,7 @@ matriz_cor_pca <- cor(train_num, use = "complete.obs")
 Esta elevada correlación entre las cinco variables confirma la existencia de redundancia informativa, lo que constituye precisamente el escenario idóneo para aplicar el Análisis de Componentes Principales (PCA) y resumir dicha información en un número menor de dimensiones ortogonales.
 
 ## Pruebas de viabilidad y adecuación muestral del PCA
-Antes de extraer las componentes principales, debemos comprobar estadísticamente si existe suficiente intercorrelación entre las variables cuantitativas como para justificar una reducción de dimensionalidad. Si las variables originales fuesen independientes entre sí (incorreladas), el PCA no lograría comprimir la información y cada componente principal coincidiría prácticamente con una variable original.
+Antes de extraer las componentes principales, debemos comprobar estadísticamente si existe suficiente intercorrelación entre las 5 variables cuantitativas correlacionadas como para justificar una reducción de dimensionalidad. Si las variables originales fuesen independientes entre sí (incorreladas), el PCA no lograría comprimir la información y cada componente principal coincidiría prácticamente con una variable original.
 
 Para verificar la pertinencia del PCA sobre el conjunto de entrenamiento (`train`), aplicamos dos contrastes formales sobre nuestra matriz de correlaciones. 
 
@@ -1914,12 +1915,12 @@ df_kmo %>%
   )
 ```
 
-El índice de KMO global alcanza un valor de `r round(kmo_res$MSA, 3)`, obtenemos una adecuación muestral sólida para extraer componentes principales sobre nuestras 5 variables cuantitaivas. Al revisar los valores individuales (MSA), se aprecia el mismo patrón que en el de la matriz de correlación: las variables vinculadas al descanso, el estrés, el uso diario de redes sociales y la salud mental obtienen puntuaciones altas porque comparten mucha varianza común.
+El índice de KMO global alcanza un valor de `r round(kmo_res$MSA, 3)`, obtenemos una adecuación muestral sólida para extraer componentes principales sobre nuestras 5 variables cuantitativas. Al revisar los valores individuales (MSA), se aprecia el mismo patrón que en el de la matriz de correlación: las variables vinculadas al descanso, el estrés, el uso diario de redes sociales y la salud mental obtienen puntuaciones altas porque comparten mucha varianza común.
 
 ## Elección del número de componentes principales 
-Como ya hemos confirmado la viabilidad del análisis mediante los tests de Bartlett y KMO, ajustamos el PCA sobre las variables cuantitativas estandarizadas  de `train`. Para decidir cuántas componentes principales tenemos, combinamos el criterio de Kaiser ($\text{autovalor} > 1$) con el gráfico de sedimentación (*Scree Plot*) y el análisis paralelo.
+Como ya hemos confirmado la viabilidad del análisis mediante los tests de Bartlett y KMO, ajustamos el PCA sobre las variables cuantitativas estandarizadas  de `train`. Para decidir cuántas componentes principales retenemos, combinamos el criterio de Kaiser ($\text{autovalor} > 1$) con el gráfico de sedimentación (*Scree Plot*) y el análisis paralelo.
 
-### Criterio de Kaiser y Gráfico de sedimentación y Análisis paralélo de Horn {.unnumbered}
+### Criterio de Kaiser y Gráfico de sedimentación y Análisis paralelo de Horn {.unnumbered}
 
 ```{r}
 #| label: fig-scree-paralelo-pca
@@ -1983,11 +1984,13 @@ g_scree <- ggplot(df_scree, aes(x = Componente, y = Autovalor, group = 1)) +
 # 2. ANÁLISIS PARALELO DE HORN
 # ==========================================
 set.seed(123)
-pa_res <- fa.parallel(
-  train_num,
-  fa = "pc",
-  n.obs = nrow(train_num),
-  plot = FALSE
+tmp <- capture.output(  
+  pa_res <- fa.parallel(
+      train_num,
+      fa = "pc",
+      n.obs = nrow(train_num),
+      plot = FALSE
+    )
 )
 
 df_pa_wide <- data.frame(
@@ -2051,18 +2054,16 @@ g_pa <- ggplot(df_pa, aes(x = Componente, y = Autovalor, group = Serie, color = 
 g_scree + g_pa
 ```
 
-En ambos gráficos se observa que la primera componente principal (`PC1`) concentra la gran mayoría de variabilidad del conjunto, con un autovalor de 3.89, que explica el 77.8% de la variaznza total. Además vemos que la primera componente supera con claridad tanto el umbral del criterio de Kaiser (autovalor >1, marcado por la línea discontinua roja) como la curva de autovalores simulados aleatoriamente del análisis paralelo de Horn. Además, si aplicamos el método del codo, el cual es un criterio visual, presenciamos un cambio de pendiente muy pronunciad tras `PC1`. Por tanto, llegamos a que basta con retener una única componente principal para resumir la estructura pricipal de los datos sin pérdida relevante de información, evitando así mantener ejes secundarios que apenas aportan variabilidad. 
+En ambos gráficos se observa que la primera componente principal (`PC1`) concentra la gran mayoría de variabilidad del conjunto, con un autovalor de 3.89, que explica el 77.8% de la varianza total. Además vemos que la primera componente supera con claridad tanto el umbral del criterio de Kaiser (autovalor >1, marcado por la línea discontinua roja) como la curva de autovalores simulados aleatoriamente del análisis paralelo de Horn. Además, si aplicamos el método del codo, el cual es un criterio visual, presenciamos un cambio de pendiente muy pronunciado tras `PC1`. Por tanto, se retiene una única componente principal, que resume el 77.8% de variabilidad total. Esta reducción simplifica la representación de los datos, aunque implica descartar el 22.2% de variabilidad restante. 
 
 
 ## Interpretación de las componentes y proyección de los datos 
 Una vez retenida `PC1`, inspeccionamos la matriz de rotación para identificar qué variables originales dominan la componente.
 
-### Interpretación de las componentes {.unnumbered}
-Al examinar los pesos (*loadings*) de las variables estandarizadas en la matriz de rotación, observamos una separación estructural muy clara entre las dos componentes retenidas. 
+### Interpretación de la componente {.unnumbered}
+Al examinar los pesos (*loadings*) de las variables estandarizadas en la matriz de rotación, observamos que la **Primera Componente Principal `PC1`** concentra de forma equilibrada las cinco variables correlacionadas del conjunto con cargas de magnitud muy similar (entre $0,419$ y $0,470$ en valor absoluto), pero con signos opuestos.
 
-* **Primera Componente Principal `PC1`:** Concentra de forma equilibrada las cinco variables correlacionadas del conjunto con cargas de magnitud muy similar (entre $0,419$ y $0,470$ en valor absoluto), pero con signos opuestos.
-
-  Por un lado, `Daily_Usage_Hours`  y `Perceived_Stress_Score`  puntúan en positivo. Sin embargo, `Mental_Health_Index` , `Sleep_Duration_Hours`  y `Sleep_Quality_Score`  lo hacen en negativo. `Age` y `Weekend_Extra_Hours` tienen un peso prácticamente nulo ($-0,010$). Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
+Por un lado, `Daily_Usage_Hours`  y `Perceived_Stress_Score`  puntúan en positivo. Sin embargo, `Mental_Health_Index` , `Sleep_Duration_Hours`  y `Sleep_Quality_Score`  lo hacen en negativo. Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
 
 
 ```{r}
@@ -2087,8 +2088,7 @@ cargas_pca %>%
 
 ### Proyección de las observaciones {.unnumbered}
 
-Al proyectar las observaciones de entrenamiento sobre la línea formada por `PC1` y colorearlas según la variable objetivo (`target`), observamos:
-
+La proyección muestra diferencias en la distribución de PC1 entre los niveles de rendimiento, aunque también existe solapamiento entre ambos grupos. Por tanto, PC1 contiene información relacionada con el target, pero no permite una separación perfecta por sí sola. 
 
 ```{r}
 
@@ -2118,7 +2118,7 @@ ggplot(df_proj_pc1, aes(x = PC1, y = 0, color = target)) +
   )
 ```
 
-* **Separación a lo largo del eje horizontal (`PC1`):** Los estudiantes con Rendimiento alto (puntos verdes) se concentran mayoritariamente en la mitad izquierda del gráfico (`PC1` $< 0$, aproximadamente entre $-3,5$ y $0,5$), lo que corresponde a menor uso diario de redes, menor estrés y mejor descanso y salud mental. Por el contrario, los estudiantes con Rendimiento bajo o medio (puntos rojos) se desplazan hacia la derecha (`PC1` $> 0$, llegando hasta valores superiores a $5,0$).
+Los estudiantes con Rendimiento alto (puntos verdes) se concentran mayoritariamente en la mitad izquierda del gráfico (`PC1` $< 0$, aproximadamente entre $-3,5$ y $0,5$), lo que corresponde a menor uso diario de redes, menor estrés y mejor descanso y salud mental. Por el contrario, los estudiantes con Rendimiento bajo o medio (puntos rojos) se desplazan hacia la derecha (`PC1` $> 0$, llegando hasta valores superiores a $5,0$).
 
 ```{r}
 df_proj_pc1 <- data.frame(
@@ -2147,7 +2147,7 @@ ggplot(df_proj_pc1, aes(x = PC1, color = target, fill = target)) +
 
 * **Existencia de una zona de solapamiento central:** Aunque existe una tendencia global muy marcada de izquierda a derecha, en la franja central cercana a `PC1` $\approx 0$ ambas clases se entremezclan, lo que indica que las variables cuantitativas explican gran parte del comportamiento, pero existen matices adicionales fuera de este espacio numérico que ayudan a afinar la frontera entre ambos niveles de rendimiento.
 
-Para rematar analíticamente, empleamos el test de Wilcoxon. Con este test buscamos confirmar que ambos grupos la diferencia entre grupos no es efecto del azar.
+Para rematar analíticamente, empleamos el test de Wilcoxon. Con este contraste evaluamos si la distribución de PC1 difiere entre ambos grupos. 
 
 ```{r}
 test_wilcox <- wilcox.test(PC1 ~ target, data = df_proj_pc1)
@@ -2155,7 +2155,7 @@ mostrar_test(test_wilcox,"Target en la componente principal")
 
 ```
 
-Obtuvimos un $p$-valor ampliamente inferio al nivel de significación estándar ($\alpha = 0.05$, $p > 0.05$), por lo tanto, rechazamos la hipótesis nula de que no había diferencia entre ambos grupos.
+El test de Wilcoxon proporciona un $p$-valor inferior a 0.05, por lo que se rechaza la hipótesis nula de igualdad de distribuciones entre ambos grupos. Esto indica que las puntuaciones de PC1 presentan diferencias estadísticamente significativas según el nivel de rendimiento académico. 
 
 ```{r}
 # 1. Tabla de estadísticos descriptivos de PC1 por grupo
@@ -2185,291 +2185,363 @@ resumen_pc1 %>%
   column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
 ```
 
-# Clustering No Jerárquico
-En este apartado abordamos el agrupamiento no jerárquico (*clustering*).  En el enfoque 1 sobre la totalidad de las variables descriptivas del conjunto de entrenamiento (`train`), excluyendo únicamente el identificador (`Student_ID`) y la variable objetivo (`target`) para mantener el enfoque estrictamente no supervisado y en el enfoque 2, únicamente sobre las variables que hemos obtenido como singnificativas tras el EDA.
+# Clustering 
 
-Dado que el conjunto de datos contiene simultáneamente variables cuantitativas, ordinales, binarias y nominales, hemos empleado la distancia de Gower como medida de disimilitud. Esta métrica permite combinar variables de distinta naturaleza en una única matriz de distancias, normalizando la contribución de cada variable para evitar que aquellas con mayor escala dominen el cálculo de las distancias entre observaciones.
+En este apartado buscamos identificar perfiles de estudiantes con características similares mediante técnicas de aprendizaje no supervisado. La variable objetivo (`target`) no se utiliza para construir los grupos, aunque posteriormente se emplea como variable externaa para facilitar su incorporación. El análisis se realiza exclusivamente sobre el conjutno de entrenamiento y comparamos un método jerárquico, PAM, con un método jerárquico aglomerativo, AGNES sobre dos enfoques: 
 
+- **Enfoque 1:** todas las variables descriptivas (14), excluyendo `Student_ID` y `target`.
+- **Enfoque 2:** solo las 7 variables seleccionadas en el EDA. **Limitación:** estas variables se eligieron por su relación con `target`, así que el Enfoque 2 no es estrictamente no supervisado y la validación externa frente al `target` es optimista (parte de la separación ya estaba "incorporada" en la selección). 
 
-## Enfoque 1: Clustering sobre el conjunto completo (14 variables mixtas)
-
+Dado que los conjuntos incluyen variables cuantitativas, binarias y categóricas, utilizamos la **distancia de Gower**, que permite integrar variables de distinta naturaleza. 
 
 ```{r}
-# 1. Preparación de variables (todas excepto Student_ID y target)
+#| message: false
+#| warning: false
+
+library(cluster)     # daisy (Gower), pam, agnes, silhouette
+library(factoextra)  # fviz_silhouette
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(kableExtra)
+
+# Paleta de colores (hasta 6 clústeres, que es el máximo K evaluado)
+paleta <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8", "#FF8A65")
+
+# --- Tabla con el estilo unificado del informe ---
+tabla_estilo <- function(x, ...) {
+  x %>%
+    kbl(...) %>%
+    kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+      full_width = FALSE, position = "center"
+    ) %>%
+    row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+    column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
+}
+
+# --- Silueta media y objetivo de PAM para distintos valores de K ---
+# (PAM es determinista con medoides iniciales "build": no hace falta semilla)
+evalua_k_pam <- function(d, ks = 2:6) {
+  data.frame(
+    K = ks,
+    Silueta_Media = sapply(ks, function(k) pam(d, diss = TRUE, k = k)$silinfo$avg.width),
+    Objetivo      = sapply(ks, function(k) pam(d, diss = TRUE, k = k)$objective[["swap"]])
+  )
+}
+
+# --- Silueta media del Ward cortado en distintos K ---
+evalua_k_ward <- function(hc, d, ks = 2:6) {
+  hcl <- as.hclust(hc)
+  data.frame(
+    K = ks,
+    Silueta_Media = sapply(ks, function(k) summary(silhouette(cutree(hcl, k = k), d))$avg.width)
+  )
+}
+
+# --- Gráfico silueta media vs K (y, opcionalmente, objetivo de PAM = "codo") ---
+grafico_k <- function(df, titulo, var = "Silueta_Media", etiqueta = "Anchura media de silueta") {
+  ggplot(df, aes(x = factor(K), y = .data[[var]], group = 1)) +
+    geom_line(color = "#2980B9", linewidth = 1) +
+    geom_point(color = "#1C2833", size = 3.5) +
+    geom_text(aes(label = sprintf("%.3f", .data[[var]])),
+              vjust = -0.8, fontface = "bold", size = 3.5, color = "#1C2833") +
+    ylim(0, max(df[[var]]) * 1.2) +
+    labs(title = titulo, x = "Número de clústeres (K)", y = etiqueta) +
+    theme_minimal(base_size = 11) +
+    theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+}
+
+# --- Tamaño, silueta y % de rendimiento alto por clúster ---
+tabla_clusters <- function(clusters, d) {
+  s <- summary(silhouette(clusters, d))
+  data.frame(
+    Cluster       = paste("Clúster", names(s$clus.sizes)),
+    N             = as.numeric(s$clus.sizes),
+    Porcentaje    = round(100 * as.numeric(s$clus.sizes) / length(clusters), 1),
+    Silueta_Media = round(as.numeric(s$clus.avg.widths), 3),
+    Rend_Alto_Pct = round(100 * as.numeric(tapply(train$target == "Rendimiento_alto", clusters, mean)), 1)
+  )
+}
+
+# --- Moda y su porcentaje (variables nominales/ordinales) ---
+moda_pct <- function(x) {
+  tab <- sort(table(x), decreasing = TRUE)
+  paste0(names(tab)[1], " (", round(100 * as.numeric(tab[1]) / length(x), 1), "%)")
+}
+
+# --- Perfil de cada clúster en escala original ---
+perfil_clusters <- function(clusters, completo = FALSE) {
+  d <- train %>% mutate(Cluster = factor(clusters))
+  base <- d %>%
+    group_by(Cluster) %>%
+    summarise(
+      N                 = n(),
+      Uso_Diario        = round(mean(Daily_Usage_Hours), 2),
+      H_Sueno           = round(mean(Sleep_Duration_Hours), 2),
+      Calidad_Sueno     = round(mean(Sleep_Quality_Score), 2),
+      Estres            = round(mean(Perceived_Stress_Score), 2),
+      Salud_Mental      = round(mean(Mental_Health_Index), 2),
+      Uso_Nocturno_Pct  = round(100 * mean(Late_Night_Usage == "Sí"), 1),
+      Impacto_Benef_Pct = round(100 * mean(Overall_Impact == "Beneficial"), 1),
+      Rend_Alto_Pct     = round(100 * mean(target == "Rendimiento_alto"), 1),
+      .groups = "drop"
+    )
+  if (!completo) return(base)
+  extra <- d %>%
+    group_by(Cluster) %>%
+    summarise(
+      Edad              = round(mean(Age), 2),
+      H_Extra_Finde     = round(mean(Weekend_Extra_Hours), 2),
+      Genero_Moda       = moda_pct(Gender),
+      Nivel_Acad_Moda   = moda_pct(Academic_Level),
+      Plataforma_Moda   = moda_pct(Primary_Platform),
+      Dispositivo_Moda  = moda_pct(Device_Type),
+      Comp_Social_Moda  = moda_pct(Social_Comparison_Frequency),
+      .groups = "drop"
+    )
+  left_join(base, extra, by = "Cluster")
+}
+
+# --- Perfil estandarizado (Z-score) de cada clúster ---
+# Overall_Impact se codifica con su orden natural: Negative = 1 < Neutral = 2 < Beneficial = 3
+# PC1 procede del PCA ya calculado sobre train (el signo de PC1 es arbitrario:
+# interprétalo con las cargas del apartado de PCA)
+perfil_z <- function(clusters, titulo) {
+  stopifnot(nrow(pca_res$x) == nrow(train))
+  z <- train %>%
+    transmute(
+      `Uso diario`            = Daily_Usage_Hours,
+      `Horas de sueño`        = Sleep_Duration_Hours,
+      `Calidad del sueño`     = Sleep_Quality_Score,
+      `Estrés`                = Perceived_Stress_Score,
+      `Salud mental`          = Mental_Health_Index,
+      `Uso nocturno (Sí = 1)` = as.numeric(Late_Night_Usage == "Sí"),
+      `Impacto (Neg<Neu<Ben)` = as.numeric(factor(Overall_Impact,
+                                                  levels = c("Negative", "Neutral", "Beneficial"))),
+      PC1                     = pca_res$x[, "PC1"]
+    ) %>%
+    mutate(across(everything(), ~ as.numeric(scale(.)))) %>%
+    mutate(Cluster = factor(clusters)) %>%
+    group_by(Cluster) %>%
+    summarise(across(everything(), mean), .groups = "drop") %>%
+    pivot_longer(-Cluster, names_to = "Indicador", values_to = "Media_Z") %>%
+    mutate(Indicador = factor(Indicador, levels = unique(Indicador)),
+           Cluster_Label = paste("Clúster", Cluster))
+
+  ggplot(z, aes(x = Indicador, y = Media_Z, group = Cluster_Label, color = Cluster_Label)) +
+    geom_hline(yintercept = 0, linetype = "dashed", color = "#7F8C8D", linewidth = 0.8) +
+    geom_line(linewidth = 1.1) +
+    geom_point(size = 3) +
+    scale_color_manual(values = paleta[seq_len(nlevels(z$Cluster))]) +
+    labs(title = titulo,
+         subtitle = "Media estandarizada (Z-score); 0 = media global",
+         x = NULL, y = "Media estandarizada (Z-score)", color = "Segmento") +
+    theme_minimal(base_size = 11) +
+    theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"),
+          plot.subtitle = element_text(hjust = 0.5, color = "#555555"),
+          axis.text.x = element_text(angle = 25, hjust = 1, face = "bold"),
+          legend.position = "bottom", panel.grid.minor = element_blank())
+}
+
+# --- Dendrograma de Ward con rectángulos y leyenda coherentes con cutree ---
+dendrograma_ward <- function(hc, k, titulo) {
+  hcl <- as.hclust(hc)
+  cl  <- cutree(hcl, k = k)
+  orden_izq_der <- unique(cl[hcl$order])   # nº de clúster en el orden en que aparecen en el árbol
+  par(mar = c(4.5, 4.5, 3, 1), xpd = TRUE)
+  plot(hcl, labels = FALSE, hang = -1, main = titulo, xlab = "", sub = "",
+       ylab = "Altura (Ward sobre distancia de Gower)")
+  rect.hclust(hcl, k = k, border = paleta[orden_izq_der])
+  legend("bottom", inset = c(0, -0.18), legend = paste("Clúster", 1:k),
+         col = paleta[1:k], lwd = 2.5, horiz = TRUE, bty = "n", cex = 0.95)
+  par(xpd = FALSE)
+}
+```
+
+## Clustering no jerárquico (PAM)
+
+Elegimos *PAM* porque admite directamente una matriz de distancias arbitraria y sus centros (medoides) son observaciones reales, lo que facilita la interpretación. 
+
+###  Enfoque 1: 14 variables
+```{r}
+#| message: false
+#| warning: false
+
+library(dplyr)
+library(cluster)
+
+# Variables descriptivas (sin identificador ni target), con tipos correctos para Gower
 train_mixto <- train %>%
   select(-Student_ID, -target) %>%
   mutate(
-    # Aseguramos que las nominales sean factor
     Gender           = as.factor(Gender),
     Primary_Platform = as.factor(Primary_Platform),
     Device_Type      = as.factor(Device_Type),
     Late_Night_Usage = as.factor(Late_Night_Usage),
-    # Aseguramos que las ordinales tengan orden jerárquico para Gower
-    Academic_Level = factor(
-      Academic_Level,
-      levels = c("High School", "Undergraduate", "Postgraduate"),
-      ordered = TRUE
-    ),
-    Social_Comparison_Frequency = factor(
-      Social_Comparison_Frequency,
-      levels = c("Never", "Rarely", "Sometimes", "Frequently", "Always"),
-      ordered = TRUE
-    ),
-    Overall_Impact = factor(
-      Overall_Impact,
-      levels = c("Negative", "Neutral", "Beneficial"),
-      ordered = TRUE
-    )
+    Academic_Level = factor(Academic_Level,
+                            levels = c("High School", "Undergraduate", "Postgraduate"),
+                            ordered = TRUE),
+    Social_Comparison_Frequency = factor(Social_Comparison_Frequency,
+                                         levels = c("Never", "Rarely", "Sometimes", "Frequently", "Always"),
+                                         ordered = TRUE),
+    Overall_Impact = factor(Overall_Impact,
+                            levels = c("Negative", "Neutral", "Beneficial"),
+                            ordered = TRUE)
   )
 
-# 2. Cálculo de la matriz de disimilitud de Gower
+# Matriz de disimilitudes de Gower
 dist_gower <- daisy(train_mixto, metric = "gower")
 
-# Evaluación de la silueta media para K = 2..6 usando PAM sobre Gower
-sil_widths <- sapply(2:6, function(k) {
-  pam_fit <- pam(dist_gower, diss = TRUE, k = k)
-  pam_fit$silinfo$avg.width
-})
+# Silueta media (y objetivo de PAM, equivalente al "codo") para K = 2..6
+eval_pam1 <- evalua_k_pam(dist_gower)
+k_pam1    <- eval_pam1$K[which.max(eval_pam1$Silueta_Media)]
 
-df_sil_gower <- data.frame(
-  K = 2:6,
-  Silueta_Media = sil_widths
-)
+library(patchwork)
+grafico_k(eval_pam1, "Silueta media (Gower + PAM)") +
+  grafico_k(eval_pam1, "Método del codo (Gower + PAM)",
+            var = "Objetivo", etiqueta = "Distancia media al medoide")
+```
 
-ggplot(df_sil_gower, aes(x = factor(K), y = Silueta_Media, group = 1)) +
-  geom_line(color = "#2980B9", linewidth = 1) +
-  geom_point(color = "#1C2833", size = 3.5) +
-  geom_text(
-    aes(label = sprintf("%.3f", Silueta_Media)),
-    vjust = -0.8,
-    fontface = "bold",
-    size = 3.5,
-    color = "#1C2833"
-  ) +
-  ylim(0, max(sil_widths) * 1.2) +
-  labs(
-    title = "Selección del Número Óptimo de Clústeres (Distancia Gower + PAM)",
-    x = "Número de clústeres (K)",
-    y = "Anchura media de silueta"
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833")
+Para elegir $K$ utilizamos la anchura media de silueta (y, como apoyo, el método del codo, aquí sobre la distancia media a los medoides, que es lo que minimiza PAM). El máximo de la silueta se alcanza en $K = `r k_pam1`$, con un valor de `r round(max(eval_pam1$Silueta_Media), 3)`. 
+
+Al analizar conjuntamente ambos gráficos, observamos que todos los valores de anchura media de silueta son positivos, lo que confirma que los estudiantes quedan asignados a un grupo más afín que los vecinos, aunque con valores moderados/bajos. Esto se debe a que, al combinar simultáneamente las 14 variables mixtas mediante la distancia de Gower, incluyendo variables categóricas sin estructura de agrupación natural, las disimilitudes entre individuos se dispersan y los límites entre perfiles resultan difusos. En relación a lo anterior, la curva del método del codo muestra un descenso gradual y continuo de la distancia media al medoide sin presentar un punto de inflexión abrupto. Dado que el criterio visual del codo no señala un corte inequívoco, priorizamos el máximo de la anchura media de silueta y fijamos **$K = `r k_pam1`$** ($0,162$) como punto de partida para caracterizar los grupos en este primer enfoque.
+
+```{r}
+#| message: false
+#| warning: false
+
+pam_1  <- pam(dist_gower, diss = TRUE, k = k_pam1)
+sil_1  <- silhouette(pam_1$clustering, dist_gower)
+
+tabla_clusters(pam_1$clustering, dist_gower) %>%
+  tabla_estilo(
+    col.names = c("Clúster", "Tamaño (N)", "% de la muestra", "Silueta media", "Rend. alto (%)"),
+    align = c("l", "c", "c", "c", "c"),
+    caption = paste0("PAM, 14 variables (K = ", k_pam1, "). Silueta global = ",
+                     round(summary(sil_1)$avg.width, 3))
   )
 ```
 
-En este gráfico evaluamos la calidad de la agrupación obtenida con el algoritmo PAM (*k*-medoides) y la distancia de Gower al probar distintos números de clústeres. La anchura media de silueta mide hasta qué punto cada estudiante encaja bien dentro de su propio grupo y, al mismo tiempo, está bien separado del grupo vecino más cercano, cuanto más alto es su valor, mejor definida está la partición. Siguiendo el criterio de elegir el número de grupos que maximiza la silueta media, **seleccionamos $K = 5$ como el número óptimo de clústeres** para segmentar a los estudiantes en cinco perfiles diferenciados.
-
-La tabla muestra un reparto equilibrado de los estudiantes entre los cinco clústeres (entre el 16,1 % y el 22,3 % de la muestra). Todos presentan una anchura media de silueta positiva, destacando el Clúster 1  y el Clúster 3 (como los grupos más compactos y mejor definidos, mientras que los Clústeres 2  y 5  actúan como perfiles intermedios con mayor dispersión interna.
-
 ```{r}
 #| message: false
 #| warning: false
 
-
-# 1. Ejecutar PAM con K = 5 (crea el objeto pam_res)
-k_opt <- 5
-pam_res <- pam(dist_gower, diss = TRUE, k = k_opt)
-
-# Paleta de 5 colores acorde con tu informe
-paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
-
-
-sil_pam <- silhouette(pam_res$cluster, dist_gower)
-
-
-# 3. Tabla bonita en HTML con el resumen por clúster
-resumen_sil <- summary(sil_pam)
-
-tabla_silueta <- data.frame(
-  Cluster = paste("Clúster", names(resumen_sil$clus.sizes)),
-  Tamano = as.numeric(resumen_sil$clus.sizes),
-  Porcentaje = paste0(round(as.numeric(resumen_sil$clus.sizes) / sum(resumen_sil$clus.sizes) * 100, 1), " %"),
-  Silueta_Media = round(as.numeric(resumen_sil$clus.avg.widths), 3)
-)
-
-tabla_silueta %>%
-  kbl(
-    col.names = c("Clúster", "Tamaño (N)", "% de la Muestra", "Anchura Media de Silueta"),
-    align = c("l", "c", "c", "c"),
-    caption =
-  ) %>%
-  kable_styling(
-    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
-    full_width = FALSE,
-    position = "center"
-  ) %>%
-  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
-  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
-```
-
-
-En el gráfico de silueta individual, cada barra muestra el coeficiente ($s_i$) de cada estudiante ordenado dentro de su grupo frente a la media global (0.162, línea discontinua roja). La mayoría de las barras son positivas, lo que indica una asignación coherente, destacando los clústeres 1 y 3 como los más estables y homogéneos. Mientras que los clústeres 2,4 y 5 presentan colas de valores negativos propias de zonas fronterizas o de transición, un resultado importante porque valida la partición equilibrada en K = 5 y anticipa grupos más puros frente a otros intermedios con mayor solapamiento natural al combinar variables mixtas mediante la distancia de Gower. 
-
-```{r}
-#| message: false
-#| warning: false
-
-
-# Paleta de 5 tonos
-paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
-
-# Cálculo de la silueta individual sobre el modelo PAM (K = 5)
-sil_pam <- silhouette(pam_res$cluster, dist_gower)
-
-# Renderizado del gráfico ocultando el texto plano de consola
-fviz_silhouette(
-  sil_pam,
-  palette = paleta_5,
-  print.summary = FALSE,
-  ggtheme = theme_minimal()
-) +
-  labs(title = "Análisis de Silueta Individual (PAM, K = 5)") +
+fviz_silhouette(sil_1, palette = paleta[1:k_pam1], print.summary = FALSE,
+                ggtheme = theme_minimal()) +
+  labs(title = paste0("Silueta individual (PAM, 14 variables, K = ", k_pam1, ")")) +
   theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
 ```
 
+Los clústeres 1 y 3 son los más compactos y homogéneos, manteniéndose casi íntegramente en valores positivos. En cambio, los clusteres 2, 4 y 5 presenan una cola visible de siluetas negativas en su extremo derecho (más marcada en el clúster 5), correspondiente a estudiantes situados en zonas frontera. Esto implica que, al integrar 14 variables mixtas, la partición no genera bloques totalmente aislados, sino dos núcleos bien definidos junto a tres perfiles intermedios con solapamiento natural entre grupos vecinos. 
 
-
-#### Diferencias de cada clúster {.unnumbered}
 ```{r}
-# Función auxiliar para extraer la categoría más frecuente (moda) y su % en variables nominales/ordinales
-moda_pct <- function(x) {
-  tab <- sort(table(x), decreasing = TRUE)
-  paste0(names(tab)[1], " (", round(tab[1] / length(x) * 100, 1), "%)")
-}
+#| message: false
+#| warning: false
 
-df_perfiles_todas <- train %>%
-  mutate(Cluster = factor(pam_res$clustering)) %>%
-  group_by(Cluster) %>%
-  summarise(
-    N = n(),
-    # --- Variables significativas (7) ---
-    Uso_Diario = round(mean(Daily_Usage_Hours), 2),
-    H_Sueno = round(mean(Sleep_Duration_Hours), 2),
-    Calidad_Sueno = round(mean(Sleep_Quality_Score), 2),
-    Estres = round(mean(Perceived_Stress_Score), 2),
-    Salud_Mental = round(mean(Mental_Health_Index), 2),
-    Uso_Nocturno_Pct = round(mean(Late_Night_Usage %in% c("Yes", "Sí")) * 100, 1),
-    Impacto_Benef_Pct = round(mean(Overall_Impact == "Beneficial") * 100, 1),
-    # --- Variables descartadas en el EDA (7) ---
-    Edad = round(mean(Age), 2),
-    Horas_Extra_Finde = round(mean(Weekend_Extra_Hours), 2),
-    Genero_Moda = moda_pct(Gender),
-    Nivel_Acad_Moda = moda_pct(Academic_Level),
-    Plataforma_Moda = moda_pct(Primary_Platform),
-    Dispositivo_Moda = moda_pct(Device_Type),
-    Comp_Social_Moda = moda_pct(Social_Comparison_Frequency),
-    # --- Validación externa ---
-    Rend_Alto_Pct = round(mean(target == "Rendimiento_alto") * 100, 1),
-    .groups = "drop"
-  )
-
-df_perfiles_todas %>%
-  kbl(
-    col.names = c(
-      "Cluster", "N",
-      "Uso_Diario", "H_Sueño", "Calidad_Sueño", "Estres", "Salud_Mental",
-      "Uso_Nocturno_Pct", "Impacto_Benef_Pct",
-      "Edad", "H_Extra_Finde", "Genero (Moda)", "Nivel_Acad (Moda)",
-      "Plataforma (Moda)", "Dispositivo (Moda)", "Comp_Social (Moda)",
-      "Rend_Alto_Pct"
-    ),
+perfil_clusters(pam_1$clustering, completo = TRUE) %>%
+  tabla_estilo(
+    col.names = c("Clúster", "N", "Uso diario", "H. sueño", "Calidad sueño", "Estrés",
+                  "Salud mental", "Uso nocturno (%)", "Impacto benef. (%)", "Rend. alto (%)",
+                  "Edad", "H. extra finde", "Género (moda)", "Nivel acad. (moda)",
+                  "Plataforma (moda)", "Dispositivo (moda)", "Comp. social (moda)"),
     align = rep("c", 17)
-  ) %>%
-  kable_styling(
-    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
-    full_width = FALSE,
-    position = "center"
-  ) %>%
-  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
-  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
-```
-
-En esta tabla de los 5 clúteres de PAM, podemos destacar tres conclusiones clave. Por un lado, confirmamos una gradación clara en los hábitos y el rendimiento, desde los pérfiles con mayor tasa de rendimiento alto (2 y 3) hasta el perfil crítico de sobreexposición (5). Además, las variables numéricas descartadas en el EDA, `Age` y `Weekend_Extra_Hours`, se mantienen prácticamente constantes en todos los grupos, mientras que las categóricas descartadas (`Gender` y `Primary_Platform`) sí son aprovechadas por la distancia de Gower apra subdividir los perfiles intermedios. 
-
-Además, para facilitar la interpretación del perfil que recoge cada clúster, representamos un gráfico de barras agrupadas por clúster y por cada una de las tres dimensiones del modelo híbrido (`PC1`, `Late_Night_Usage` y `Overall_Impact`). 
-
-Dado que `Late_Night_Usage` es binaria (`No` = 0, `Sí` = 1) y `Overall_Impact` es categórica ordinal (codificada en niveles numéricos equidistantes según su orden natural), ambas se transformaron numéricamente y se estandarizaron ($Z$-score) junto con `PC1`. De este modo, el valor $0$ representa la media global de la muestra y la altura de cada barra refleja cuánto se desvía cada clúster por encima o por debajo del promedio en cada indicador.
-
-```{r}
-# 1. Define dataframe, dos variables y componente principal a incluir
-df_datos <- train
-vars_dos <- c("Late_Night_Usage", "Overall_Impact")
-comp_pc  <- "PC1"
-
-# Paleta de 3 colores para los 3 indicadores
-paleta_indicadores <- c(
-  "Late_Night_Usage" = "#2980B9",  # Azul
-  "Overall_Impact"   = "#E67E22",  # Naranja
-  "PC1"              = "#27AE60"   # Verde
-)
-
-# 2. Extraer puntuaciones del PCA, convertir categóricas a numérico y estandarizar
-scores_pc <- as.data.frame(pca_res$x)
-n_clusters <- length(unique(pam_res$clustering))
-
-df_combinado <- df_datos %>%
-  select(all_of(vars_dos)) %>%
-  mutate(across(all_of(vars_dos), ~ as.numeric(as.factor(.)))) %>%
-  mutate(!!comp_pc := scores_pc[[comp_pc]]) %>%
-  mutate(across(everything(), ~ as.numeric(scale(.)))) %>%
-  mutate(Cluster = factor(pam_res$clustering, labels = paste("Clúster", 1:n_clusters)))
-
-# 3. Calcular media estandarizada por clúster
-resumen_cluster <- df_combinado %>%
-  group_by(Cluster) %>%
-  summarise(across(everything(), ~ mean(., na.rm = TRUE)), .groups = "drop") %>%
-  pivot_longer(
-    cols = -Cluster,
-    names_to = "Indicador",
-    values_to = "Media_Z"
-  ) %>%
-  mutate(Indicador = factor(Indicador, levels = c(vars_dos, comp_pc)))
-
-# Posiciones de las líneas verticales entre clústeres (1.5, 2.5, ...)
-separadores_x <- seq(1.5, n_clusters - 0.5, by = 1)
-
-# 4. Gráfico: Clústeres en X, 3 barritas juntas por clúster y líneas verticales divisoras
-ggplot(resumen_cluster, aes(x = Cluster, y = Media_Z, fill = Indicador)) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "#7F8C8D", linewidth = 0.8) +
-  geom_vline(xintercept = separadores_x, linetype = "solid", color = "#BDC3C7", linewidth = 0.7) +
-  geom_col(position = position_dodge(width = 0.72), width = 0.62, alpha = 0.92) +
-  scale_fill_manual(
-    values = paleta_indicadores,
-    labels = c("Uso Nocturno", "Impacto Percibido", "PC1 (Carga Digital/Estrés)")
-  ) +
-  labs(
-    title = "Perfil de cada Clúster según Indicadores Seleccionados",
-    subtitle = "Valores estandarizados (Z-score); 0 indica la media global",
-    x = NULL,
-    y = "Media estandarizada (Z-score)",
-    fill = "Indicador"
-  ) +
-  theme_minimal(base_size = 11) +
-  theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"),
-    plot.subtitle = element_text(hjust = 0.5, color = "#555555"),
-    axis.text.x = element_text(face = "bold", size = 10.5, color = "#1C2833"),
-    panel.grid.major.x = element_blank(), # Limpia las líneas verticales de fondo para que destaquen los separadores
-    legend.position = "bottom"
   )
 ```
 
- - **Clúster 1 (Perfil equilibrado y protegido)**: Presenta un bajo uso nocturno combinado con niveles reducidos de carga digital y estrés (PC1 por debajo de la media), lo que se traduce en un impacto percibido notablemente inferior al promedio global.
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+#| message: false
+#| warning: false
 
- - **Clúster 2 (Uso nocturno de baja carga)**: Combina un elevado uso nocturno con bajos niveles de estrés y carga digital (PC1 reducido). A pesar del hábito nocturno, el bajo nivel de estrés amortigua el desgaste, manteniendo un impacto percibido favorable (inferior a la media).
- 
- - **Clúster 3 (Subgrupo nocturno extremo)**: Muy similar al Clúster 2 en baja carga digital, estrés reducido e impacto favorable, diferenciándose solo por un uso nocturno aún más marcado. Al no distinguirse en las variables clave del rendimiento, todo indica que su separación frente al Clúster 2 está impulsada por el resto de variables del conjunto (demográficas o de plataforma) que no están asociadas al target.
- 
- - **Clúster 4 (Perfil intermedio o normativo)**: Se caracteriza por un bajo uso nocturno acompañado de valores cercanos a la media global tanto en carga digital/estrés (PC1) como en el impacto percibido, representando el comportamiento estándar de la muestra.
- 
- - **Clúster 5 (Perfil de estrés crítico sin uso nocturno)**: Representa el grupo más extremo en términos de malestar. Aunque estos estudiantes apenas utilizan dispositivos por la noche, registran los niveles más elevados de carga digital y estrés (PC1 muy superior a la media), lo que desencadena el mayor impacto negativo percibido. Este contraste frente al Clúster 2 evidencia que la carga psicosocial pesa más que el horario de conexión.
+perfil_z(pam_1$clustering, paste0("Perfil estandarizado de cada clúster (PAM, 14 variables, K = ", k_pam1, ")"))
+```
 
-## Enfoque 2: Clustering solo sobre las variables significativas 
-Hemos decidido ver que ocurre con el clustering cuando lo aplicamos a las 7 variables significativas que hemos obtenido en el estudio de análisis exploratorio. 
+Al examinar la tabla completa de caracterización, comprobamos que las siete variables que habían sido descartadas como no significativas durante el EDA (`Age`, `Weekend_Extra_Hours`, `Gender`, `Academic_Level`, `Primary_Platform`, `Device_Type` y `Social_Comparison_Frequency`) apenas varían entre los distintos conglomerados: todos los grupos presentan edades medias prácticamente idénticas, hábitos de fin de semana similares y modas homogéneas en dispositivo, nivel educativo y comparación social. Por tanto, estas variables aportan fundamentalmente ruido al cálculo de disimilitudes sin contribuir a diferenciar los perfiles, motivo por el cual analizaremos a continuación cómo evoluciona el agrupamiento al restringir el espacio únicamente a las siete variables que resultaron estadísticamente significativas.
+
+A partir de la tabla y el gráfico de comparación entre grupos, observamos que la principal separación entre clústeres viene marcada por el uso nocturno de las redes sociales `Late_Night_Usage`. Este comportamiento se debe a la naturaleza de la distancia de Gower, al tratarse de una variable binaria (0 o 1), cada discrepancia entre estudiantes aporta una disimilitud máxima de 1 unidad frente a las variaciones graduales de las variables continuas, dominando así la partición. Además, observamos que las variables que obtuvimos en el EDA como no significativas apenas varían entre clústeres y no aportan capacidad discriminante. Por ello, a continuación vamos a realizar un segundo estudio eliminando estas variables ruidosas y reduciendo el peso de `Late_Night_Usage` en la distancia de Gower, para evitar que una sola variable dicotómica parta artificialmente a los grupos y comprobar cómo se estructuran los clústeres según el conjunto de hábitos reales. 
+
+### Enfoque 2: solo las variables significativas
 
 ```{r}
-vars_sig_clust <- c(
+#| message: false
+#| warning: false
+
+vars_sig_clust <- c("Daily_Usage_Hours", "Sleep_Duration_Hours", "Sleep_Quality_Score",
+                    "Perceived_Stress_Score", "Mental_Health_Index",
+                    "Late_Night_Usage", "Overall_Impact")
+
+train_sig <- train %>%
+  select(all_of(vars_sig_clust)) %>%
+  mutate(
+    Late_Night_Usage = as.factor(Late_Night_Usage),
+    Overall_Impact   = factor(Overall_Impact,
+                              levels = c("Negative", "Neutral", "Beneficial"),
+                              ordered = TRUE)
+  )
+
+dist_gower_sig <- daisy(train_sig, metric = "gower")
+
+eval_pam2 <- evalua_k_pam(dist_gower_sig)
+k_pam2    <- eval_pam2$K[which.max(eval_pam2$Silueta_Media)]
+
+grafico_k(eval_pam2, "Silueta media (Gower + PAM)") +
+  grafico_k(eval_pam2, "Método del codo (Gower + PAM)",
+            var = "Objetivo", etiqueta = "Distancia media al medoide")
+```
+
+Al evaluar conjuntamente ambos criterior sobre el subconjunto de las siete variables significativas, tanto la silueta media, que alcanza su máximo global en K = 3 (0.514), como el método del codo que muestra un punto de inflexión claro en K = 3, convergen en señalar tres conglomerados como la partición óptima. En conclusión, descartar las variables ruidosas permite estructurar la muestra de forma más limpia y parsimoniosa en tres perfiles diferenciados. 
+
+
+```{r}
+#| message: false
+#| warning: false
+
+pam_sig <- pam(dist_gower_sig, diss = TRUE, k = k_pam2)
+sil_sig <- silhouette(pam_sig$clustering, dist_gower_sig)
+
+fviz_silhouette(sil_sig, palette = paleta[1:k_pam2], print.summary = FALSE,
+                ggtheme = theme_minimal()) +
+  labs(title = paste0("Silueta individual (PAM, 7 variables, K = ", k_pam2, ")")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+```
+
+Al observar los tres bloques en este gráfico, comprobamos que la práctica totalidad de las observaciones presenta valores positivos, lo que confirma una cohesión interna muy alta, especialmente en los Clústeres 1 y 2, cuyas barras se mantienen íntegramente en terreno positivo. Únicamente el Clúster 3 exhibe una pequeña cola de observaciones con valores negativos en su extremo derecho, correspondiente a alumnos situados en la frontera con los perfiles vecinos.
+
+```{r}
+#| message: false
+#| warning: false
+
+perfil_clusters(pam_sig$clustering) %>%
+  tabla_estilo(
+    col.names = c("Clúster", "N", "Uso diario", "H. sueño", "Calidad sueño", "Estrés",
+                  "Salud mental", "Uso nocturno (%)", "Impacto benef. (%)", "Rend. alto (%)"),
+    align = rep("c", 10)
+  )
+```
+
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+#| message: false
+#| warning: false
+
+perfil_z(pam_sig$clustering, paste0("Perfil estandarizado de cada clúster (PAM, 7 variables, K = ", k_pam2, ")"))
+```
+
+Al analizar la tabla de caracterización y el perfil estandarizado, descubrimos cómo se estructuran realmente los grupos. Mientras el Clúster 3 aísla claramente al perfil de sobreexposición y alto desgaste de uso, mayor estrés de y apenas un $4{,}6\%$ de rendimiento alto.  Los **Clústeres 1 y 2** tienen hábitos numéricos muy similares pero quedan partidos casi en exclusiva por la variable binaria `Late_Night_Usage` ($100{,}0\%$ de uso nocturno en el Clúster 1 frente al $0{,}0\%$ en el Clúster 2). Esto ocurre porque la distancia de Gower asigna un salto dicotómico de $0$ o $1$ a dicha variable binaria, provocando que monopolice la división de los estudiantes saludables y deje tasas de rendimiento alto todavía mezcladas en ambos grupos ($49{,}6\%$ y $63{,}1\%$) sin lograr separar nítidamente un polo de alto rendimiento frente a otro de bajo rendimiento. Por tanto, vamos a hacer un estudio alternativo reduciendo el peso de `Late_Night_Usage` en la métrica de Gower para evitar esta partición artificial.
+
+### Enfoque alternativo: variables significativas con peso reducido en `Late_Night_Usage`
+
+```{r}
+#| label: clustering-gower-ponderado
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 4.5
+# 1. Selección de las 7 variables significativas (incluyendo Overall_Impact)
+vars_sig_7 <- c(
   "Daily_Usage_Hours",
   "Sleep_Duration_Hours",
   "Sleep_Quality_Score",
@@ -2479,8 +2551,8 @@ vars_sig_clust <- c(
   "Overall_Impact"
 )
 
-train_sig_mixto <- train %>%
-  select(all_of(vars_sig_clust)) %>%
+train_sig_pond <- train %>%
+  select(all_of(vars_sig_7)) %>%
   mutate(
     Late_Night_Usage = as.factor(Late_Night_Usage),
     Overall_Impact = factor(
@@ -2490,102 +2562,90 @@ train_sig_mixto <- train %>%
     )
   )
 
-# Matriz de disimilitudes de Gower sobre las variables significativas
-dist_gower_sig <- daisy(train_sig_mixto, metric = "gower")
-```
+# 2. Cálculo de la matriz de Gower ponderada:
+#    - 5 numéricas: peso 1
+#    - Late_Night_Usage (binaria): peso 0.25
+#    - Overall_Impact (ordinal 3 niveles): peso 0.5
+pesos_gower <- c(1, 1, 1, 1, 1, 0.25, 0.5)
+dist_gower_pond <- daisy(train_sig_pond, metric = "gower", weights = pesos_gower)
 
-```{r}
+# 3. Evaluación de K = 2..6 (Silueta media y distancia media al medoide / codo)
 set.seed(54685)
+eval_pond <- lapply(2:6, function(k) {
+  fit <- pam(dist_gower_pond, diss = TRUE, k = k)
+  data.frame(
+    K = k,
+    Silueta_Media = fit$silinfo$avg.width,
+    Dist_Medoide = fit$objective["swap"]
+  )
+}) %>% bind_rows()
 
-sil_widths_sig <- sapply(2:6, function(k) {
-  pam_fit <- pam(dist_gower_sig, diss = TRUE, k = k)
-  pam_fit$silinfo$avg.width
-})
-
-df_sil_k <- data.frame(
-  K = 2:6,
-  Silueta_Media = sil_widths_sig
-)
-
-k_opt_sig <- df_sil_k$K[which.max(df_sil_k$Silueta_Media)]
-
-ggplot(df_sil_k, aes(x = factor(K), y = Silueta_Media, group = 1)) +
+g1 <- ggplot(eval_pond, aes(x = factor(K), y = Silueta_Media, group = 1)) +
   geom_line(color = "#2980B9", linewidth = 1) +
-  geom_point(color = "#1C2833", size = 3.5) +
-  geom_text(
-    aes(label = sprintf("%.3f", Silueta_Media)),
-    vjust = -0.8,
-    fontface = "bold",
-    size = 3.5,
-    color = "#1C2833"
-  ) +
-  ylim(0, max(sil_widths_sig) * 1.2) +
+  geom_point(color = "#1C2833", size = 3) +
+  geom_text(aes(label = sprintf("%.3f", Silueta_Media)), vjust = -0.8, fontface = "bold", size = 3.5) +
+  ylim(0, max(eval_pond$Silueta_Media) * 1.2) +
   labs(
-    title = "Selección de K con Silueta Media (Gower + PAM, Variables Significativas)",
+    title = "Silueta media (7 vars ponderadas)",
     x = "Número de clústeres (K)",
     y = "Anchura media de silueta"
   ) +
   theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
+  theme(plot.title = element_text(face = "bold", hjust = 0.5))
+
+g2 <- ggplot(eval_pond, aes(x = factor(K), y = Dist_Medoide, group = 1)) +
+  geom_line(color = "#2980B9", linewidth = 1) +
+  geom_point(color = "#1C2833", size = 3) +
+  geom_text(aes(label = sprintf("%.3f", Dist_Medoide)), vjust = -0.8, fontface = "bold", size = 3.5) +
+  ylim(0, max(eval_pond$Dist_Medoide) * 1.2) +
+  labs(
+    title = "Método del codo (7 vars ponderadas)",
+    x = "Número de clústeres (K)",
+    y = "Distancia media al medoide"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5))
+
+g1 + g2
 ```
 
-Ahora obtenemos el máximo de la silueta media cuando K = 3 frente a los K = 5 clústeres que teníamos antes con todas las variables, esto significa que filtrar solo las variables significativas y eliminar las 7 columnas ruidosas o sin relación con el rendimiento, simplifica el espacio y los grupos quedan mucho más compactos y definidos. 
-
 ```{r}
-set.seed(54685)
-pam_sig <- pam(dist_gower_sig, diss = TRUE, k = k_opt_sig)
-sil_pam_sig <- silhouette(pam_sig$cluster, dist_gower_sig)
+#| label: tbl-perfiles-gower-ponderado
+#| tbl-cap: "Perfiles de los clústeres con 6 variables significativas y peso reducido en Late_Night_Usage"
+#| message: false
+#| warning: false
 
-# Paleta de 3 colores
-paleta_3 <- c("#64B5F6", "#E57373", "#81C784")
+# 4. Ajuste definitivo con el K óptimo según la silueta máxima
+k_pond <- eval_pond$K[which.max(eval_pond$Silueta_Media)]
+pam_pond <- pam(dist_gower_pond, diss = TRUE, k = k_pond)
 
-g_sil_sig <- fviz_silhouette(
-  sil_pam_sig,
-  palette = paleta_3,
-  print.summary = FALSE,
-  ggtheme = theme_minimal()
-) +
-  labs(title = paste0("Silueta Individual (PAM, K = ", k_opt_sig, ")")) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
-
-mds_sig <- cmdscale(dist_gower_sig, k = 2)
-df_mds_sig <- data.frame(
-  Dim1 = mds_sig[, 1],
-  Dim2 = mds_sig[, 2],
-  Cluster = factor(pam_sig$clustering)
-)
-
-g_sil_sig
-```
-
-En el gráfico de silueta individual para K = 3 sobre las variables significativas, la gran mayoría de los estudiantes presenta coeficientes positivos,  confirmando una partición mucho más compacta y limpia que con todas las variables. 
-
-#### Diferencias de cada clúster {.unnumbered}
-
-
-```{r}
-
-# Resumen de perfiles por clúster PAM (en escala original)
-df_perfiles_sig <- train %>%
-  mutate(Cluster = factor(pam_sig$clustering)) %>%
+# 5. Tabla resumen de perfiles (7 variables) + validación externa con target
+tabla_pond <- train %>%
+  mutate(Cluster = factor(pam_pond$clustering)) %>%
   group_by(Cluster) %>%
   summarise(
     N = n(),
+    Peso_Pct = round(n() / nrow(train) * 100, 1),
     Uso_Diario = round(mean(Daily_Usage_Hours, na.rm = TRUE), 2),
-    H_Sueño = round(mean(Sleep_Duration_Hours, na.rm = TRUE), 2),
-    Calidad_Sueño = round(mean(Sleep_Quality_Score, na.rm = TRUE), 2),
+    Horas_Sueno = round(mean(Sleep_Duration_Hours, na.rm = TRUE), 2),
+    Calidad_Sueno = round(mean(Sleep_Quality_Score, na.rm = TRUE), 2),
     Estres = round(mean(Perceived_Stress_Score, na.rm = TRUE), 2),
     Salud_Mental = round(mean(Mental_Health_Index, na.rm = TRUE), 2),
     Uso_Nocturno_Pct = round(mean(Late_Night_Usage == "Sí", na.rm = TRUE) * 100, 1),
     Impacto_Benef_Pct = round(mean(Overall_Impact == "Beneficial", na.rm = TRUE) * 100, 1),
-    Rend_Alto_Pct = round(mean(target == "Rendimiento_alto", na.rm = TRUE) * 100, 1),
+    Rend_Alto_Pct = round(mean(target == "Rendimiento_alto", na.rm = TRUE) * 100, 0),
     .groups = "drop"
-  )
+  ) %>%
+  mutate(Cluster = paste("Clúster", Cluster))
 
-# Renderizado con la estética unificada de kableExtra
-df_perfiles_sig %>%
+tabla_pond %>%
   kbl(
-    align = rep("c", ncol(df_perfiles_sig))
+    col.names = c(
+      "Grupo", "N", "Peso (%)", "Uso diario", "H. sueño",
+      "Calidad sueño", "Estrés", "Salud mental", "Uso nocturno (%)",
+      "Impacto benef. (%)", "Rend. alto (%)"
+    ),
+    align = c("l", rep("c", 10))
   ) %>%
   kable_styling(
     bootstrap_options = c("striped", "hover", "condensed", "responsive"),
@@ -2596,511 +2656,189 @@ df_perfiles_sig %>%
   column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
 ```
 
-En la caracterización de los 3 clústeres de PAM sobre las variables significativas, aunque no se obtiene ningún grupo completamente puro en términos de rendimiento académico, podemos destacar lo siguiente.
+Al reducir el peso de `Late_Night_Usage` a 0.25 y ponderar `Overall_Impact` a 0.5 en la distancia de Gower, ambos criterios convergenen en K = 2 como partición óptima. La anchura media de silueta alcanza su máximo en 0.483 y el método del codo regista su princiapl caída inicial entre K = 2 y K = 3 antes de suavizar su pendiente. 
 
-* **Separación drástica de un perfil de alto riesgo (Clúster 3): ** Este grupo concentra los peores indicadores en todas las dimensiones del sueño, estrés e índice de salud mental. Como consecuencia, tiene solo un 14.4% de impacto beneficioso y una proporción residual de rendimiento  académico alto (4.6%). 
+En la tabla de perfiles observamos cómo este ajuste evita que la variable dicotómica de uso nocturno fragmente artificalmente a los estudiantes y permite diferenciar dos tipologías claras. El clúster 1 concentra al perfil equilibrado y saludable con un 99.7% de impacto percibido beneficioso y un 61% de rendimiento alto, mientras que clúster 2 agrupa el perfil de sobreexposición y desgasta con un 39% de impacto beneficioso y solo un 10% de rendimiento alto. 
 
-* **División de los perfiles saludables según el hábito nocturno: ** Los dos grupos mayoritarios, los clústeres 1 y 2, comparten hábitos muy favorables y casi el mismo porcentaje de percepción de impacto beneficioso, pero se separan limpiamente por el uso nocturno. El clúster 1  (100% de uso nocturno) registra un 49.6% de rendimiento alto, mientras que el clúster 2 (0.0% de uso nocturno) sube hasta el 63.1%, confirmando que conectarse por la noche penaliza las notas incluso con buenos hábitos generales. 
-
-
-## Conclusión entre los dos conjuntos de variables {.unnumbered}
-Al comparar ambos enfoques en el clustering no jerárquico (PAM), el **subconjunto de variables significativas resulta claramente superior** en calidad estructural e interpretabilidad. Mientras que con las 14 variables completas (K = 5) el ruido de las columnas demográficas y de plataforma irrelevante reduce la silueta global y obliga al algoritmo a fragmentar los perfiles saludables según las categorías secundarias, Filtrar únicamente por las variables significativas (K=3) eleva la silueta media y produce una segmentación mucho más compacta y nítida, separando limpiamente los perfiles de alto riesgo de los dos perfiles saludables diferenciados por el hábito nocturno. En el siguiente apartado, vamos a ver si este comportamiento también se cumple al aplicar el clustering jerárquico aglomerativo. 
-
-# Clustering Jerárquico Aglomerativo
-A diferencia de los métodos particionales como PAM,que asignan cada observación directamente a uno de los $K$ medoides iniciales, el clustering jerárquico aglomerativo (*AGNES*) parte de $n$ conglomerados individuales (uno por cada estudiante) y los fusiona iterativamente  según su similitud hasta reunir toda la muestra en una única estructura anidada. Siguiendo la estructura del clustering no jerárquico, vamos a observar como es este método en dos conjuntos de variables, todas las variables (excepto `Student_ID` y `target`) y con las significativas. 
-
-### Selección del método de enlace (*linkage*) {.unnumbered}
-La tabla compara la calidad estructural de las agrupaciones obtenidas según el criterio de enlace (*linkage*) aplicado sobre la matriz de disimilitudes de Gower. El **Método de Ward** obtiene con claridad el coeficiente aglomerativo más elevado (0,992), muy próximo al valor máximo teórico de 1 y superior al resto de enlaces. Esto demuestra que el criterio de Ward es el que logra identificar una estructura jerárquica más compacta y mejor definida al minimizar la varianza interna de los grupos, justificando su elección para construir el dendrograma y contrastarlo con la solución de PAM.
-
-Para determinar cómo se calcula la disimilitud entre dos clústeres durante el proceso de fusión, evaluamos cuatro criterios clásicos de enlace sobre la matriz de distancias de Gower: enlace promedio (*average*), enlace simple (*single*), enlace completo (*complete*) y el **método de Ward**. Para comparar objetivamente la solidez de la estructura de agrupamiento generada por cada criterio, empleamos el coeficiente aglomerativo ($AC \in [0, 1]$), donde valores más próximos a $1$ indican una estructura de clústeres más compacta y mejor definida.
 
 ```{r}
+#| label: fig-silueta-gower-ponderado
+#| fig-cap: "Análisis de silueta individual y media por clúster (PAM, 7 variables ponderadas, K = 2)"
+#| fig-width: 8.5
+#| fig-height: 4.8
 #| message: false
 #| warning: false
 #| cache: true
-
-library(cluster)
 library(dplyr)
-library(gt)
 
-metodos <- c(
-  "Enlace simple (Single)" = "single",
-  "Enlace promedio (Average)" = "average",
-  "Enlace completo (Complete)" = "complete",
-  "Método de Ward" = "ward"
-)
+# 1. Cálculo de la silueta sobre el modelo ponderado (7 variables, incluyendo Overall_Impact, K = 2)
+sil_pond <- silhouette(pam_pond$clustering, dist_gower_pond)
 
-# Guardamos los modelos ajustados para no recalcular Ward posteriormente
-modelos_agnes <- lapply(metodos, function(m) {
-  agnes(dist_gower, diss = TRUE, method = m)
-})
-
-ac_valores <- sapply(modelos_agnes, function(mod) mod$ac)
-
-df_ac <- data.frame(
-  Metodo = names(ac_valores),
-  Coeficiente_Aglomerativo = round(as.numeric(ac_valores), 4)
-) %>%
-  arrange(desc(Coeficiente_Aglomerativo))
-
-df_ac %>%
-  gt() %>%
-  cols_label(
-    Metodo = "Método de enlace (Linkage)",
-    Coeficiente_Aglomerativo = "Coeficiente Aglomerativo (AC)"
-  ) %>%
-  cols_align(align = "center", columns = Coeficiente_Aglomerativo) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#D4E6F1"),
-      cell_text(weight = "bold", color = "#1C2833")
-    ),
-    locations = cells_body(rows = 1)
+# 2. Gráfico de silueta individual (ocultando la salida cruda de consola)
+fviz_silhouette(
+  sil_pond,
+  palette = c("#1B4F72", "#5DADE2"),
+  print.summary = FALSE,
+  ggtheme = theme_minimal()
+) +
+  labs(
+    title = "Silueta individual y media global (PAM, 7 variables ponderadas, K = 2)",
+    x = "Observaciones ordenadas por clúster",
+    y = "Anchura de silueta (Si)"
+  ) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"),
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    legend.position = "bottom"
   )
+
+# 3. Tabla resumen con la anchura media de silueta de cada clúster
+resumen_sil_pond <- summary(sil_pond)
+
+data.frame(
+  Cluster = paste("Clúster", names(resumen_sil_pond$clus.sizes)),
+  Tamano = as.numeric(resumen_sil_pond$clus.sizes),
+  Porcentaje = paste0(round(as.numeric(resumen_sil_pond$clus.sizes) / sum(resumen_sil_pond$clus.sizes) * 100, 1), " %"),
+  Silueta_Media = round(as.numeric(resumen_sil_pond$clus.avg.widths), 3)
+) %>%
+  kbl(
+    col.names = c("Grupo", "Tamaño (N)", "Peso (%)", "Anchura Media de Silueta"),
+    align = c("l", "c", "c", "c")
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
 ```
 
-Como observamos en la tabla superior, el método de Ward alcanza el coeficiente aglomerativo más elevado (`r df_ac$Coeficiente_Aglomerativo[1]`), superando ampliamente al resto de enlaces. Esto indica que el criterio de Ward logra identificar la estructura de agrupamiento más compacto y mejor definida sobre la matriz de disimilitudes de Gower, ya que prioriza las fusiones que minimizan el incremento que la dispersión interna de los clústeres, mientras que el enlace simple tiende a generar cadenas largas y grupos más dispersos. Por lo tanto, seleccionamos el **Método de Ward** para construir el árbol jerárquico y extraer la partición final. 
+Este clustering no sirve como clasificador directo por sí solo, pero es útil como diágnostico estructural previo al aprendizaje supervisado. El clúster 2 actúa como un filtro cassi infalibre de riesgo, donde estudiantes con sobreexposición y peor calidad de sueño, tienen un 94% de probabilidad de rendimiento bajo o medio. Sin embarbo, el clúster 1 mezcla un 57% de rendimiento alto frente a un 43% de bajo/medio. Esto demuestra que unos hábitos saludables son una condición casi necesaria para destacar, pero no garantizan por sí solos la nota, justificando plenamente la necesidad de pasar a modelos supervisados que combinen estas variables para resolver ese grupo mayoritario.
 
-### Dendrograma
-Una vez seleccionado el criterio de Ward, construimos el dendrograma para representar gráficamente el proceso jerárquico de agrupamiento. En este diagrama en forma de árbol, las observaciones individuales parten de la base y se van fusionando progresivamente en ramas a medida que ascendemos. La altura en el eje vertical indica el grado de disimilitud al que se produce cada unión, de modo que cuanto mayor es la altura de fusión, más diferentes son los grupos que se combinan. Para obtener una partición interpretable y directamente comparable con el clustering no jerárquico anterior, trazamos un corte horizontal que divide el árbol en $K = 5$ clústeres.
-
+## Clústering jerárquico 
+Como hemos comprobado en el apartado anterior, el clustering no jerárquico (PAM) no logra separar por completo las clases de la variable objetivo (`target`), ya que el grupo mayoritario sigue mezclando estudiantes de rendimiento alto y bajo/medio. Para evaluar si una estructura en árbol permite obtener una partición más nítida o complementaria, aplicaremos a continuación un **clustering jerárquico aglomerativo** directamente sobre la misma matriz de disimilitudes de Gower calculada con las siete variables significativas ponderadas.
 
 ```{r}
-#| fig-width: 9
-#| fig-height: 5.5
+#| label: clustering-jerarquico-7vars
 #| message: false
 #| warning: false
+#| fig-width: 10
+#| fig-height: 4.8
+#| cache: true 
 
-# 1. Paleta de 5 colores (asignada por orden numérico: Clúster 1 al 5)
-paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
+# 1. Comparación de criterios de enlace mediante el coeficiente aglomerativo
+metodos_hc <- c("average", "single", "complete", "ward")
+names(metodos_hc) <- c("Enlace Promedio (Average)", "Enlace Simple (Single)", "Enlace Completo (Complete)", "Método de Ward")
 
-# 2. Extraemos el modelo de Ward ya calculado y cortamos el árbol en K = 5
-hc_ward <- modelos_agnes[["Método de Ward"]]
-hc_ward_hclust <- as.hclust(hc_ward)
-clusters_ward <- cutree(hc_ward_hclust, k = 5)
+modelos_agnes <- lapply(metodos_hc, function(m) agnes(dist_gower_pond, diss = TRUE, method = m))
+ac_vals <- sapply(modelos_agnes, function(mod) mod$ac)
 
-# 3. Orden real en el que aparecen los clústeres de izquierda a derecha en el árbol
-orden_izq_der <- unique(clusters_ward[hc_ward_hclust$order])
+data.frame(
+  Metodo = names(metodos_hc),
+  Coeficiente_Aglomerativo = round(as.numeric(ac_vals), 4)
+) %>%
+  kbl(
+    col.names = c("Criterio de Enlace (Linkage)", "Coeficiente Aglomerativo"),
+    align = c("l", "c"),
+    caption = "Comparación del coeficiente aglomerativo según el método de enlace (7 variables ponderadas)"
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE, position = "center") %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  row_spec(which.max(ac_vals), bold = TRUE, background = "#E8F5E9", color = "#1B5E20")
 
-# 4. Dendrograma nativo de R con espacio inferior extra para la leyenda
-par(mar = c(4.5, 4.5, 3, 1), xpd = TRUE)
+# 2. Extracción del mejor modelo (Ward) y corte en K = 2 clústeres
+hc_ward_7 <- modelos_agnes[["Método de Ward"]]
+hc_ward_7_hclust <- as.hclust(hc_ward_7)
+clusters_ward_7 <- cutree(hc_ward_7_hclust, k = 2)
+
+# 3. Dendrograma nativo de R (instantáneo para n = 2.838)
+paleta_2 <- c("#1B4F72", "#5DADE2")
+orden_izq_der <- unique(clusters_ward_7[hc_ward_7_hclust$order])
+
+par(mar = c(4, 4.5, 3, 1), xpd = TRUE)
 plot(
-  hc_ward_hclust,
+  hc_ward_7_hclust,
   labels = FALSE,
   hang = -1,
-  main = "Dendrograma Jerárquico (Método de Ward, K = 5)",
+  main = "Dendrograma del Clustering Jerárquico (Método de Ward, 7 vars ponderadas, K = 2)",
   xlab = "",
   sub = "",
   ylab = "Altura (Disimilitud de Gower)",
-  col = "#2C3E50",
-  cex.main = 1.25,
-  cex.lab = 1.05
+  col = "#2C3E50"
 )
-
-# 5. Rectángulos coloreados según el número real de cada clúster
-rect.hclust(
-  hc_ward_hclust,
-  k = 5,
-  border = paleta_5[orden_izq_der]
-)
-
-# 6. Leyenda inferior ordenada del Clúster 1 al Clúster 5
-legend(
-  "bottom",
-  inset = c(0, -0.18),
-  legend = paste("Clúster", 1:5),
-  col = paleta_5,
-  lwd = 2.5,
-  horiz = TRUE,
-  bty = "n",
-  cex = 0.95
-)
+rect.hclust(hc_ward_7_hclust, k = 2, border = paleta_2[orden_izq_der])
+legend("bottom", inset = c(0, -0.18), legend = c("Clúster 1", "Clúster 2"), col = paleta_2, lwd = 2.5, horiz = TRUE, bty = "n")
 ```
 
-
-A partir del dendrograma obtenido, extraemos varias observaciones  sobre la estructura de nuestros datos:
-
-* **Estructura jerárquica bien escalonada:** En la parte inferior del árbol (por debajo de una altura de disimilitud de $2,5$) se producen múltiples fusiones rápidas entre estudiantes con perfiles muy similares, mientras que las uniones entre grandes grupos ocurren a alturas notablemente superiores (entre $3,5$ y $7,8$), lo que confirma una separación clara entre los distintos bloques.
-
-* **Dos grandes macro-perfiles en la raíz:** La bifurcación principal situada en la cúspide del árbol (a una altura cercana a $7,8$) divide toda la muestra en dos grandes ramas generales, que a su vez se subdividen de forma limpia en niveles intermedios.
-
-* **Justificación visual del corte en $K = 5$:** Entre las alturas $2,8$ y $3,6$ existe una franja vertical despejada sin fusiones importantes donde el corte horizontal delimita de forma natural los cinco grupos marcados por los rectángulos de colores (azul, rojo, verde, amarillo y morado), antes de que cada rama se fragmente en subgrupos demasiado pequeños. Además, se aprecia que los clústeres cuarto (amarillo) y quinto (morado) presentan una mayor amplitud horizontal, es decir, agrupan un mayor volumen de estudiantes, que el tercer grupo (verde), que resulta más reducido.
-
-* **Justificación visual del corte en $K = 5$:** Entre las alturas $2,8$ y $3,6$ existe una franja vertical despejada sin fusiones importantes donde el corte horizontal delimita de forma natural los cinco grupos marcados por los rectángulos de colores (azul, rojo, verde, amarillo y morado), antes de que cada rama se fragmente en subgrupos demasiado pequeños. Dado que en el eje horizontal cada observación ocupa el mismo espacio, se aprecia visualmente que el bloque amarillo (correspondiente al **Clúster 3** mayoritario) agrupa el mayor volumen de estudiantes, mientras que el bloque verde (**Clúster 2**) constituye el segmento más reducido.
-
-* **Justificación visual del corte en $K = 5$:** Entre las alturas $2,8$ y $3,6$ existe una franja vertical despejada sin fusiones importantes donde el corte horizontal delimita de forma natural los cinco grupos marcados por los rectángulos de colores (azul, amarillo, rojo, verde y morado de izquierda a derecha), antes de que cada rama se fragmente en subgrupos demasiado pequeños. Dado que en el eje horizontal cada observación ocupa exactamente el mismo ancho, se aprecia visualmente que el bloque verde (**Clúster 3**) agrupa el mayor volumen de estudiantes, mientras que el bloque rojo (**Clúster 2**) constituye el segmento más reducido.
-
-
-Generamos una tabla de evaluación interna sobre el dendograma. 
+Al comparar los criterios de enlace sobre la matriz de disimilitudes de Gower, elegimos utilizar el **método de Ward** porque alcanza el coeficiente aglomerativo más cercano a 1, lo que confirma mayor capacidad para identificar una estructura de agrupación compacta y bien definida. 
 
 ```{r}
+#| label: tbl-perfiles-ward-7vars
+#| tbl-cap: "Perfiles y validación externa con target del clustering jerárquico (Ward, 7 variables ponderadas, K = 2)"
 #| message: false
 #| warning: false
 
-sil_ward <- silhouette(clusters_ward, dist_gower)
-sil_ward_sum <- summary(sil_ward)
+# 4. Silueta media del modelo jerárquico
+sil_ward_7 <- silhouette(clusters_ward_7, dist_gower_pond)
+sil_medios_ward <- round(summary(sil_ward_7)$clus.avg.widths, 3)
 
-df_sil_ward <- data.frame(
-  Cluster = paste("Clúster", 1:5),
-  N = as.numeric(table(clusters_ward)),
-  Porcentaje = round(as.numeric(prop.table(table(clusters_ward))) * 100, 1),
-  Silueta_Media = round(sil_ward_sum$clus.avg.widths, 3)
-)
-
-sil_global_ward <- round(sil_ward_sum$avg.width, 3)
-
-df_sil_ward %>%
-  gt() %>%
-  cols_label(
-    Cluster = "Grupo",
-    N = "N.º Estudiantes",
-    Porcentaje = "Peso (%)",
-    Silueta_Media = "Silueta Media"
-  ) %>%
-  cols_align(align = "center", columns = -Cluster) %>%
-  tab_source_note(
-    source_note = paste0("Anchura media de silueta global (Ward, K = 5): ", sil_global_ward)
-  )
-```
-
-Gracias a esta tabla, podemos extraer las siguientes conclusiones: 
-
-* **Distribución de tamaños coherente con el árbol:** El peso porcentual de cada grupo refleja con exactitud las amplitudes horizontales observadas en el dendrograma. El **Clúster 3** (bloque verde) es el perfil mayoritario al concentrar a $943$ estudiantes ($33,2\%$), seguido de forma equilibrada por los Clústeres 4 ($19,2\%$), 5 ($17,7\%$) y 1 ($17,4\%$), mientras que el **Clúster 2** (bloque rojo) representa el segmento minoritario con $353$ estudiantes ($12,4\%$).
-
-* **Cohesión interna diferenciada por grupos:** Todos los clústeres registran valores medios de silueta positivos, situándose la anchura media de silueta global en **$0,141$**. Destaca especialmente el **Clúster 1 ($0,299$)** como el grupo más compacto y homogéneo 
-
-* **Un grupo de transición en frontera (Clúster 2):** El **Clúster 2** presenta una silueta media muy próxima a cero (**$0,007$**). De acuerdo con la interpretación del coeficiente de silueta, este resultado indica que dicho grupo reúne a estudiantes con características intermedias situados en la zona de frontera entre los clústeres principales, un efecto habitual del método de Ward al priorizar la compacidad global de las ramas mayores.
-
-## Comparación entre clustering no jerárquico (PAM) y jerárquico (Ward) 
-<!-- Duda sobre si ponerlo, porque dice de usar ARI que no está en los apuntes, pero pone usar técnicas de clustering -->
-
-Una vez que hemos obtenido las particiones en $K = 5$ grupos mediante ambos enfoques metodológicos, el algoritmo particional PAM  y el método jerárquico aglomerativo de Ward, vamos a contrastar ambas soluciones para evaluar su grado de concordancia y solidez estructural. Dado que las etiquetas numéricas asignadas por cada algoritmo ($1, \dots, 5$) son arbitrarias y no tienen por qué coincidir directamente, cruzamos ambas clasificaciones mediante una tabla de contingencia.
-
-
-```{r}
-#| message: false
-#| warning: false
-
-library(dplyr)
-library(gt)
-
-# 1. Matriz de contingencia 5x5 y total de observaciones
-mat_cruce <- table(PAM = pam_res$clustering, Ward = clusters_ward)
-n_obs <- sum(mat_cruce)
-
-# 2. Formateo de la tabla con totales marginales en gt
-df_cruce <- as.data.frame.matrix(mat_cruce)
-colnames(df_cruce) <- paste0("Ward_", 1:5)
-
-df_cruce <- df_cruce %>%
-  mutate(
-    Cluster_PAM = paste("PAM - Clúster", 1:5),
-    Total_PAM = rowSums(.)
-  ) %>%
-  select(Cluster_PAM, everything())
-
-fila_total <- data.frame(
-  Cluster_PAM = "Total Ward",
-  t(colSums(mat_cruce)),
-  Total_PAM = n_obs
-)
-colnames(fila_total) <- colnames(df_cruce)
-
-df_cruce_final <- bind_rows(df_cruce, fila_total)
-
-df_cruce_final %>%
-  gt() %>%
-  tab_spanner(
-    label = "Clustering Jerárquico (Método de Ward)",
-    columns = starts_with("Ward_")
-  ) %>%
-  cols_label(
-    Cluster_PAM = "Partición PAM",
-    Ward_1 = "Clúster 1",
-    Ward_2 = "Clúster 2",
-    Ward_3 = "Clúster 3",
-    Ward_4 = "Clúster 4",
-    Ward_5 = "Clúster 5",
-    Total_PAM = "Total PAM"
-  ) %>%
-  cols_align(align = "center", columns = -Cluster_PAM) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#EBF5FB"),
-      cell_text(weight = "bold")
-    ),
-    locations = cells_body(rows = 6)
-  ) %>%
-  tab_style(
-    style = cell_text(weight = "bold"),
-    locations = cells_body(columns = c(Cluster_PAM, Total_PAM))
-  )
-```
-
-El cruce de los resultados en esta tabla nos refleja una consistencia considerable entre PAM y Ward, descartando la correspondencia directa en los clústeres 1,4 y 5. Sin embargo, la discrepancia principal aparece en los clústeres 2 y 3 de PAM, los cuales Ward concentra en su clúster 3, 380 y 480 observaciones respectivamente. Como ambos enfoques confirman una estructura global similar pero PAM logra una delimitación más diferenciada entre los grupos, tomamos esta partición como referencia para caracterizar e interpretar los patrones propios de cada uno de los cinco conglomerados. 
-
-## Caracterización, nombrado y validación externa de los perfiles (PAM)
-Paraa ver qué rasgos definen a cada uno de los cinco segmentos formados por el algoritmo PAM, calculamos el tamaño absoluto y relativo (`Peso %`) de cada grupo, los valores promedio en escala original de las cinco variables cuantitativas seleccionadas y la proporción de estudiantes con uso nocturno de redes sociales (`Late_Night_Usage`). Esto nos permite identificar los patrones de comportamiento propios de cada conglomerado y asignarles una etiqueta descriptiva.
-
-```{r}
-#| message: false
-#| warning: false
-
-library(dplyr)
-library(gt)
-
-# Incorporamos la asignación de PAM al conjunto de entrenamiento
-train_pam <- train %>%
-  mutate(Cluster = factor(pam_res$clustering))
-
-# Tabla resumen de perfiles en escala original
-df_perfiles <- train_pam %>%
+# 5. Tabla resumen de perfiles + silueta + cruce con target
+tabla_ward_7 <- train %>%
+  mutate(Cluster = factor(clusters_ward_7)) %>%
   group_by(Cluster) %>%
   summarise(
     N = n(),
-    Peso_Pct = round(n() / nrow(train_pam) * 100, 1),
+    Peso_Pct = round(n() / nrow(train) * 100, 1),
     Uso_Diario = round(mean(Daily_Usage_Hours, na.rm = TRUE), 2),
     Horas_Sueno = round(mean(Sleep_Duration_Hours, na.rm = TRUE), 2),
     Calidad_Sueno = round(mean(Sleep_Quality_Score, na.rm = TRUE), 2),
     Estres = round(mean(Perceived_Stress_Score, na.rm = TRUE), 2),
     Salud_Mental = round(mean(Mental_Health_Index, na.rm = TRUE), 2),
     Uso_Nocturno_Pct = round(mean(Late_Night_Usage == "Sí", na.rm = TRUE) * 100, 1),
+    Impacto_Benef_Pct = round(mean(Overall_Impact == "Beneficial", na.rm = TRUE) * 100, 1),
+    Rend_Alto_Pct = round(mean(target == "Rendimiento_alto", na.rm = TRUE) * 100, 0),
     .groups = "drop"
   ) %>%
-  mutate(Cluster = paste("Clúster", Cluster))
-
-df_perfiles %>%
-  gt() %>%
-  cols_label(
-    Cluster = "Grupo",
-    N = "N",
-    Peso_Pct = "Peso (%)",
-    Uso_Diario = "Uso Diario (h)",
-    Horas_Sueno = "Sueño (h)",
-    Calidad_Sueno = "Calidad Sueño",
-    Estres = "Estrés",
-    Salud_Mental = "Salud Mental",
-    Uso_Nocturno_Pct = "Uso Nocturno (%)"
-  ) %>%
-  cols_align(align = "center", columns = -Cluster) %>%
-  tab_style(
-    style = cell_text(weight = "bold"),
-    locations = cells_body(columns = Cluster)
-  )
-```
-
-En la tabla podemos ver que el tamaño de las segmentaciones oscilan entre el $16,1\%$ y el $22,3\%$ del alumnado y existe una gran diferencia entre tres grandes bloques. 
-
-* **Perfiles saludables de bajo consumo (Clústeres 2 y 3):** 
-Estos dos clúesteres son los que presentan un menor uso diario (en torno a $3,90\text{ h}$), mayor horas de sueño con más de $7,2\text{ h}$, alta calidad de descanso ($2,92$–$2,93$), bajo estrés ($\approx 10,3$) y el mejor índice de salud mental ($86,17$). La diferencia clave que separa los separa es el hábito nocturno, el Clúster 3 presenta un $0,0\%$ de uso nocturno y el 2 registra un $13,3\%$ de conexión ocasional por la noche. 
-
-* **Perfiles intermedios con uso nocturno generalizado (Clústeres 1 y 4):** El Clúster 1 agrupa a estudiantes con un consumo diario moderado ($4,67\text{ h}$) y buen descanso ($6,97\text{ h}$), pero con un $100\%$ de uso nocturno de redes sociales.El Clúster 4 muestra un desgaste intermedio-alto, elevando el uso diario a $5,69\text{ h}$, con un $92,6\%$ de uso nocturno, reduciendo el sueño a $6,51\text{ h}$ y aumentando el estrés hasta $14,53$[cite: 12].
-* **Perfil de sobreexposición digital y alto desgaste (Clúster 5):** Aunque es el grupo menos numeroso ($16,1\%$), representa el extremo crítico de la muestra. Alcanza una media de $9,13\text{ h}$ diarias de uso con un $89,0\%$ en horario nocturno, sufre una fuerte privación y mala calidad de sueño ($5,20\text{ h}$ y puntuación de $1,26$) y dispara el estrés percibido hasta $22,65$, desplomando su índice de salud mental a $61,27$.
-
-### Nombrado de los perfiles identificados {.unnumbered}
-A partir de las observaciones recogidas en la tabla anterior, vamos a asignar a cada conglomerado una etiqueta descriptiva que sintetiza su patrón de comportamiento. 
-
-* **Clúster 1 — Usuarios moderados con conexión nocturna habitual** 
-* **Clúster 2 — Perfil saludable con uso nocturno ocasional** 
-* **Clúster 3 — Perfil saludable sin conexión nocturna** 
-* **Clúster 4 — Desgaste digital moderado-alto** 
-* **Clúster 5 — Sobreexposición digital y alto desgaste psicológico** 
-
-### Visualización comparativa de los perfiles estandarizados  {.unnumbered}
-El siguiente gráfico nos permite visualizar las cinco tipologías de estudiantes en una misma escala común, estandarizamos las variables cuantitativas a media $0$ y desviación típica $1$ ($Z\text{-score}$) y representamos el perfil promedio de cada clúster de PAM. Dado que la estandarización numérica se aplica únicamente a los predictores continuos, esta representación permite comparar directamente el comportamiento de cada segmento en las dimensiones de exposición digital, descanso y bienestar psicológico respecto a la media global de la muestra, excluyendo el uso nocturno. 
-
-```{r}
-#| fig-width: 9.5
-#| fig-height: 5.2
-#| message: false
-#| warning: false
-
-library(dplyr)
-library(tidyr)
-library(ggplot2)
-
-# Paleta de 5 colores unificada con el capítulo de clustering
-paleta_5 <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8")
-
-vars_num_pam <- c(
-  "Daily_Usage_Hours",
-  "Sleep_Duration_Hours",
-  "Sleep_Quality_Score",
-  "Perceived_Stress_Score",
-  "Mental_Health_Index"
-)
-
-# Nombres descriptivos asignados a cada clúster
-etiquetas_clusters <- c(
-  "1" = "C1: Moderados con uso nocturno",
-  "2" = "C2: Saludables (nocturno ocasional)",
-  "3" = "C3: Saludables sin uso nocturno",
-  "4" = "C4: Desgaste moderado-alto",
-  "5" = "C5: Sobreexposición y alto desgaste"
-)
-
-# Estandarizamos en train y calculamos las medias por clúster
-df_plot_perfiles <- train %>%
-  mutate(Cluster = factor(pam_res$clustering)) %>%
-  mutate(across(all_of(vars_num_pam), ~ as.numeric(scale(.)))) %>%
-  group_by(Cluster) %>%
-  summarise(across(all_of(vars_num_pam), mean, na.rm = TRUE), .groups = "drop") %>%
-  pivot_longer(
-    cols = all_of(vars_num_pam),
-    names_to = "Variable",
-    values_to = "Media_Z"
-  ) %>%
   mutate(
-    Cluster_Label = factor(
-      Cluster,
-      levels = as.character(1:5),
-      labels = etiquetas_clusters
-    ),
-    Variable = factor(
-      Variable,
-      levels = vars_num_pam,
-      labels = c(
-        "Uso Diario (h)",
-        "Horas de Sueño",
-        "Calidad del Sueño",
-        "Estrés Percibido",
-        "Salud Mental"
-      )
-    )
-  )
-
-ggplot(df_plot_perfiles, aes(x = Variable, y = Media_Z, group = Cluster_Label, color = Cluster_Label)) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "#7F8C8D", linewidth = 0.8) +
-  geom_line(linewidth = 1.15) +
-  geom_point(size = 3.2) +
-  scale_color_manual(values = paleta_5) +
-  labs(
-    title = "Perfiles Estandarizados por Clúster (Algoritmo PAM, K = 5)",
-    x = "Indicador Evaluado",
-    y = "Media Estandarizada (Z-score)",
-    color = NULL
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5, size = 14),
-    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5),
-    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
-    axis.text.x = element_text(face = "bold", size = 10.5),
-    legend.position = "bottom",
-    legend.text = element_text(size = 9.5),
-    panel.grid.minor = element_blank()
-  ) +
-  guides(color = guide_legend(nrow = 2, byrow = TRUE))
-```
-
-Esta representación gráfica confirma los patrones observados previamente en la tabla de caracterización. Se aprecia con claridad cómo el Clúster 5 se dispara por encima de una desviación típica en uso diario y estrés percibido y se desploma  en los indicadores de descanso y salud mental. Por otro lado, aunque los Clústeres 2 y 3 aparecen superpuestos a lo largo de todo el recorrido cuantitativo, lo que a simple vista podría sugerir que conforman un mismo perfil, la diferencia entre ambos se debe a la variable categórica `Late_Night_Usage`, la cual no queda recogida en este gráfico estandarizado pero sí pudimos identificar en la tabla anterior.
-
-## Validación externa frente al rendimiento académico (`target`)
-Finalmente, evaluamos la utilidad real y la coherencia externa de la segmentación no supervisada cruzando los cinco clústeres obtenidos mediante PAM con la variable objetivo (`target`), la cual permaneció completamente aislada durante el cálculo de las distancias de Gower y la formación de los grupos. Mediante una tabla de frecuencias relativas condicionadas por clúster, un gráfico de barras apiladas y la prueba de independencia de Chi-cuadrado ($\chi^2$), comprobamos si las tipologías de hábitos descubiertas sin supervisión discriminan de forma significativa el rendimiento académico de los estudiantes.
-
-```{r}
-#| message: false
-#| warning: false
-
-# 1. Ejecutar el test Chi-cuadrado entre los 5 clústeres de PAM y el target
-test_chi_ext <- chisq.test(table(pam_res$clustering, train$target))
-
-# 2. Renderizar exactamente con la misma función y estética del EDA
-mostrar_test(test_chi_ext, "Clúster (PAM, K = 5) vs. Target")
-```
-
-
-```{r}
-#| fig-width: 10
-#| fig-height: 5.5
-#| message: false
-#| warning: false
-
-
-
-# 1. Asignar los clústeres de PAM al conjunto de entrenamiento
-train_val_ext <- train %>%
-  mutate(Cluster_Num = as.character(pam_res$clustering))
-
-
-# 3. Calcular porcentajes internos y el N de cada conglomerado
-df_plot_ext <- train_val_ext %>%
-  count(Cluster_Num, target) %>%
-  group_by(Cluster_Num) %>%
-  mutate(
-    N_cluster = sum(n),
-    Porcentaje = n / N_cluster
+    Silueta_Media = sil_medios_ward,
+    Cluster = paste("Clúster", Cluster)
   ) %>%
-  ungroup() %>%
-  mutate(
-    Etiqueta_X = case_when(
-      Cluster_Num == "1" ~ paste0("C1: Moderados\n(uso nocturno)\n[n = ", N_cluster, "]"),
-      Cluster_Num == "2" ~ paste0("C2: Saludables\n(nocturno ocasional)\n[n = ", N_cluster, "]"),
-      Cluster_Num == "3" ~ paste0("C3: Saludables\n(sin uso nocturno)\n[n = ", N_cluster, "]"),
-      Cluster_Num == "4" ~ paste0("C4: Desgaste\nmoderado-alto\n[n = ", N_cluster, "]"),
-      Cluster_Num == "5" ~ paste0("C5: Sobreexposición\ny alto desgaste\n[n = ", N_cluster, "]")
-    ),
-    Etiqueta_X = factor(Etiqueta_X, levels = unique(Etiqueta_X[order(Cluster_Num)]))
-  )
+  select(Cluster, N, Peso_Pct, Silueta_Media, everything())
 
-# 4. Gráfico de barras agrupadas (lado a lado) con porcentajes y n
-ggplot(df_plot_ext, aes(x = Etiqueta_X, y = Porcentaje, fill = target)) +
-  geom_col(
-    position = position_dodge(width = 0.78),
-    width = 0.7,
-    color = "#1C2833"
-  ) +
-  geom_text(
-    aes(label = paste0(round(Porcentaje * 100, 1), "%")),
-    position = position_dodge(width = 0.78),
-    vjust = -0.45,
-    fontface = "bold",
-    size = 3.6,
-    color = "#1C2833"
-  ) +
-  scale_y_continuous(
-    labels = percent_format(accuracy = 1),
-    limits = c(0, 1.08),
-    breaks = seq(0, 1, 0.25)
-  ) +
-  scale_fill_manual(
-    values = c(
-      "Rendimiento_bajo_medio" = "#E57373",
-      "Rendimiento_alto"       = "#64B5F6"
+tabla_ward_7 %>%
+  kbl(
+    col.names = c(
+      "Grupo", "N", "Peso (%)", "Silueta", "Uso diario", "H. sueño",
+      "Calidad sueño", "Estrés", "Salud mental", "Uso nocturno (%)",
+      "Impacto benef. (%)", "Rend. alto (%)"
     ),
-    labels = c("Rendimiento Bajo / Medio", "Rendimiento Alto"),
-    name = "Rendimiento Académico"
-  ) +
-  labs(
-    title = "Validación Externa: Rendimiento Académico por Clúster (PAM, K = 5)",
-    x = "Conglomerado Identificado y Tamaño Muestral (n)",
-    y = "Porcentaje dentro del Clúster"
-  ) +
-  theme_minimal(base_size = 11.5) +
-  theme(
-    plot.title = element_text(face = "bold", color = "#1C2833", hjust = 0.5, size = 14),
-    plot.subtitle = element_text(hjust = 0.5, color = "#555555", size = 10.5, margin = ggplot2::margin(b = 10)),
-    axis.title.x = element_text(face = "bold", margin = ggplot2::margin(t = 10)),
-    axis.title.y = element_text(face = "bold", margin = ggplot2::margin(r = 10)),
-    axis.text.x = element_text(face = "bold", size = 9.5, color = "#1C2833"),
-    legend.position = "bottom",
-    legend.title = element_text(face = "bold"),
-    panel.grid.major.x = element_blank(),
-    panel.grid.minor = element_blank()
-  )
+    align = c("l", rep("c", 11))
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE, position = "center") %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833")
+
+
 ```
 
+El dendograma y la tabla de perfiles muestran que, al cortar el árbol de Ward en K = 2, se obtienen grupos muy compactos. El clúster 1 con hábitos equilibrados y un 55% de rendimiento alto, frente al 2 de sobreexposición y est´res elevado donde el rendimiento alto cae al 3%. Además, podemos destacar la enorme imfluencia de `Overall_Impact`, que pesa a haber establecido su peso a 0.5 en la distancia de Gower, el criterio de Ward sigue parteindo la muestra de forma tajante según está variable (100% de impacto beneficioso en el clúster 1 y 0% en el 2), confirmando que su caractér cuasi-determinista sigue condicionando la segmentación y que el grupo saludable continúa mezclando rendimiento altos y bajos/medios. 
 
-Los resultados de la validación externa confirman la validez del agrupamiento no supervisado realizado mediante PAM ($K = 5$). El contraste de independencia de Chi-cuadrado arroja un estadístico $\chi^2 = 436,21$ con $4$ grados de libertad y un $p\text{-valor} < 2,2 \times 10^{-16}$, lo que demuestra que los perfiles descubiertos sin utilizar la variable objetivo discriminan de forma altamente significativa el rendimiento académico. 
+# Comparación clustering jerárquico y no jerárquico
+```{r}
+# 6. Tabla de concordancia directa entre PAM y Ward (2x2)
+table(PAM = pam_pond$clustering, Ward = clusters_ward_7) %>%
+  as.data.frame.matrix() %>%
+  kbl(
+    col.names = c("Ward - Clúster 1", "Ward - Clúster 2"),
+    align = "c",
+    caption = "Concordancia de asignaciones entre PAM (filas) y Ward (columnas)"
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE, position = "center") %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833")
+```
 
-Podemos decir que la segmentación resultante es altamente **coherente e interpretable**:
-
-* **Gradación realista de hábitos y desempeño:** Los cinco grupos ordenan de forma natural a los estudiantes según su equilibrio digital y descanso. Destaca la capacidad del modelo para distinguir entre perfiles saludables con y sin conexión nocturna (`C2` y `C3`), y para aislar un perfil intermedio (`C1`) donde, aunque el descanso sigue siendo moderado, el hábito generalizado de conectarse por la noche hace que las calificaciones se repartan a casi partes iguales entre el rendimiento alto ($49,1\%$) frente al bajo/medio ($50,9\%$). 
-
-* **Identificación precisa del grupo crítico:** El Clúster 5 delimita nítidamente el perfil de mayor deterioro digital y psicológico, donde el exceso de uso diario, la falta de sueño y el alto estrés coinciden casi por completo con el bajo rendimiento escolar.
-
-Gracias a estos resultados podemos ver que las variables seleccionadas en el análisis exploratorio contienen información relevante y bien estructurada para distinguir los distintos niveles de rendimiento académico. Por lo que, esperamos que en el siguiente paso, el aprendizaje supervisado, los clasificadores contarán con relaciones claras y estructuradas para predecir el rendimiento académico con exito. 
 
 # Aprendizaje Supervisado
 
@@ -3889,18 +3627,16 @@ Como hemos visto prescindir de `Overall_Impact` evita la fuga de información (*
 
 
 ## Random Forest 
-Aunque un único árbol de decisión ofrece reglas visuales muy claras, presenta una **alta varianza**: pequeñas variaciones en la muestra de entrenamiento pueden alterar la estructura completa de sus divisiones. Para superar esta limitación y aprovechar simultáneamente las variables significativas sin sufrir los efectos de la multicolinealidad, implementamos un modelo de ensamblado mediante **Random Forest**.
+Aunque un único árbol de decisión ofrece reglas visuales muy claras, presenta una **alta varianza**: pequeñas variaciones en la muestra de entrenamiento pueden alterar la estructura completa de sus divisiones. Para superar esta limitación y aprovechar las variables significativas sin sufrir los efectos de la multicolinealidad, implementamos un modelo de ensamblado mediante **Random Forest**.
 
 Este algoritmo construye un bosque de $M = 500$ árboles de decisión descorrelacionados entre sí mediante dos mecanismos aleatorios:
 
 1. **Muestreo *Bootstrap* (*Bagging*):** Cada árbol se entrena sobre una muestra aleatoria con reemplazo de los estudiantes de entrenamiento, reservando aproximadamente un tercio de las observaciones (*Out-Of-Bag*, OOB) para estimar el error interno sin sesgo.
 2. **Selección aleatoria de predictores (`mtry`):** En cada división de cada árbol, el algoritmo evalúa únicamente un subconjunto aleatorio de `mtry` variables (en lugar de todas), evitando que una única variable dominante monopolice todos los árboles y reduciendo drásticamente la varianza del agregado final[cite: 2, 7].
 
-Siguiendo la misma estrategia experimental aplicada en los modelos anteriores, ajustamos dos especificaciones paralelas mediante validación cruzada de 10 pliegues (*10-fold CV*) sobre `train_mod`: una **incluyendo `Overall_Impact`** (7 predictores) y otra **sin `Overall_Impact`** (6 predictores), sintonizando en cada caso el número óptimo de variables candidatas por división (`mtry`)[cite: 2, 7].
+Siguiendo la misma estrategia experimental aplicada en los modelos anteriores, ajustamos dos especificaciones paralelas mediante validación cruzada de 10 pliegues (*10-fold CV*), una **incluyendo `Overall_Impact`** (7 predictores) y otra **sin `Overall_Impact`** (6 predictores), sintonizando en cada caso el número óptimo de variables candidatas por división (`mtry`).
 
-### Sintonización del hiperparámetro `mtry` mediante Validación Cruzada {.unnumbered}
-
-En un problema de clasificación con $p$ predictores, la regla heurística habitual sitúa `mtry` en torno a $\sqrt{p}$ (es decir, $\approx 2$ o $3$ variables en nuestro caso). Mediante validación cruzada de 10 pliegues sobre `train_mod`, evaluamos valores candidatos de `mtry` entre $2$ y $5$ maximizando el área bajo la curva ROC (`ROC`).
+### Sintonización del hiperparámetro `mtry` y análisis de importancia de variables {.unnumbered}
 
 ```{r}
 #| label: rf-ajuste-dual
@@ -3911,33 +3647,39 @@ En un problema de clasificación con $p$ predictores, la regla heurística habit
 # y ctrl_cv (10-fold CV con savePredictions = "final") definidos en el apartado del Árbol de Decisión
 
 set.seed(123)
+
 rf_cv_con <- train(
   target ~ .,
   data = train_7,
   method = "rf",
   metric = "ROC",
   trControl = ctrl_cv,
-  tuneGrid = expand.grid(mtry = c(2, 3, 4, 5)),
+  tuneGrid = expand.grid(
+    mtry = 1:(ncol(train_7)-1)
+  ),
   ntree = 500,
   importance = TRUE
 )
-rf_con <- rf_cv_con$finalModel
 
-set.seed(123)
+rf_con <- rf_cv_con$finalModel
+mtry_opt_con <- rf_cv_con$bestTune$mtry
+
 rf_cv_sin <- train(
   target ~ .,
   data = train_6,
   method = "rf",
   metric = "ROC",
   trControl = ctrl_cv,
-  tuneGrid = expand.grid(mtry = c(2, 3, 4, 5)),
+  tuneGrid = expand.grid(
+    mtry = 1:(ncol(train_6)-1)
+  ),
   ntree = 500,
   importance = TRUE
 )
-rf_sin <- rf_cv_sin$finalModel
 
-mtry_opt_con <- rf_cv_con$bestTune$mtry
+rf_sin <- rf_cv_sin$finalModel
 mtry_opt_sin <- rf_cv_sin$bestTune$mtry
+
 ```
 
 ```{r}
@@ -3948,7 +3690,7 @@ mtry_opt_sin <- rf_cv_sin$bestTune$mtry
 
 library(gridExtra)
 
-p_rf_con <- ggplot(rf_cv_con) +
+p_tune_con <- ggplot(rf_cv_con) +
   labs(
     title = sprintf("CON Overall_Impact (mtry óptimo = %d)", mtry_opt_con),
     x = "Variables por corte (mtry)",
@@ -3957,7 +3699,7 @@ p_rf_con <- ggplot(rf_cv_con) +
   theme_minimal(base_size = 11) +
   theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
 
-p_rf_sin <- ggplot(rf_cv_sin) +
+p_tune_sin <- ggplot(rf_cv_sin) +
   labs(
     title = sprintf("SIN Overall_Impact (mtry óptimo = %d)", mtry_opt_sin),
     x = "Variables por corte (mtry)",
@@ -3966,120 +3708,85 @@ p_rf_sin <- ggplot(rf_cv_sin) +
   theme_minimal(base_size = 11) +
   theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
 
-grid.arrange(p_rf_con, p_rf_sin, ncol = 2)
+# Gráficas lado a lado
+grid.arrange(p_tune_con, p_tune_sin, ncol = 2)
 ```
 
-Como se observa en la @fig-rf-tuning, en ambos escenarios el rendimiento máximo en validación cruzada se alcanza con valores bajos de `mtry` (`r mtry_opt_con` con Overall_Impact y `r mtry_opt_sin` sin Overall_Impact). Al restringir el número de variables candidatas en cada división a solo 2 predictores, se fuerza a que los 500 árboles exploren distintas combinaciones de hábitos digitales, descanso y estrés, maximizando la descorrelación entre árboles y evitando que las variables más colineales dominen todas las particiones. 
+La @fig-rf-tuning muestra la evolución del área bajo la curva ROC según `mtry`. Al incluir `Overall_Impact`, el rendimiento máximo se alcanza en `mtry = ` `r mtry_opt_con` ($\text{ROC} \approx$ `r sprintf("%.3f", max(rf_cv_con$results$ROC))`), coincidiendo con la recomendación teórica $\lfloor\sqrt{p}\rfloor$. Sin embargo, al eliminar dicha variable el óptimo se desplaza a `mtry = ` `r mtry_opt_sin` ($\text{ROC} \approx$ `r sprintf("%.3f", max(rf_cv_sin$results$ROC))`). En ambos casos, valores elevados de `mtry` reducen progresivamente el ROC al incrementar la correlación entre árboles y disminuir su capacidad de generalización.
 
-### Comparativa en Test: con vs. sin `Overall_Impact` {.unnumbered}
+### Comparativa en Test: efecto de `Overall_Impact` y ajuste del umbral {.unnumbered}
 
-Para comprobar el efecto real de `Overall_Impact` sobre datos nunca vistos (`test`) en Random Forest, evaluamos los modelos ajustados mediante validación cruzada de 10 pliegues en `train` (uno incluyendo `Overall_Impact` y otro excluyéndola), tanto con el punto de corte estándar ($0,50$) como con el umbral óptimo obtenido a partir de las predicciones de validación cruzada en `train` . De este modo contrastamos si la variable subjetiva aporta una ganancia real en `test` o si el modelo limpio sin `Overall_Impact` mantiene un rendimiento competitivo evitando el *target leakage*.
+Ahora vamos a evaluar la capacidad de generalización de ambos árboles sobre la partición de prueba (`test`). Superponemos sus curvas ROC y comparamos sus métricas de clasificación tanto con el punto de corte estándar ($0,50$) como con el umbral óptimo extraído exclusivamente de las predicciones de validación cruzada en `train`, evitando cualquier fuga de información de `test`.
 
 ```{r}
-#| label: rf-eval-comparativa-con-sin
-#| tbl-cap: "Comparativa de métricas en Test: Random Forest con vs. sin Overall_Impact"
+#| label: fig-roc-rf
+#| fig-cap: "Comparativa de Curvas ROC en Test: Random Forest con vs. sin Overall_Impact"
+#| fig-width: 7.5
+#| fig-height: 4.8
 
-# 1. Umbrales óptimos calculados SOLO sobre las predicciones CV de train
-roc_cv_rf_con <- roc(
-  response  = rf_cv_con$pred$obs,
-  predictor = rf_cv_con$pred$Rendimiento_alto,
-  quiet     = TRUE
-)
-t_opt_rf_con <- coords(
-  roc_cv_rf_con,
-  x = "best",
-  best.method = "closest.topleft",
-  ret = "threshold"
-)$threshold[1]
+library(pROC)
+library(ggplot2)
 
-roc_cv_rf_sin <- roc(
-  response  = rf_cv_sin$pred$obs,
-  predictor = rf_cv_sin$pred$Rendimiento_alto,
-  quiet     = TRUE
-)
-t_opt_rf_sin <- coords(
-  roc_cv_rf_sin,
-  x = "best",
-  best.method = "closest.topleft",
-  ret = "threshold"
-)$threshold[1]
+probs_test_rf_con <- predict(rf_cv_con, newdata = test_7, type = "prob")[, "Rendimiento_alto"]
+probs_test_rf_sin <- predict(rf_cv_sin, newdata = test_6, type = "prob")[, "Rendimiento_alto"]
 
-# 2. Comparativa en test (CON vs. SIN Overall_Impact)
-bind_rows(
-  evaluar_modelo(
-    rf_cv_con, test_7,
-    sprintf("RF CON Overall_Impact (mtry=%d, corte 0.50)", rf_cv_con$bestTune$mtry),
-    corte = 0.50
+roc_test_rf_con <- roc(test_7$target, probs_test_rf_con, quiet = TRUE)
+roc_test_rf_sin <- roc(test_6$target, probs_test_rf_sin, quiet = TRUE)
+
+ggroc(
+  list(
+    `CON Overall_Impact` = roc_test_rf_con,
+    `SIN Overall_Impact` = roc_test_rf_sin
   ),
-  evaluar_modelo(
-    rf_cv_con, test_7,
-    sprintf("RF CON Overall_Impact (mtry=%d, corte %.4f)", rf_cv_con$bestTune$mtry, t_opt_rf_con),
-    corte = t_opt_rf_con
-  ),
-  evaluar_modelo(
-    rf_cv_sin, test_6,
-    sprintf("RF SIN Overall_Impact (mtry=%d, corte 0.50)", rf_cv_sin$bestTune$mtry),
-    corte = 0.50
-  ),
-  evaluar_modelo(
-    rf_cv_sin, test_6,
-    sprintf("RF SIN Overall_Impact (mtry=%d, corte %.4f)", rf_cv_sin$bestTune$mtry, t_opt_rf_sin),
-    corte = t_opt_rf_sin
+  linewidth = 1.1,
+  legacy.axes = TRUE
+) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "#7F8C8D") +
+  scale_color_manual(
+    values = c("#e74c3c", "#1f78b4"),
+    labels = c(
+      sprintf("CON Overall_Impact (mtry=%d, AUC = %.4f)", mtry_opt_con, auc(roc_test_rf_con)),
+      sprintf("SIN Overall_Impact (mtry=%d, AUC = %.4f)", mtry_opt_sin, auc(roc_test_rf_sin))
+    )
+  ) +
+  labs(
+    title = "Curvas ROC en Test: Random Forest con vs. sin Overall_Impact",
+    x = "1 - Especificidad (Tasa de Falsos Positivos)",
+    y = "Sensibilidad (Tasa de Verdaderos Positivos)",
+    color = "Especificación"
+  ) +
+  theme_minimal(base_size = 11.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"),
+    legend.position = "bottom"
   )
+```
+
+La @fig-roc-rf evidencia que ambas curvas ROC prácticamente se solapan sobre el conjunto de prueba (`test`), alcanzando un área bajo la curva muy similar tanto al incluir `Overall_Impact` ($\text{AUC} =$ `r sprintf("%.4f", auc(roc_test_rf_con))`) como al prescindir de ella ($\text{AUC} =$ `r sprintf("%.4f", auc(roc_test_rf_sin))`). Esta mínima diferencia ($0,0077$ puntos de AUC) confirma que los 6 hábitos de uso digital, descanso y salud mental capturan por sí solos casi toda la capacidad discriminante del bosque sin necesidad de recurrir a una variable subjetiva con riesgo de *target leakage*.
+
+```{r}
+#| label: tbl-eval-rf
+#| tbl-cap: "Comparativa de métricas en Test: Random Forest con vs. sin Overall_Impact (corte 0.50 y corte óptimo CV)"
+
+# Umbrales óptimos calculados EXCLUSIVAMENTE sobre las predicciones CV de train
+roc_cv_rf_con <- roc(rf_cv_con$pred$obs, rf_cv_con$pred$Rendimiento_alto, quiet = TRUE)
+t_opt_rf_con  <- coords(roc_cv_rf_con, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
+
+roc_cv_rf_sin <- roc(rf_cv_sin$pred$obs, rf_cv_sin$pred$Rendimiento_alto, quiet = TRUE)
+t_opt_rf_sin  <- coords(roc_cv_rf_sin, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
+
+bind_rows(
+  evaluar_modelo(rf_cv_con, test_7, sprintf("RF CON Overall_Impact (mtry=%d, 0.50)", mtry_opt_con), corte = 0.50),
+  evaluar_modelo(rf_cv_con, test_7, sprintf("RF CON Overall_Impact (mtry=%d, Óptimo %.4f)", mtry_opt_con, t_opt_rf_con), corte = t_opt_rf_con),
+  evaluar_modelo(rf_cv_sin, test_6, sprintf("RF SIN Overall_Impact (mtry=%d, 0.50)", mtry_opt_sin), corte = 0.50),
+  evaluar_modelo(rf_cv_sin, test_6, sprintf("RF SIN Overall_Impact (mtry=%d, Óptimo %.4f)", mtry_opt_sin, t_opt_rf_sin), corte = t_opt_rf_sin)
 ) %>%
   kable(align = "lrrrrrr") %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+  row_spec(4, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
-Los resultados de la @rf-eval-comparativa-con-sin permite extraer las siguientes conclusiones sobre el comportamiento de Random Forest:
-
-* **Impacto limitado de `Overall_Impact` en datos no vistos:** Aunque incluir `Overall_Impact` apoya las divisiones en la autopercepción del alumno, las métricas en `test` (como *Accuracy* y *AUC*) son muy próximas entre ambas especificaciones, lo que confirma que los predictores conductuales, de descanso y de bienestar psicológico ya recogen gran parte de la señal discriminante sin recurrir a variables con riesgo de *target leakage*.
-
-* **Efecto del ajuste de umbral:** Comparar el corte estándar ($0,50$) frente al umbral óptimo fijado en validación cruzada muestra cómo cambia el equilibrio entre *Sensitivity* y *Specificity* en `test` sin ajustar el corte sobre los datos de prueba.
-
-* **Selección del modelo limpio para interpretar variables:** Por coherencia metodológica y para evitar la fuga de información (*target leakage*), tomamos como referencia el **Random Forest sin `Overall_Impact`** y analizamos a continuación qué variables impulsan sus predicciones.
-
-### Importancia de las variables en el modelo sin `Overall_Impact` {.unnumbered}
-
-Una de las principales ventajas de Random Forest frente a otros algoritmos de caja negra es que permite cuantificar la contribución real de cada predictor mediante dos métricas complementarias: el decremento medio en la exactitud (*Mean Decrease Accuracy*) al permutar aleatoriamente cada variable en las muestras OOB, y el decremento medio en la impureza de Gini (Mean Decrease Gini) acumulado en todas las particiones del bosque.
-
-```{r}
-#| label: fig-importancia-rf
-#| fig-cap: "Ranking de importancia de los predictores en el Random Forest limpio (sin Overall_Impact)"
-#| fig-width: 9.5
-#| fig-height: 4.5
-
-imp_rf_df <- as.data.frame(importance(rf_sin)) %>%
-  tibble::rownames_to_column("Variable")
-
-p_acc <- ggplot(imp_rf_df, aes(x = reorder(Variable, MeanDecreaseAccuracy), y = MeanDecreaseAccuracy)) +
-  geom_col(fill = "#2980B9", color = "#1C2833", width = 0.65, alpha = 0.9) +
-  coord_flip() +
-  labs(
-    title = "Importancia por Precisión (OOB)",
-    x = NULL,
-    y = "Mean Decrease Accuracy"
-  ) +
-  theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
-
-p_gini <- ggplot(imp_rf_df, aes(x = reorder(Variable, MeanDecreaseGini), y = MeanDecreaseGini)) +
-  geom_col(fill = "#27AE60", color = "#1C2833", width = 0.65, alpha = 0.9) +
-  coord_flip() +
-  labs(
-    title = "Importancia por Pureza (Gini)",
-    x = NULL,
-    y = "Mean Decrease Gini"
-  ) +
-  theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
-
-p_acc + p_gini
-```
-
-Tal como muestra la @fig-importancia-rf, a diferencia de la Regresión Logística, donde tuvimos que descartar tres variables por colinealidad, Random Forest logra extraer información útil de todo el bloque psicosocial y digital. Tanto por pérdida de precisión OOB como por pureza de nodos, `Daily_Usage_Hours`, `Mental_Health_Index`, `Perceived_Stress_Score` y `Sleep_Duration_Hours` lideran la capacidad predictiva del bosque, seguidos por la calidad del sueño (`Sleep_Quality_Score`) y, en menor medida, el hábito de uso nocturno (`Late_Night_Usage`), cuya información queda parcialmente recogida en las horas totales de uso y de descanso.
-
-
+La @tbl-eval-rf confirma que incluir `Overall_Impact` (`mtry =` `r mtry_opt_con`) apenas mejora el rendimiento en `test` frente al modelo limpio (`mtry =` `r mtry_opt_sin`), pasando de un *Accuracy* del `r sprintf("%.2f%%", evaluar_modelo(rf_cv_con, test_7, "", t_opt_rf_con)$Accuracy * 100)` y un *AUC* de `r sprintf("%.4f", evaluar_modelo(rf_cv_con, test_7, "", t_opt_rf_con)$AUC)` a `r sprintf("%.2f%%", evaluar_modelo(rf_cv_sin, test_6, "", t_opt_rf_sin)$Accuracy * 100)` y `r sprintf("%.4f", evaluar_modelo(rf_cv_sin, test_6, "", t_opt_rf_sin)$AUC)` respectivamente bajo sus umbrales óptimos. Esto demuestra que los 6 hábitos de uso digital, descanso y salud mental concentran por sí solos casi toda la capacidad predictiva sin depender de una variable subjetiva con riesgo de *target leakage*, consolidando al modelo sin `Overall_Impact` con corte óptimo (`r sprintf("%.4f", t_opt_rf_sin)`) como representante definitivo de esta familia.
 
 ## k-Vecinos Más Cercanos (k-NN)
 
@@ -4326,6 +4033,83 @@ La figura ilustra de forma directa la geometría del espacio tridimensional form
 * **Estructura lineal-diagonal de la nube de datos:** Las observaciones no se distribuyen de manera uniforme por todo el cubo, sino que se concentran a lo largo de una franja diagonal estrecha. Esto refleja la fuerte correlación entre hábitos: los estudiantes con menor uso diario (en torno a $2\text{–}5\text{ h}$), mayor descanso ($7\text{–}9\text{ h}$) y bajo estrés percibido ($5\text{–}15$) se agrupan en el extremo inferior derecho (`Rendimiento_alto`, puntos azules), mientras que aquellos con uso elevado ($>8\text{ h}$), menor sueño ($4\text{–}6\text{ h}$) y estrés alto ($20\text{–}40$) se desplazan hacia el extremo superior izquierdo (`Rendimiento_bajo_medio`, puntos rojos). Algo conocido del análisis PCA.
 * **Geometría casi plana de la frontera de decisión:** A pesar de que k-NN es un clasificador no paramétrico capaz de generar fronteras altamente irregulares, la elección de un vecindario amplio ($k = 45$) produce una superficie de corte prácticamente plana y transversal a la diagonal principal de los datos. Este comportamiento confirma visualmente por qué los modelos lineales como la regresión logística alcanzan un rendimiento equivalente al de clasificadores locales o no lineales.
 * **Explicación visual del techo predictivo:** En la región central atravesada por la malla verde (aproximadamente entre $5$ y $7\text{ h}$ de uso diario y niveles intermedios de estrés), ambas clases coexisten mezcladas sin una separación limpia. Ninguna deformación local de la frontera permitiría aislar dichos puntos sin sobreajustar el ruido, lo que explica de manera intuitiva por qué la exactitud en `test` se estabiliza en torno al $72.7\text{–}74\,\%$.
+
+## Comparativa global de los modelos 
+```{r}
+#| label: tbl-comparativa-global-modelos
+#| tbl-cap: "Comparativa global de rendimiento sobre la partición de prueba (test) entre las cinco familias de modelos"
+#| message: false
+#| warning: false
+
+
+# Función auxiliar unificada para extraer métricas a partir de probabilidades predichas
+extraer_metricas_test <- function(probs, target_real, nombre_modelo, umbral) {
+  preds <- factor(
+    ifelse(probs > umbral, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+    levels = c("Rendimiento_bajo_medio", "Rendimiento_alto")
+  )
+  
+  cm <- confusionMatrix(data = preds, reference = target_real, positive = "Rendimiento_alto")
+  prec <- as.numeric(cm$byClass["Pos Pred Value"])
+  rec  <- as.numeric(cm$byClass["Sensitivity"])
+  f1   <- 2 * prec * rec / (prec + rec)
+  auc_val <- as.numeric(auc(roc(
+    response = target_real,
+    predictor = probs,
+    levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"),
+    quiet = TRUE
+  )))
+  
+  tibble(
+    Modelo      = nombre_modelo,
+    Umbral      = round(umbral, 4),
+    Accuracy    = round(as.numeric(cm$overall["Accuracy"]), 4),
+    Sensitivity = round(rec, 4),
+    Specificity = round(as.numeric(cm$byClass["Specificity"]), 4),
+    Precision   = round(prec, 4),
+    `F1-Score`  = round(f1, 4),
+    AUC         = round(auc_val, 4)
+  )
+}
+
+# 1. Probabilidades en test de los 5 modelos representativos ya entrenados
+probs_logit <- predict(logit_final, newdata = test_mod, type = "response")
+probs_nb    <- predict(modelo_nb_pca, newdata = test_nb_pca %>% dplyr::select(-target), type = "prob")[, "Rendimiento_alto"]
+probs_dt    <- predict(dt_cv_sin, newdata = test_6, type = "prob")[, "Rendimiento_alto"]
+probs_rf    <- predict(rf_cv_sin, newdata = test_6, type = "prob")[, "Rendimiento_alto"]
+probs_knn   <- predict(fit.knn.3vars, newdata = test_knn3, type = "prob")[, "Rendimiento_alto"]
+
+# 2. Construcción de la tabla comparativa ordenada por Accuracy
+tabla_global <- bind_rows(
+  extraer_metricas_test(probs_logit, test_mod$target,    "Regresión Logística (3 vars)",           t_opt),
+  extraer_metricas_test(probs_nb,    test_nb_pca$target, "Naive Bayes (PC1 + 2 categóricas)",        t_opt_nb),
+  extraer_metricas_test(probs_dt,    test_6$target,      sprintf("Árbol de Decisión (cp = %.4f)", dt_cv_sin$bestTune$cp), t_opt_sin),
+  extraer_metricas_test(probs_rf,    test_6$target,      sprintf("Random Forest (mtry = %d)", mtry_opt_sin), t_opt_rf_sin),
+  extraer_metricas_test(probs_knn,   test_knn3$target,   sprintf("k-NN (3 vars, k = %d)", fit.knn.3vars$bestTune$k), t_opt_knn3)
+) %>%
+  arrange(desc(Accuracy), desc(AUC))
+
+# 3. Renderizado con la estética unificada del informe (destacando el mejor modelo en verde)
+tabla_global %>%
+  kbl(
+    col.names = c("Modelo Seleccionado", "Umbral (t)", "Accuracy", "Sensitivity", "Specificity", "Precision", "F1-Score", "AUC"),
+    align = c("l", rep("c", 7))
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833") %>%
+  row_spec(1, bold = TRUE, background = "#E8F5E9", color = "#1B5E20")
+```
+
+
+Queremos seleccionar el modelo que maximice el *Accuracy* y mantenga equilibrados *Sensitivity* y *Specificity*, por lo que seleccionamos **Regresión Logística con 3 variables** como el modelo ganador predictivo. Aunque modelos más complejos como Randon Forest o k-NN presentan resultados competitivos, ninguno consigue superar de forma consistentes a la regresión logística. 
+
+## Evaluación del modelo ganador solo valid
+Una vez seleccionada la **Regresión Logística depurada de 3 variables** como modelo ganador en la comparativa de `test`, procedemos a evaluarla **una única vez** sobre el subconjunto reservado de validación, aplicando el mismo umbral óptimo fijado previamente en entrenamiento ($t = `r sprintf("%.4f", t_opt)`$) para simular su rendimiento real en producción.
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
