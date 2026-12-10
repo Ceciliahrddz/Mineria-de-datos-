@@ -3026,7 +3026,7 @@ library(ggplot2)
 library(knitr)
 library(kableExtra)
 
-# 1. Preparación de variables para el Modelo 1 (7 variables)
+# 1. Preparación de variables para el Modelo 1 (7 variables) usando train_mod y test_mod (N = 917)
 vars_modelo <- c(
   "Daily_Usage_Hours",
   "Sleep_Duration_Hours",
@@ -3037,7 +3037,7 @@ vars_modelo <- c(
   "Overall_Impact"
 )
 
-train_nb_7 <- train %>%
+train_nb_7 <- train_mod %>%
   select(all_of(vars_modelo), target) %>%
   mutate(
     target           = as.factor(target),
@@ -3045,11 +3045,11 @@ train_nb_7 <- train %>%
     Overall_Impact   = factor(
       Overall_Impact,
       levels = c("Negative", "Neutral", "Beneficial"),
-      ordered = TRUE
+      ordered = FALSE
     )
   )
 
-test_nb_7 <- test %>%
+test_nb_7 <- test_mod %>%
   select(all_of(vars_modelo), target) %>%
   mutate(
     target           = factor(target, levels = levels(train_nb_7$target)),
@@ -3057,36 +3057,38 @@ test_nb_7 <- test %>%
     Overall_Impact   = factor(
       Overall_Impact,
       levels = c("Negative", "Neutral", "Beneficial"),
-      ordered = TRUE
+      ordered = FALSE
     )
   )
 
-# 2. Preparación de variables para el Modelo 2 (PC1 + 2 categóricas)
-# Proyectamos test sobre el PCA entrenado exclusivamente en train
-vars_pca  <- rownames(pca_res$rotation)
-pc1_train <- pca_res$x[, 1]
-pc1_test  <- predict(pca_res, newdata = test[, vars_pca])[, 1]
+# 2. Preparación de variables para el Modelo 2 (PC1 + 2 categóricas) sobre train_mod y test_mod
+vars_pca  <- c("Daily_Usage_Hours", "Sleep_Duration_Hours", "Sleep_Quality_Score",
+               "Perceived_Stress_Score", "Mental_Health_Index")
+pca_nb    <- prcomp(train_mod[, vars_pca], center = TRUE, scale. = TRUE)
+
+pc1_train <- pca_nb$x[, 1]
+pc1_test  <- predict(pca_nb, newdata = test_mod[, vars_pca])[, 1]
 
 train_nb_pca <- data.frame(
   PC1              = pc1_train,
-  Late_Night_Usage = factor(train$Late_Night_Usage),
+  Late_Night_Usage = factor(train_mod$Late_Night_Usage),
   Overall_Impact   = factor(
-    train$Overall_Impact,
+    train_mod$Overall_Impact,
     levels = c("Negative", "Neutral", "Beneficial"),
-    ordered = TRUE
+    ordered = FALSE
   ),
-  target           = as.factor(train$target)
+  target           = as.factor(train_mod$target)
 )
 
 test_nb_pca <- data.frame(
   PC1              = pc1_test,
-  Late_Night_Usage = factor(test$Late_Night_Usage, levels = levels(train_nb_pca$Late_Night_Usage)),
+  Late_Night_Usage = factor(test_mod$Late_Night_Usage, levels = levels(train_nb_pca$Late_Night_Usage)),
   Overall_Impact   = factor(
-    test$Overall_Impact,
+    test_mod$Overall_Impact,
     levels = c("Negative", "Neutral", "Beneficial"),
-    ordered = TRUE
+    ordered = FALSE
   ),
-  target           = factor(test$target, levels = levels(train_nb_pca$target))
+  target           = factor(test_mod$target, levels = levels(train_nb_pca$target))
 )
 
 # 3. Ajuste de ambos modelos Naive Bayes
@@ -3270,15 +3272,15 @@ as.data.frame.matrix(cm_final_nb$table) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
-A partir de la matriz de confusión obtenida en el conjunto de prueba (`test`, con un total de $927$ observaciones), podemos extraer las siguientes conclusiones sobre el comportamiento del modelo Naive Bayes reducido tras ajustar su punto de corte ($t = 0,5841$):
+A partir de la matriz de confusión obtenida en el conjunto de prueba (`test`, con un total de $917$ observaciones), podemos extraer las siguientes conclusiones sobre el comportamiento del modelo Naive Bayes reducido tras ajustar su punto de corte ($t = 0,5841$):
 
-- **Capacidad global de acierto:** El modelo clasifica correctamente a **$664$ de los $927$ estudiantes** ($353 + 311$), alcanzando una **exactitud (*accuracy*) del $71,63\,\%$** y cometiendo $263$ errores ($28,37\,\%$).
+- **Capacidad global de acierto:** El modelo clasifica correctamente a **$658$ de los $917$ estudiantes** ($348 + 310$), alcanzando una **exactitud (*accuracy*) del $71,76\,\%$** y cometiendo $259$ errores ($28,24\,\%$).
 
 - **Equilibrio entre ambas clases:** Al sustituir el umbral estándar ($0,50$) por el óptimo de la curva ROC, el clasificador logra un reparto mucho más simétrico entre sensibilidad y especificidad:
-  - **Detección del rendimiento alto (`Sensibilidad = 73,70 %`):** De los $422$ estudiantes con rendimiento alto real ($311 + 111$), identifica correctamente a **$311$** (verdaderos positivos), dejando escapar a $111$ (falsos negativos).
-  - **Detección del rendimiento bajo/medio (`Especificidad = 69,90 %`):** De los $505$ estudiantes con rendimiento bajo o medio real ($353 + 152$), acierta en **$353$** casos (verdaderos negativos) y clasifica erróneamente a $152$ como rendimiento alto (falsos positivos).
+  - **Detección del rendimiento alto (`Sensibilidad = 74,16 %`):** De los $418$ estudiantes con rendimiento alto real ($310 + 108$), identifica correctamente a **$310$** (verdaderos positivos), dejando escapar a $108$ (falsos negativos).
+  - **Detección del rendimiento bajo/medio (`Especificidad = 69,74 %`):** De los $499$ estudiantes con rendimiento bajo o medio real ($348 + 151$), acierta en **$348$** casos (verdaderos negativos) y clasifica erróneamente a $151$ como rendimiento alto (falsos positivos).
 
-- **Fiabilidad de las predicciones:** Cuando el modelo predice que un estudiante tendrá un rendimiento alto, acierta en el **$67,17\,\%$** de las ocasiones ($\frac{311}{311 + 152}$), mientras que cuando predice rendimiento bajo o medio su fiabilidad asciende al **$76,08\,\%$** ($\frac{353}{353 + 111}$).
+- **Fiabilidad de las predicciones:** Cuando el modelo predice que un estudiante tendrá un rendimiento alto, acierta en el **$67,25\,\%$** de las ocasiones ($\frac{310}{310 + 151}$), mientras que cuando predice rendimiento bajo o medio su fiabilidad asciende al **$76,32\,\%$** ($\frac{348}{348 + 108}$).
 
 En conjunto, los resultados confirman que el ajuste del umbral corrige el sesgo inicial hacia la clase positiva y ofrece un rendimiento equilibrado y sólido utilizando únicamente tres dimensiones (`PC1`, `Late_Night_Usage` y `Overall_Impact`).
 
@@ -3723,7 +3725,8 @@ ctrl_knn <- trainControl(
   method = "repeatedcv",
   number = 10,
   repeats = 3,
-  classProbs = TRUE
+  classProbs = TRUE,
+  savePredictions = "final"
 )
 
 set.seed(128)
@@ -3766,8 +3769,8 @@ evaluar_caret <- function(modelo_caret, datos_test, nombre_modelo, corte = 0.5) 
   )
 }
 
-probs_knn_pca <- predict(fit.knn.pca, newdata = test_pca_knn, type = "prob")[, "Rendimiento_alto"]
-roc_knn_pca   <- roc(test_pca_knn$target, probs_knn_pca, quiet = TRUE)
+pred_cv_pca   <- fit.knn.pca$pred
+roc_knn_pca   <- roc(pred_cv_pca$obs, pred_cv_pca$Rendimiento_alto, quiet = TRUE)
 t_opt_knn_pca <- coords(roc_knn_pca, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
 bind_rows(
@@ -3797,7 +3800,8 @@ ctrl_knn_roc <- trainControl(
   method = "cv",
   number = 10,
   classProbs = TRUE,
-  summaryFunction = twoClassSummary
+  summaryFunction = twoClassSummary,
+  savePredictions = "final"
 )
 
 set.seed(128)
@@ -3841,9 +3845,9 @@ fit.knn.3vars$results %>%
 #| label: tbl-knn-3vars-test
 #| tbl-cap: "Evaluación en Test y Matriz de Confusión del modelo k-NN (3 Variables Clave)"
 
-probs_knn3 <- predict(fit.knn.3vars, newdata = test_knn3, type = "prob")[, "Rendimiento_alto"]
-roc_knn3   <- roc(test_knn3$target, probs_knn3, quiet = TRUE)
-t_opt_knn3 <- coords(roc_knn3, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
+pred_cv_3vars <- fit.knn.3vars$pred
+roc_knn3      <- roc(pred_cv_3vars$obs, pred_cv_3vars$Rendimiento_alto, quiet = TRUE)
+t_opt_knn3    <- coords(roc_knn3, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
 bind_rows(
   evaluar_caret(fit.knn.3vars, test_knn3, "k-NN (3 Variables, t = 0.5000)", corte = 0.5),
@@ -3856,13 +3860,15 @@ bind_rows(
 
 Los resultados recogidos en la @tbl-knn-3vars-cv y la @tbl-knn-3vars-test confirman que trabajar directamente sobre las tres variables continuas clave (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`) aporta una mejora ligera pero consistente respecto a la compresión unidimensional mediante `PC1`, validando la hipótesis de que el $23\,\%$ de variabilidad descartado en el análisis de componentes principales contenía señal útil para discriminar entre clases:
 
-* **Comportamiento del hiperparámetro $k$ en validación cruzada (@tbl-knn-3vars-cv):** El área bajo la curva ROC crece de forma monótona a medida que aumenta el número de vecinos, pasando de $\text{AUC} = 0.7716$ para $k = 5$ hasta alcanzar su máximo en el extremo superior de la rejilla ($k = 45$, con $\text{AUC} = 0.8195$, sensibilidad de $0.7398$ y especificidad de $0.7340$). Esta preferencia por vecindarios amplios refleja la necesidad del clasificador de suavizar el ruido local en la región central donde ambas clases se solapan.
-* **Desempeño sobre la partición de prueba (@tbl-knn-3vars-test):** Al evaluar el modelo con $k = 45$ en `test`, se obtiene un $\text{AUC} = 0.8035$. Con el umbral estándar ($t = 0.5000$), el modelo alcanza un *Accuracy* del $72.41\,\%$ ($\text{F1-Score} = 0.7041$), mientras que al ajustar el punto de corte mediante el criterio óptimo ROC ($t = 0.5275$), el *Accuracy* asciende al **$72.74\,\%$**, mejorando la especificidad hasta el $74.35\,\%$ y la precisión al $69.81\,\%$ a costa de una leve reducción en sensibilidad ($70.81\,\%$).
-* **Convergencia con el techo predictivo del problema:** Pese a evitar la pérdida de varianza del PCA y operar directamente en el espacio tridimensional original, el clasificador k-NN vuelve a estabilizarse en el entorno del $72.7\text{–}74\,\%$ de exactitud observado en la regresión logística y la SVM radial, corroborando que la frontera real entre grupos es esencialmente suave y está acotada por el solapamiento intrínseco de los datos.
+- **Comportamiento del hiperparámetro $k$ en validación cruzada (@tbl-knn-3vars-cv):** El área bajo la curva ROC crece de forma monótona a medida que aumenta el número de vecinos, pasando de $\text{AUC} = 0.7716$ para $k = 5$ hasta alcanzar su máximo en el extremo superior de la rejilla ($k = 45$, con $\text{AUC} = 0.8195$, sensibilidad de $0.7398$ y especificidad de $0.7340$). Esta preferencia por vecindarios amplios refleja la necesidad del clasificador de suavizar el ruido local en la región central donde ambas clases se solapan.
+- **Desempeño sobre la partición de prueba (@tbl-knn-3vars-test):** Al evaluar el modelo con $k = 45$ en `test`, se obtiene un $\text{AUC} = 0.8035$. Con el umbral estándar ($t = 0.5000$), el modelo alcanza un *Accuracy* del $72.41\,\%$ ($\text{F1-Score} = 0.7041$), mientras que al ajustar el punto de corte mediante el criterio óptimo ROC calculado en validación cruzada ($t = 0.5313$), el *Accuracy* asciende al **$72.74\,\%$** ($\text{F1-Score} = 0.7031$), mejorando la especificidad hasta el $74.35\,\%$ y la precisión al $69.81\,\%$ a costa de una leve reducción en sensibilidad ($70.81\,\%$).
+- **Convergencia con el techo predictivo del problema:** Pese a evitar la pérdida de varianza del PCA y operar directamente en el espacio tridimensional original, el clasificador k-NN vuelve a estabilizarse en el entorno del $72.7\text{–}74\,\%$ de exactitud observado en la regresión logística y la SVM radial, corroborando que la frontera real entre grupos es esencialmente suave y está acotada por el solapamiento intrínseco de los datos.
 
 ```{r}
 #| label: tbl-knn-3vars-matriz
 #| tbl-cap: "Matriz de confusión en Test para k-NN (3 Variables, umbral óptimo ROC)"
+
+probs_knn3 <- predict(fit.knn.3vars, newdata = test_knn3, type = "prob")[, "Rendimiento_alto"]
 
 pred_knn3_opt <- factor(ifelse(probs_knn3 > t_opt_knn3, "Rendimiento_alto", "Rendimiento_bajo_medio"),
                         levels = c("Rendimiento_bajo_medio", "Rendimiento_alto"))
