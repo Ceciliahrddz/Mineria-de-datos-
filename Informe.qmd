@@ -4030,7 +4030,7 @@ bind_rows(
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
   row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
-Hola
+
 ```{r}
 #| label: tbl-matriz-confusion-valid
 #| tbl-cap: "Matriz de confusión en Validación (Modelo Logístico Depurado con umbral óptimo)"
@@ -4056,6 +4056,11 @@ as.data.frame.matrix(cm_valid$table) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
+Al evaluar el modelo logístico depurado sobre la partición de validación (`valid`), confirmamos su estabilidad y capacidad predictiva frente a datos completamente nuevos (Tabla @tbl-evaluacion-valid y Tabla @tbl-matriz-confusion-valid):
+
+- **Capacidad de generalización:** El modelo mantiene una tasa de acierto global prácticamente idéntica a la observada en entrenamiento y prueba ($\text{Accuracy} = 74.10\,\%$), alcanzando además un área bajo la curva ROC de **$\text{AUC} = 0.8312$**. Esta consistencia demuestra que el ajuste de tres variables captura la estructura subyacente del problema sin caer en el sobreajuste (*overfitting*).
+- **Equilibrio en la distribución de errores:** Bajo el umbral óptimo fijado en entrenamiento ($t = 0.4867$), la **Sensibilidad ($71.33\,\%$)** y la **Especificidad ($76.42\,\%$)** presentan valores muy próximos entre sí. En la matriz de confusión esto se traduce en un reparto prácticamente simétrico entre falsos positivos ($79$) y falsos negativos ($80$) sobre un total de $614$ observaciones, cumpliendo nuestro criterio de diseño de no penalizar ni sobrerrepresentar ninguno de los dos tipos de error.
+
 # Conclusiones 
 * Hemos conseguido crear un modelo válido (~74%) para predecir el rendimiento alto (> 3.5 GPA) del rendimiento bajo de un estudiante con la información disponible. Si bien el modelo no clasifica correctamente todos los datos, parece ser que el techo de la predicción se sitúa en el entorno del 74% con la información disponible.
 
@@ -4066,7 +4071,7 @@ as.data.frame.matrix(cm_valid$table) %>%
 ## Trabajo a futuro 
 A lo largo del trabajo, han existido ciertas cosas que nos hubiese gustado poder realizar y quedan como posibles ramas de trabajo a futuro, son las siguientes:
 
-* Durante la creación de los modelos nos ha ido quedando que parecen existir 3 variables `⁠ , ⁠` y `` que pueden predecir el target de la misma manera que si incluimos el resto de las variables significativas para el target. Eso se observa perfectamente cuando recreamos el modelo con la componente principal del PCA (77% varianza). Es por tanto, que nos gustaría explorar recrear algunos de los modelos solo con esas tres variables, debido a que el valor de 77% se parece al valor de 74% del modelo y podría ser que cogiendo solo esas tres variables.
+* Durante la creación de los modelos nos ha ido quedando que parecen existir 3 variables `Daily_Usage_Hours`,`Sleep_Duration_Hours` y `Perceived_Stress_Score` que pueden predecir el target de la misma manera que si incluimos el resto de las variables significativas para el target. Eso se observa perfectamente cuando recreamos el modelo con la componente principal del PCA (77% varianza). Es por tanto, que nos gustaría explorar recrear algunos de los modelos solo con esas tres variables, debido a que el valor de 77% se parece al valor de 74% del modelo y podría ser que cogiendo solo esas tres variables.
 
 * Nos interesa también haber hecho el análisis de reducción de dimensionalidad con MDS en vez de con PCA.
 
