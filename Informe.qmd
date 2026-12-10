@@ -3285,23 +3285,14 @@ A partir de la matriz de confusión obtenida en el conjunto de prueba (`test`, c
 En conjunto, los resultados confirman que el ajuste del umbral corrige el sesgo inicial hacia la clase positiva y ofrece un rendimiento equilibrado y sólido utilizando únicamente tres dimensiones (`PC1`, `Late_Night_Usage` y `Overall_Impact`).
 
 ## Árbol de decisión
-Tras evaluar un modelo paramétrico lineal como la Regresión Logística, abordamos una aproximación no paramétrica mediante un Árbol de Decisión. Este algoritmo divide recursivamente el espacio de los predictores mediante particiones binarias ortogonales, buscando en cada paso la variable y el punto de corte que maximizan la pureza de los nodos resultantes.
+El algoritmo árbol de decisión divide recursivamente el espacio de los predictores mediante particiones binarias. En cada nodo se selecciona la variable y el punto de corte que producen la mayor reducción de la impureza. 
 
-Siguiendo la misma estrategia experimental aplicada en la regresión logística, ajustamos dos versiones del árbol.  Para evitar que el árbol crezca en exceso y sobreajuste (*overfitting*) los datos de entrenamiento, sintonizamos el parámetro de complejidad (`cp`) mediante validación cruzada de 10 pliegues (10-fold Cross-Validation) dentro de `train_mod`.
+Como los árboles de decisión pueden crecer hasta adaptarse excesivamente a los datos de entrenamiento (*overfitting*) hemos ajustado el parámetro de complejidad `cp` mediante la validación cruzada de 10 pliegues. Este parámetro se encarga de establecer la mejora mínima exigida para conservar una división, valores mayores generan árboles más pequeños y valores menores permiten árboles más complejos. 
 
 
 ```{r}
 #| label: dt-ajuste-dual
 #| include: false
-
-# 1. Carga explícita de todas las librerías necesarias
-library(dplyr)
-library(caret)
-library(pROC)
-library(rpart)
-library(rpart.plot)
-library(knitr)
-library(kableExtra)
 
 # 2. Actualización de evaluar_modelo para que funcione tanto con glm como con rpart/randomForest
 evaluar_modelo <- function(modelo, datos_test, nombre_modelo, corte = 0.5) {
@@ -3401,7 +3392,7 @@ rpart.plot(
 )
 ```
 
-En la @fig-arbol-con-impact se observa cómo estructura el algoritmo las particiones cuando dispone de las 7 variables explicativas. El árbol elige como primer criterio de división el consumo diario de redes sociales (`Daily_Usage_Hours >= 5.2`), separando a los estudiantes con uso intensivo. En cada nodo se muestra la clase mayoritaria predicha, la probabilidad estimada de pertenecer a `Rendimiento_alto` y el porcentaje de estudiantes de `train` que llegan a dicha rama. En el segundo nivel de la rama izquierda (`Overall_ImpactBeneficial = 0`, es decir, percepción negativa o neutra), `Overall_Impact` actúa como un **"chivato" parcial**: el algoritmo envía directamente a los estudiantes con alto consumo digital a un nodo terminal **casi puro** de `Rendimiento_bajo_medio` ($P(\text{Rendimiento\_alto}) = 0,02$, es decir, un $98\%$ de probabilidad de rendimiento bajo/medio), cerrando la rama al instante. Sin embargo, cuando el impacto percibido es beneficioso, el árbol necesita seguir ramificándose en profundidad apoyándose en los hábitos (alcanzando un total de `r sum(dt_con$frame$var == "<leaf>")` nodos terminales con `cp = ` `r sprintf("%.4f", dt_cv_con$bestTune$cp)`), lo que incrementa notablemente la complejidad estructural del modelo.
+En la @fig-arbol-con-impact se observa cómo estructura el algoritmo las particiones cuando dispone de las 7 variables. El árbol elige como primer criterio de división el consumo diario de redes sociales (`Daily_Usage_Hours >= 5.2`), separando a los estudiantes con uso intensivo. En cada nodo se muestra la clase mayoritaria predicha, la probabilidad estimada de pertenecer a `Rendimiento_alto` y el porcentaje de estudiantes de `train` que llegan a dicha rama. En el segundo nivel de la rama izquierda (`Overall_ImpactBeneficial = 0`, es decir, percepción negativa o neutra), `Overall_Impact` genera una separación muy marcada ya que los estudiantes con alto consumo digital y una valoración negativa o neutra se concentran en un nodo terminar en el que la probabilidad estimda de rendimiento alto es 0,02. Sin embargo, cuando el impacto percibido es beneficioso, el árbol necesita seguir ramificándose en profundidad apoyándose en los hábitos (alcanzando un total de `r sum(dt_con$frame$var == "<leaf>")` nodos terminales con `cp = ` `r sprintf("%.4f", dt_cv_con$bestTune$cp)`), lo que incrementa notablemente la complejidad estructural del modelo.
 
 
 
@@ -3423,125 +3414,145 @@ rpart.plot(
 )
 ```
 
-En la @fig-arbol-sin-impact se muestra la estructura del árbol de decisión una vez eliminada la variable `Overall_Impact`.Al sintonizar el parámetro de complejidad mediante validación cruzada, se obtiene un valor óptimo `cp = ` `r sprintf("%.4f", dt_cv_sin$bestTune$cp)`, dando lugar a un árbol mucho más compacto e interpretable (con solo `r sum(dt_sin$frame$var == "<leaf>")` nodos terminales frente a los `r sum(dt_con$frame$var == "<leaf>")` del modelo anterior).El gráfico evidencia que el consumo diario de redes sociales (`Daily_Usage_Hours >= 5.2`) es el principal factor discriminante en la raíz, y que el rendimiento académico depende de la interacción entre exposición digital, estrés y descanso. Combinar uso intensivo y estrés elevado conduce casi con total seguridad al rendimiento bajo/medio, mientras que un uso moderado y bajo estrés maximiza las probabilidades de rendimiento alto, actuando las horas y la calidad del sueño como factor regulador en perfiles intermedios. 
+En la @fig-arbol-sin-impact se muestra la estructura del árbol de decisión una vez eliminada la variable `Overall_Impact` y con el el valor `cp = ` `r sprintf("%.4f", dt_cv_sin$bestTune$cp)`, dando lugar a un árbol mucho más compacto e interpretable (con solo `r sum(dt_sin$frame$var == "<leaf>")` nodos terminales frente a los `r sum(dt_con$frame$var == "<leaf>")` del modelo anterior). El gráfico evidencia que el consumo diario de redes sociales (`Daily_Usage_Hours >= 5.2`) es el principal factor discriminante en la raíz, y que el rendimiento académico depende de la interacción entre exposición digital, estrés y descanso. Combinar uso intensivo y estrés elevado conduce casi con total seguridad al rendimiento bajo/medio, mientras que un uso moderado y bajo estrés maximiza las probabilidades de rendimiento alto, actuando las horas y la calidad del sueño como factor regulador en perfiles intermedios. 
 
-
-### Evaluación en Test e Importancia de Variables {.unnumbered}
-
-
-Para comprobar si el árbol sin `Overall_Impact` mantiene su capacidad predictiva ante datos no vistos sin recurrir al efecto "chivato", evaluamos ambos modelos sobre la partición de prueba (`test`) y analizamos la importancia relativa de cada predictor en la reducción de impureza de Gini.
-
+### Comparativa modelo sobre conjunto train {.unnumbered}
 ```{r}
-#| label: tbl-eval-arboles
-#| tbl-cap: "Comparativa de métricas en Test: Árbol con Overall_Impact vs. Árbol sin  Overall_Impact"
+#| label: tbl-train-arboles-seleccion
+#| tbl-cap: "Comparativa de los Árboles de Decisión en Entrenamiento (10-fold CV sobre train) para selección del modelo"
+#| message: false
+#| warning: false
 
-# Umbral óptimo CV (train) para el árbol CON Overall_Impact
+library(dplyr)
+library(caret)
+library(pROC)
+library(knitr)
+library(kableExtra)
+
+# Función auxiliar para evaluar las predicciones de validación cruzada en train
+evaluar_cv_train <- function(modelo_cv, nombre_modelo, corte = 0.5) {
+  probs <- modelo_cv$pred$Rendimiento_alto
+  real  <- modelo_cv$pred$obs
+  
+  preds <- factor(
+    ifelse(probs > corte, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+    levels = c("Rendimiento_bajo_medio", "Rendimiento_alto")
+  )
+  
+  cm   <- confusionMatrix(data = preds, reference = real, positive = "Rendimiento_alto")
+  prec <- as.numeric(cm$byClass["Pos Pred Value"])
+  rec  <- as.numeric(cm$byClass["Sensitivity"])
+  f1   <- 2 * prec * rec / (prec + rec)
+  auc_val <- as.numeric(auc(roc(
+    response  = real,
+    predictor = probs,
+    levels    = c("Rendimiento_bajo_medio", "Rendimiento_alto"),
+    quiet     = TRUE
+  )))
+  
+  tibble(
+    Modelo      = nombre_modelo,
+    Accuracy    = round(as.numeric(cm$overall["Accuracy"]), 4),
+    Sensitivity = round(rec, 4),
+    Specificity = round(as.numeric(cm$byClass["Specificity"]), 4),
+    Precision   = round(prec, 4),
+    `F1-Score`  = round(f1, 4),
+    AUC         = round(auc_val, 4)
+  )
+}
+
+# 1. Umbrales óptimos ROC calculados sobre train (validación cruzada)
 roc_cv_con <- roc(dt_cv_con$pred$obs, dt_cv_con$pred$Rendimiento_alto, quiet = TRUE)
 t_opt_con  <- coords(roc_cv_con, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
-# Umbral óptimo CV (train) para el árbol SIN Overall_Impact
 roc_cv_sin <- roc(dt_cv_sin$pred$obs, dt_cv_sin$pred$Rendimiento_alto, quiet = TRUE)
 t_opt_sin  <- coords(roc_cv_sin, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
-res_dt_con     <- evaluar_modelo(dt_cv_con, test_7, "Árbol CON Overall_Impact (0.50)", corte = 0.5)
-res_dt_con_opt <- evaluar_modelo(dt_cv_con, test_7, sprintf("Árbol CON Overall_Impact (Óptimo %.4f)", t_opt_con), corte = t_opt_con)
-res_dt_sin     <- evaluar_modelo(dt_cv_sin, test_6, "Árbol SIN Overall_Impact (0.50)", corte = 0.5)
-res_dt_sin_opt <- evaluar_modelo(dt_cv_sin, test_6, sprintf("Árbol SIN Overall_Impact (Óptimo %.4f)", t_opt_sin), corte = t_opt_sin)
+# 2. Tabla comparativa de las 4 opciones sobre TRAIN
+tabla_train_dt <- bind_rows(
+  evaluar_cv_train(dt_cv_con, sprintf("Árbol CON Overall_Impact (cp=%.4f, 0.50)", dt_cv_con$bestTune$cp), corte = 0.50),
+  evaluar_cv_train(dt_cv_con, sprintf("Árbol CON Overall_Impact (cp=%.4f, Óptimo %.4f)", dt_cv_con$bestTune$cp, t_opt_con), corte = t_opt_con),
+  evaluar_cv_train(dt_cv_sin, sprintf("Árbol SIN Overall_Impact (cp=%.4f, 0.50)", dt_cv_sin$bestTune$cp), corte = 0.50),
+  evaluar_cv_train(dt_cv_sin, sprintf("Árbol SIN Overall_Impact (cp=%.4f, Óptimo %.4f)", dt_cv_sin$bestTune$cp, t_opt_sin), corte = t_opt_sin)
+)
 
-bind_rows(res_dt_con, res_dt_con_opt, res_dt_sin, res_dt_sin_opt) %>%
-  kable(align = "lrrrrrr") %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(4, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+tabla_train_dt %>%
+  kbl(align = c("l", rep("c", 6))) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE, position = "center") %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833") %>%
+  row_spec(4, bold = TRUE, background = "#E8F5E9", color = "#1B5E20")
 ```
 
-La Tabla @tbl-eval-arboles contrasta la capacidad de generalización sobre el conjunto de prueba (`test`) entre el árbol entrenado con `Overall_Impact` y el árbol sin `Overall_Impact`, evaluando este último tanto con el umbral estándar ($0,50$) como con el punto de corte óptimo extraído de la curva ROC (`r sprintf("%.4f", t_opt_sin)`).
+Las diferencias entre los modelos son pequeñas, aunque el árbol sin `Overall_Impact` (cp = 0.003) presenta el mejor rendimiento global, por lo que será el modelo que usemos para la evaluación sobre el conjunto de prueba.  
 
-De esta tabla podemos extraer las siguientes conclusiones:
+### Modelo sobre conjunto test {.unnumbered}
 
-* **Efecto real del “chivato”:** Al prescindir de `Overall_Impact`, el árbol conserva toda su capacidad predictiva y mejora ligeramente su capacidad de generalización sobre datos no vistos (`AUC = 0.7799` frente a `0.7671` con la variable incluida, y un *Accuracy* que sube del `71,10 %` al `71,86 %`). Esto confirma que la variable “chivato” no aporta valor real en `test` y que los hábitos de uso diario, descanso y estrés contienen por sí solos toda la señal predictiva sin depender de la valoración subjetiva del alumno.
+```{r}
+#| label: tbl-check-test-arbol-elegido
+#| tbl-cap: "Verificación de generalización del Árbol de Decisión seleccionado: Train (CV) vs. Test"
+#| message: false
+#| warning: false
 
-* **Impacto del ajuste del umbral ROC:** Al sustituir el corte estándar por el umbral óptimo (`r sprintf("%.4f", t_opt_sin)`), se equilibra la tasa de acierto entre ambas clases, ajustando la relación entre *Sensitivity* y *Specificity* cumpliendo nuestro objetivo de no sesgar las predicciones hacia ninguna clase.
+# 1. Métricas en TRAIN (CV) del modelo elegido
+res_train_elegido <- evaluar_cv_train(
+  dt_cv_sin,
+  sprintf("Entrenamiento (10-fold CV, umbral %.4f)", t_opt_sin),
+  corte = t_opt_sin
+)
+
+# 2. Métricas en TEST del mismo modelo elegido (sin reajustar nada)
+res_test_elegido <- evaluar_modelo(
+  dt_cv_sin,
+  test_6,
+  sprintf("Prueba (Test, umbral %.4f)", t_opt_sin),
+  corte = t_opt_sin
+)
+
+# 3. Comparación directa Train vs. Test
+bind_rows(res_train_elegido, res_test_elegido) %>%
+  kbl(align = c("l", rep("c", 6))) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE, position = "center") %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833") %>%
+  row_spec(2, bold = TRUE, background = "#E8F5E9", color = "#1B5E20")
+```
+
+La comparación entre las métricas obtenidas mediante la validación cruzada en el entrenamiento y las obtenidas sobre el conjunto de prueba muestra que el árbol de decisión seleccionado mantiene un rendimiento muy similar al observado sobre el conjunto train. Esto indica que el modelo no presenta problemas de sobreajuste y que posee una capacidad de generalización adecuada. Aunque si podemos ver que el AUC disminuye ligeramente de 0.7937 a 0.7799, indicando una pequeña pérdida de capacidad discriminante fuera de la muestra de entrenamiento. Por lo tanto, el modelo seleccionado ofrece un equilibrio entre capacidad predictiva e interpretabilidad. 
 
 ```{r}
 #| label: tbl-cm-arbol-sin
-#| tbl-cap: "Matriz de confusión en Test (Árbol de Decisión limpio con umbral óptimo)"
+#| tbl-cap: "Matriz de confusión en Test del Árbol de Decisión seleccionado"
 
-# Calcula las probabilidades de Rendimiento_alto en test_6
 probs_dt_sin <- predict(dt_cv_sin, newdata = test_6, type = "prob")[, "Rendimiento_alto"]
-
-# Clasifica usando el umbral óptimo t_opt_sin
-pred_dt_sin <- factor(
+pred_dt_final <- factor(
   ifelse(probs_dt_sin > t_opt_sin, "Rendimiento_alto", "Rendimiento_bajo_medio"),
-  levels = levels(test_6$target)
+  levels = c("Rendimiento_bajo_medio", "Rendimiento_alto")
 )
 
-# Calcula la matriz de confusión
-cm_dt <- confusionMatrix(pred_dt_sin, test_6$target, positive = "Rendimiento_alto")
+cm_dt <- confusionMatrix(data = pred_dt_final, reference = test_6$target, positive = "Rendimiento_alto")
 
 as.data.frame.matrix(cm_dt$table) %>%
   tibble::rownames_to_column("Predicción \\ Realidad") %>%
-  kable(align = "lcc") %>%
-  kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE) %>%
+  kbl(align = "lcc") %>%
+  kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE, position = "center") %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
-La matriz de confusión sobre la partición `test` (Tabla @tbl-cm-arbol-sin) detalla el reparto exacto de aciertos y errores del árbol de decisión sin la variable `Overall_Impact` bajo el umbral óptimo de decisión:
-
-* **Aciertos globales y significación frente a la tasa base:** El modelo clasifica correctamente a **`r sum(diag(cm_dt$table))` de los `r sum(cm_dt$table)` estudiantes** (`r cm_dt$table[1,1]` verdaderos negativos y `r cm_dt$table[2,2]` verdaderos positivos), alcanzando un *Accuracy* del **`r sprintf("%.2f%%", cm_dt$overall["Accuracy"] * 100)`** frente a la tasa de no información (*NIR* = `r sprintf("%.2f%%", cm_dt$overall["AccuracyNull"] * 100)`), diferencia estadísticamente significativa ($p\text{-valor} =$ `r format.pval(cm_dt$overall["AccuracyPValue"], digits = 3)`).
-
-* **Equilibrio en los errores de clasificación:** Los fallos del modelo (falsos positivos y falsos negativos) se distribuyen de forma controlada, garantizando que el árbol no se sesgue hacia la clase mayoritaria y mantenga una capacidad equilibrada tanto para detectar alumnos de alto rendimiento como para identificar perfiles de rendimiento bajo o medio.
-
-
-
-```{r}
-#| label: fig-imp-arbol
-#| fig-cap: "Importancia relativa de las variables en el Árbol de Decisión limpio"
-#| fig-width: 7.5
-#| fig-height: 4
-
-imp_df <- tibble(
-  Variable = names(dt_sin$variable.importance),
-  Importancia = as.numeric(dt_sin$variable.importance)
-) %>%
-  mutate(Porcentaje = Importancia / sum(Importancia) * 100)
-
-ggplot(imp_df, aes(x = reorder(Variable, Porcentaje), y = Porcentaje)) +
-  geom_col(fill = "#2980B9", width = 0.65, alpha = 0.9) +
-  geom_text(aes(label = sprintf("%.1f%%", Porcentaje)), hjust = -0.15, fontface = "bold", size = 3.5) +
-  coord_flip() +
-  ylim(0, max(imp_df$Porcentaje) * 1.15) +
-  labs(
-    title = "Importancia de Variables (Reducción de Impureza)",
-    x = NULL,
-    y = "Importancia Relativa (%)"
-  ) +
-  theme_minimal(base_size = 11.5) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
-```
-
-La figura @fig-imp-arbol cuantifica la contribución porcentual de cada predictor a la reducción total de la impureza de Gini a lo largo de todas las divisioines del árbol. 
-
-* **Dominio del uso digital, el estrés y el sueño:** Las horas diarias de pantalla (`Daily_Usage_Hours`), el nivel de estrés (`Perceived_Stress_Score`), la salud mental (`Mental_Health_Index`) y las horas de descanso (`Sleep_Duration_Hours`) aportan prácticamente toda la información del modelo.
-* **Por qué recuperan protagonismo variables correlacionadas:** A diferencia que en Regresión Logística `Mental_Health_Index` y `Sleep_Quality_Score` obtienen una alta puntuación en `variable.importance` porque `rpart`suma tanto la reducción de impureza en las divisiones principales como la obtenida cuando actúan como divisiones sustitutas. Al estar fuertemente correlacionadas con `Daily_Usage_Hours` y `Sleep_Duration_Hours`, acumulan mucha importancia como sustitutas aunque apenas aparezcan en el dibujo del árbol. 
-
-* **Menor peso directo del hábito nocturno:** `Late_Night_Usage` ocupa el último lugar en importancia relativa. Aunque en el EDA resultó muy significativa de forma individual ($p < 2,2 \times 10^{-16}$), también comprobamos  que está fuertemente asociada a una menor duración y peor calidad del descanso, esto indica que, al actuar conjuntamente en el árbol, su señal predictiva queda mayoritariamente absorbida por las particiones de uso diario y horas de sueño.
-
-### Selección del modelo en esta familia {.unnumbered}
-
-Como hemos visto prescindir de `Overall_Impact` evita la fuga de información (*target leakage*), reduce la complejidad del árbol y logra un mejor equilibrio en `test`, seleccionamos el **Árbol de Decisión sin `Overall_Impact` con cp = `r sprintf("%.4f", dt_cv_sin$bestTune$cp)`** como modelo definitivo de esta familia para compararlo con el resto.
-
+Esta matriz de confusión muestra que el árbol de decisión clasifica correctamente 659 de los 917 casos, es decir un 71.9% y comete errrores en 258 observaciónes. Estos resultados son consistentes con el accurancy que hemos obtenido y confirman una capcacidad de clasificación razonable sobre los datos no vistos en la parte de entrenamiento. 
 
 ## Random Forest 
-Aunque un único árbol de decisión ofrece reglas visuales muy claras, presenta una **alta varianza**: pequeñas variaciones en la muestra de entrenamiento pueden alterar la estructura completa de sus divisiones. Para superar esta limitación y aprovechar las variables significativas sin sufrir los efectos de la multicolinealidad, implementamos un modelo de ensamblado mediante **Random Forest**.
+Aunque un único árbol de decisión ofrece reglas visuales muy claras, presenta una **alta varianza**, pequeñas variaciones en la muestra de entrenamiento pueden alterar la estructura completa de sus divisiones. Para reducir la elevada varianza de ubn único árbol y construir un modelo menos sensible a la presencia de predictores correlacionados, vamos a aplicar **Random Forest**. 
 
 Este algoritmo construye un bosque de $M = 500$ árboles de decisión descorrelacionados entre sí mediante dos mecanismos aleatorios:
 
-1. **Muestreo *Bootstrap* (*Bagging*):** Cada árbol se entrena sobre una muestra aleatoria con reemplazo de los estudiantes de entrenamiento, reservando aproximadamente un tercio de las observaciones (*Out-Of-Bag*, OOB) para estimar el error interno sin sesgo.
-2. **Selección aleatoria de predictores (`mtry`):** En cada división de cada árbol, el algoritmo evalúa únicamente un subconjunto aleatorio de `mtry` variables (en lugar de todas), evitando que una única variable dominante monopolice todos los árboles y reduciendo drásticamente la varianza del agregado final[cite: 2, 7].
+1. **Muestreo *Bootstrap* (*Bagging*):** Cada árbol se entrena con una muestra obtenida a partir del conjunto de entrenamiento. Por ser un muestreo con reemplazo, aproximadamente un tercio de las observaciones (*Out-Of-Bag*, OOB) queda fuera de la muestra utilizada para construir cada árbol, lo que nos permite tener una estimación interna del error de generalización. 
 
-Siguiendo la misma estrategia experimental aplicada en los modelos anteriores, ajustamos dos especificaciones paralelas mediante validación cruzada de 10 pliegues (*10-fold CV*), una **incluyendo `Overall_Impact`** (7 predictores) y otra **sin `Overall_Impact`** (6 predictores), sintonizando en cada caso el número óptimo de variables candidatas por división (`mtry`).
+2. **Selección aleatoria de predictores (`mtry`):** En cada división de cada árbol, el algoritmo evalúa únicamente un subconjunto aleatorio de `mtry` variables (en lugar de todas), evitando que una única variable dominante monopolice todos los árboles y reduciendo drásticamente la varianza del agregado final.
 
-### Sintonización del hiperparámetro `mtry` y análisis de importancia de variables {.unnumbered}
+Siguiendo la misma estrategia experimental aplicada en los modelos anteriores, ajustamos dos especificaciones paralelas mediante validación cruzada de 10 pliegues (*10-fold CV*), una **incluyendo `Overall_Impact`** (7 predictores) y otra **sin `Overall_Impact`** (6 predictores), sintonizando en cada caso el número óptimo de variables candidatas por división.
+
+### Sintonización del hiperparámetro `mtry` mediante validación cruzada {.unnumbered}
 
 ```{r}
 #| label: rf-ajuste-dual
@@ -3619,79 +3630,95 @@ grid.arrange(p_tune_con, p_tune_sin, ncol = 2)
 
 La @fig-rf-tuning muestra la evolución del área bajo la curva ROC según `mtry`. Al incluir `Overall_Impact`, el rendimiento máximo se alcanza en `mtry = ` `r mtry_opt_con` ($\text{ROC} \approx$ `r sprintf("%.3f", max(rf_cv_con$results$ROC))`), coincidiendo con la recomendación teórica $\lfloor\sqrt{p}\rfloor$. Sin embargo, al eliminar dicha variable el óptimo se desplaza a `mtry = ` `r mtry_opt_sin` ($\text{ROC} \approx$ `r sprintf("%.3f", max(rf_cv_sin$results$ROC))`). En ambos casos, valores elevados de `mtry` reducen progresivamente el ROC al incrementar la correlación entre árboles y disminuir su capacidad de generalización.
 
-### Comparativa en Test: efecto de `Overall_Impact` y ajuste del umbral {.unnumbered}
-
-Ahora vamos a evaluar la capacidad de generalización de ambos árboles sobre la partición de prueba (`test`). Superponemos sus curvas ROC y comparamos sus métricas de clasificación tanto con el punto de corte estándar ($0,50$) como con el umbral óptimo extraído exclusivamente de las predicciones de validación cruzada en `train`, evitando cualquier fuga de información de `test`.
-
+### Selección del modelo en train {.unnumbered}
 ```{r}
-#| label: fig-roc-rf
-#| fig-cap: "Comparativa de Curvas ROC en Test: Random Forest con vs. sin Overall_Impact"
-#| fig-width: 7.5
-#| fig-height: 4.8
+#| label: tbl-train-rf-seleccion
+#| tbl-cap: "Comparativa de Random Forest en Entrenamiento (10-fold CV sobre train) para selección del modelo"
+#| message: false
+#| warning: false
 
-library(pROC)
-library(ggplot2)
-
-probs_test_rf_con <- predict(rf_cv_con, newdata = test_7, type = "prob")[, "Rendimiento_alto"]
-probs_test_rf_sin <- predict(rf_cv_sin, newdata = test_6, type = "prob")[, "Rendimiento_alto"]
-
-roc_test_rf_con <- roc(test_7$target, probs_test_rf_con, quiet = TRUE)
-roc_test_rf_sin <- roc(test_6$target, probs_test_rf_sin, quiet = TRUE)
-
-ggroc(
-  list(
-    `CON Overall_Impact` = roc_test_rf_con,
-    `SIN Overall_Impact` = roc_test_rf_sin
-  ),
-  linewidth = 1.1,
-  legacy.axes = TRUE
-) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "#7F8C8D") +
-  scale_color_manual(
-    values = c("#e74c3c", "#1f78b4"),
-    labels = c(
-      sprintf("CON Overall_Impact (mtry=%d, AUC = %.4f)", mtry_opt_con, auc(roc_test_rf_con)),
-      sprintf("SIN Overall_Impact (mtry=%d, AUC = %.4f)", mtry_opt_sin, auc(roc_test_rf_sin))
-    )
-  ) +
-  labs(
-    title = "Curvas ROC en Test: Random Forest con vs. sin Overall_Impact",
-    x = "1 - Especificidad (Tasa de Falsos Positivos)",
-    y = "Sensibilidad (Tasa de Verdaderos Positivos)",
-    color = "Especificación"
-  ) +
-  theme_minimal(base_size = 11.5) +
-  theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"),
-    legend.position = "bottom"
-  )
-```
-
-La @fig-roc-rf evidencia que ambas curvas ROC prácticamente se solapan sobre el conjunto de prueba (`test`), alcanzando un área bajo la curva muy similar tanto al incluir `Overall_Impact` ($\text{AUC} =$ `r sprintf("%.4f", auc(roc_test_rf_con))`) como al prescindir de ella ($\text{AUC} =$ `r sprintf("%.4f", auc(roc_test_rf_sin))`). Esta mínima diferencia ($0,0077$ puntos de AUC) confirma que los 6 hábitos de uso digital, descanso y salud mental capturan por sí solos casi toda la capacidad discriminante del bosque sin necesidad de recurrir a una variable subjetiva con riesgo de *target leakage*.
-
-```{r}
-#| label: tbl-eval-rf
-#| tbl-cap: "Comparativa de métricas en Test: Random Forest con vs. sin Overall_Impact (corte 0.50 y corte óptimo CV)"
-
-# Umbrales óptimos calculados EXCLUSIVAMENTE sobre las predicciones CV de train
+# 1. Umbrales óptimos ROC calculados EXCLUSIVAMENTE sobre train (predicciones CV)
 roc_cv_rf_con <- roc(rf_cv_con$pred$obs, rf_cv_con$pred$Rendimiento_alto, quiet = TRUE)
 t_opt_rf_con  <- coords(roc_cv_rf_con, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
 roc_cv_rf_sin <- roc(rf_cv_sin$pred$obs, rf_cv_sin$pred$Rendimiento_alto, quiet = TRUE)
 t_opt_rf_sin  <- coords(roc_cv_rf_sin, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
-bind_rows(
-  evaluar_modelo(rf_cv_con, test_7, sprintf("RF CON Overall_Impact (mtry=%d, 0.50)", mtry_opt_con), corte = 0.50),
-  evaluar_modelo(rf_cv_con, test_7, sprintf("RF CON Overall_Impact (mtry=%d, Óptimo %.4f)", mtry_opt_con, t_opt_rf_con), corte = t_opt_rf_con),
-  evaluar_modelo(rf_cv_sin, test_6, sprintf("RF SIN Overall_Impact (mtry=%d, 0.50)", mtry_opt_sin), corte = 0.50),
-  evaluar_modelo(rf_cv_sin, test_6, sprintf("RF SIN Overall_Impact (mtry=%d, Óptimo %.4f)", mtry_opt_sin, t_opt_rf_sin), corte = t_opt_rf_sin)
-) %>%
-  kable(align = "lrrrrrr") %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(4, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+# 2. Tabla comparativa de las 4 opciones sobre TRAIN (reutilizando evaluar_cv_train del Árbol)
+tabla_train_rf <- bind_rows(
+  evaluar_cv_train(rf_cv_con, sprintf("RF CON Overall_Impact (mtry=%d, 0.50)", mtry_opt_con), corte = 0.50),
+  evaluar_cv_train(rf_cv_con, sprintf("RF CON Overall_Impact (mtry=%d, Óptimo %.4f)", mtry_opt_con, t_opt_rf_con), corte = t_opt_rf_con),
+  evaluar_cv_train(rf_cv_sin, sprintf("RF SIN Overall_Impact (mtry=%d, 0.50)", mtry_opt_sin), corte = 0.50),
+  evaluar_cv_train(rf_cv_sin, sprintf("RF SIN Overall_Impact (mtry=%d, Óptimo %.4f)", mtry_opt_sin, t_opt_rf_sin), corte = t_opt_rf_sin)
+)
+
+tabla_train_rf %>%
+  kbl(align = c("l", rep("c", 6))) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE, position = "center") %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833") %>%
+  row_spec(4, bold = TRUE, background = "#E8F5E9", color = "#1B5E20")
 ```
 
-La @tbl-eval-rf confirma que incluir `Overall_Impact` (`mtry =` `r mtry_opt_con`) apenas mejora el rendimiento en `test` frente al modelo limpio (`mtry =` `r mtry_opt_sin`), pasando de un *Accuracy* del `r sprintf("%.2f%%", evaluar_modelo(rf_cv_con, test_7, "", t_opt_rf_con)$Accuracy * 100)` y un *AUC* de `r sprintf("%.4f", evaluar_modelo(rf_cv_con, test_7, "", t_opt_rf_con)$AUC)` a `r sprintf("%.2f%%", evaluar_modelo(rf_cv_sin, test_6, "", t_opt_rf_sin)$Accuracy * 100)` y `r sprintf("%.4f", evaluar_modelo(rf_cv_sin, test_6, "", t_opt_rf_sin)$AUC)` respectivamente bajo sus umbrales óptimos. Esto demuestra que los 6 hábitos de uso digital, descanso y salud mental concentran por sí solos casi toda la capacidad predictiva sin depender de una variable subjetiva con riesgo de *target leakage*, consolidando al modelo sin `Overall_Impact` con corte óptimo (`r sprintf("%.4f", t_opt_rf_sin)`) como representante definitivo de esta familia.
+Siguiendo el criterio de seleccionar el modelo con el mejor rendimeinto global, dando especial importancia al *F1-Score* por combinar precisión y sensibilidad, y considerando también la *Accurancy*, el modelo sin la variable `Overall_Impact` con el umbral óptimo de 0.5210 es el mejor de los cuatro evaluados, por lo tanto lo seleccionamos para la evalución sobre el conjunto test. 
+
+### Comprobación train vs test {.unnumbered}
+```{r}
+#| label: tbl-check-test-rf-elegido
+#| tbl-cap: "Verificación de generalización del Random Forest seleccionado: Train (CV) vs. Test"
+#| message: false
+#| warning: false
+
+res_train_rf_elegido <- evaluar_cv_train(
+  rf_cv_sin,
+  sprintf("Entrenamiento (10-fold CV, umbral %.4f)", t_opt_rf_sin),
+  corte = t_opt_rf_sin
+)
+
+res_test_rf_elegido <- evaluar_modelo(
+  rf_cv_sin,
+  test_6,
+  sprintf("Prueba (Test, umbral %.4f)", t_opt_rf_sin),
+  corte = t_opt_rf_sin
+)
+
+bind_rows(res_train_rf_elegido, res_test_rf_elegido) %>%
+  kbl(align = c("l", rep("c", 6))) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE, position = "center") %>%
+  row_spec(0, bold = TRUE, background = "#D4E6F1", color = "#1C2833") %>%
+  column_spec(1, bold = TRUE, background = "#F4F6F7", color = "#1C2833") %>%
+  row_spec(2, bold = TRUE, background = "#E8F5E9", color = "#1B5E20")
+```
+
+Mediante @tbl-check-test-rf-elegido podemos apreciar una ligera disminución en el valor de alguna métricas, especialmente en el AUC (de 0.8175 a 0.7990), pero al son reducidas no sugieren presencia de un sobreajuste significativo. Por lo tanto, el modelo presenta un comportamiento estable entre ambos conjuntos, lo que refuerza la fiabilidad de las estimaciones obtenidas y la utilidad práctica de las predicciones generadas. 
+
+```{r}
+#| label: tbl-cm-rf-sin
+#| tbl-cap: "Matriz de confusión en Test del Random Forest seleccionado (sin Overall_Impact)"
+#| message: false
+#| warning: false
+
+# Predicción sobre test_6 aplicando el umbral óptimo fijado en train (CV)
+probs_test_rf_sin <- predict(rf_cv_sin, newdata = test_6, type = "prob")[, "Rendimiento_alto"]
+
+pred_rf_sin_opt <- factor(
+  ifelse(probs_test_rf_sin > t_opt_rf_sin, "Rendimiento_alto", "Rendimiento_bajo_medio"),
+  levels = c("Rendimiento_bajo_medio", "Rendimiento_alto")
+)
+
+cm_rf_sin <- confusionMatrix(
+  data      = pred_rf_sin_opt,
+  reference = test_6$target,
+  positive  = "Rendimiento_alto"
+)
+
+as.data.frame.matrix(cm_rf_sin$table) %>%
+  tibble::rownames_to_column("Predicción \\ Realidad") %>%
+  kbl(align = "lcc") %>%
+  kable_styling(bootstrap_options = c("bordered", "condensed"), full_width = FALSE, position = "center") %>%
+  add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
+```
+
 
 ## k-Vecinos Más Cercanos (k-NN)
 
