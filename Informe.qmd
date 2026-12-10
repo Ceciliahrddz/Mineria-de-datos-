@@ -3003,7 +3003,7 @@ as.data.frame.matrix(cm_final$table) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
-La matriz de confusión sobre `test` (Tabla @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **680 de los 917 estudiantes evaluados** (365 verdaderos negativos y 315 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **134 falsos positivos** y **103 falsos negativos**, lo que se traduce en una **Sensibilidad del 75.36		 %** y una **Especificidad del 73.15 %** bajo el umbral estándar de decisión de $0.5$.
+La matriz de confusión sobre `test` (Tabla @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **680 de los 917 estudiantes evaluados** (365 verdaderos negativos y 315 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **134 falsos positivos** y **103 falsos negativos**, lo que se traduce en una **Sensibilidad del 75.36		 %** y una **Especificidad del 73.15 %** bajo el umbral óptimo de decisión ($t = `r sprintf("%.4f", t_opt)`$).
 
 ## Naive-Bayes
 
@@ -4041,14 +4041,16 @@ Una vez seleccionada la **Regresión Logística depurada de 3 variables** como m
 # 1. Preparamos los datos de validación con la misma función de limpieza
 valid_mod <- preparar_datos(valid)
 
-# 2. Evaluamos el modelo usando el umbral estándar (0.5) y el umbral óptimo de Train (t_opt)
+# 2. Evaluamos el modelo en las tres particiones fijando el umbral óptimo calculado en Train (t_opt)
 bind_rows(
-  evaluar_modelo(logit_final, valid_mod, "Logit Depurado (Umbral 0.5000)", corte = 0.5),
-  evaluar_modelo(logit_final, valid_mod, sprintf("Logit Depurado (Umbral Óptimo %.4f)", t_opt), corte = t_opt)
+  evaluar_modelo(logit_final, train_mod, sprintf("Entrenamiento - Train (t = %.4f)", t_opt), corte = t_opt),
+  evaluar_modelo(logit_final, test_mod,  sprintf("Prueba - Test (t = %.4f)", t_opt),         corte = t_opt),
+  evaluar_modelo(logit_final, valid_mod, sprintf("Validación - Valid (t = %.4f)", t_opt),    corte = t_opt)
 ) %>%
+  rename(Partición = Modelo) %>%
   kable(align = "lrrrrrr") %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+  row_spec(3, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
 ```{r}
@@ -4082,7 +4084,7 @@ Al evaluar el modelo logístico depurado sobre la partición de validación (`va
 - **Equilibrio en la distribución de errores:** Bajo el umbral óptimo fijado en entrenamiento ($t = 0.4867$), la **Sensibilidad ($71.33\,\%$)** y la **Especificidad ($76.42\,\%$)** presentan valores muy próximos entre sí. En la matriz de confusión esto se traduce en un reparto prácticamente simétrico entre falsos positivos ($79$) y falsos negativos ($80$) sobre un total de $614$ observaciones, cumpliendo nuestro criterio de diseño de no penalizar ni sobrerrepresentar ninguno de los dos tipos de error.
 
 # Conclusiones 
-* Hemos conseguido crear un modelo válido (~74%) para predecir el rendimiento alto (> 3.5 GPA) del rendimiento bajo de un estudiante con la información disponible. Si bien el modelo no clasifica correctamente todos los datos, parece ser que el techo de la predicción se sitúa en el entorno del 74% con la información disponible.
+* **Capacidad predictiva y techo del ~74 %:** Hemos conseguido construir modelos válidos que alcanzan una exactitud en torno al $74\,\%$ para discriminar entre rendimiento alto ($\text{GPA} > 3,5$) y bajo/medio. La convergencia de familias tan distintas (Regresión Logística, k-NN y Random Forest) hacia ese mismo umbral indica que existe un techo estructural en los datos: al binarizar una variable continua mediante un corte estricto en $3,5$, estudiantes con calificaciones prácticamente idénticas (por ejemplo, $3,49$ frente a $3,51$) quedan asignados a clases opuestas pese a compartir hábitos digitales, de descanso y de estrés muy similares, lo que genera una franja central de solapamiento inevitable.
 
 * Parece existir una redundancia en la variable `Overall_Impact`, si bien habíamos pensado que sería una muy buena variable predictora del target. Sin embargo, parece ser que la gran mayoría de datos se halla en el porcentaje de positivo, luego si bien clasifica correctamente al resto a la hora de la verdad no consigue segmentar los datos.
 
@@ -4091,17 +4093,17 @@ Al evaluar el modelo logístico depurado sobre la partición de validación (`va
 ## Trabajo a futuro 
 A lo largo del trabajo, han existido ciertas cosas que nos hubiese gustado poder realizar y quedan como posibles ramas de trabajo a futuro, son las siguientes:
 
-* Durante la creación de los modelos nos ha ido quedando que parecen existir 3 variables `Daily_Usage_Hours`,`Sleep_Duration_Hours` y `Perceived_Stress_Score` que pueden predecir el target de la misma manera que si incluimos el resto de las variables significativas para el target. Eso se observa perfectamente cuando recreamos el modelo con la componente principal del PCA (77% varianza). Es por tanto, que nos gustaría explorar recrear algunos de los modelos solo con esas tres variables, debido a que el valor de 77% se parece al valor de 74% del modelo y podría ser que cogiendo solo esas tres variables.
+- Extensión del enfoque parsimonioso de tres variables al resto de algoritmos: Durante el modelado comprobamos que `Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score` concentran prácticamente toda la señal predictiva, permitiendo que tanto la Regresión Logística depurada como el modelo k-NN alcancen el techo del $73\text{–}74\,\%$ de exactitud sin necesidad de utilizar el resto de variables. Como línea futura, resultaría interesante evaluar si entrenar los modelos basados en árboles (Árbol de Decisión y Random Forest) o algoritmos adicionales (como *Support Vector Machines* o *Gradient Boosting*) exclusivamente con este subconjunto de tres predictores mejora su capacidad de generalización frente al uso de seis variables.
 
-* Nos interesa también haber hecho el análisis de reducción de dimensionalidad con MDS en vez de con PCA.
+- Realizar el análisis de reducción de dimensionalidad mediante Escalamiento Multidimensional (MDS) en lugar de PCA, trabajando directamente a partir de las distancias entre observaciones.
 
-* Podríamos haber hecho PCA con todas las variables en busca de más información
+- Aplicar el PCA sobre todas las variables cuantitativas, en vez de sobre una cantidad reducidad de ellas, para comprobar si emerge información adicional relevante.
 
-* Si tuviésemos control sobre la cantidad de datos de variables a recoger, nos gustaría recoger más variables en el entorno de hábitos de estrés y sueño debido a que parecen ser los más relevantes.
+- En caso de poder diseñar una nueva recogida de datos, incorporar más variables relacionadas con los hábitos de sueño y la gestión del estrés, ya que han demostrado ser los factores más determinantes.
 
-* Se podría explorar el hecho de no binarizar el target e intentar hacer una predicción continua, bien esto es menos realista pues en este momento carecemos de los conocimientos necesarios para llevarlo a cabo.
+- Abordar el problema sin binarizar el *target*, planteando modelos de regresión continua directamente sobre el GPA para evitar la pérdida de información en torno al punto de corte ($3,5$).
 
-* Hacer clustering asignando distintos pesos para que la variable `Late_Night_Usage` no sea tan clave a la hora de segmentar. 
+- Repetir el clustering asignando distintos pesos en la distancia de Gower para que variables dicotómicas como `Late_Night_Usage` no dominen tanto la segmentación.
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
