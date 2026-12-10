@@ -61,6 +61,10 @@ pacman::p_load(summarytools,
                randomForest,
                rpart.plot,
                tibble,
+               corrplot,
+               naivebayes,
+               gridExtra,
+               plotly,
                nortest)
 #library(summarytools)
 #library(ggplot2)
@@ -1782,9 +1786,11 @@ La matriz de covarianzas depende directamente de las unidades de medida original
 
 Al estandarizar todas las variables cuantitativas (centradas en media $0$ y escaladas a varianza $1$), la matriz de covarianzas se transforma directamente en la matriz de correlaciones de Pearson. Como se observa en el siguiente gráfico, ahora todas las relaciones quedan acotadas en el intervalo $[-1, 1]$ en igualdad de escala, listas para extraer las componentes principales.
 
+Cabe recalcar que, aunque `Sleep_Quality_Score` es una variable ordinal discreta de $1$ a $5$ (tipo Likert), se incluye en el PCA estándar basado en correlaciones de Pearson tratándola como **cuasi-continua** junto con el resto de variables numéricas estandarizadas (`scale. = TRUE`). Esta decisión prioriza la parsimonia y la coherencia con los modelos posteriores, asumiendo intervalos aproximadamente equidistantes.
+
 ```{r}
 
-library(corrplot)
+
 
 # 1. Cálculo de la matriz de correlaciones sobre las 7 variables cuantitativas de train
 matriz_cor_pca <- cor(train_num, use = "complete.obs")
@@ -1874,7 +1880,7 @@ Como el test de esfericidad de Bartlett arroja un $p$-valor inferior a 0.001, qu
 
 
 ### Índice de adecuación muestral KMO
-Mientras que el test de Bartlett comprueba si existen correlaciones globales distintas de cero, el índice Kaiser-Meyer-Olkin (KMO) mide cuánta varianza comparten realmente las variables entre sí en comparación con su varianza específica. Como regla práctica, un KMO global por encima de $0.80$ indica una adecuación muestral notable para realizar un Análisis de Componentes Principales (PCA) sobre las variables estandarizadas.
+Mientras que el test de Bartlett comprueba si existen correlaciones globales distintas de cero (contrastando que la matriz de correlaciones difiere de la matriz identidad), el índice Kaiser-Meyer-Olkin (KMO) evalúa la adecuación muestral comparando la magnitud de las correlaciones simples entre variables frente a sus correlaciones parciales (la relación residual tras descontar el resto de variables). Como regla práctica, un KMO global por encima de 0,80 indica una adecuación muestral notable para sintetizar las variables estandarizadas mediante un Análisis de Componentes Principales (PCA).
 
 ```{r}
 
@@ -2061,7 +2067,7 @@ En ambos gráficos se observa que la primera componente principal (`PC1`) concen
 Una vez retenida `PC1`, inspeccionamos la matriz de rotación para identificar qué variables originales dominan la componente.
 
 ### Interpretación de la componente {.unnumbered}
-Al examinar los pesos (*loadings*) de las variables estandarizadas en la matriz de rotación, observamos que la **Primera Componente Principal `PC1`** concentra de forma equilibrada las cinco variables correlacionadas del conjunto con cargas de magnitud muy similar (entre $0,419$ y $0,470$ en valor absoluto), pero con signos opuestos.
+Al examinar los **autovectores** (pesos de la combinación lineal en la matriz de rotación `rotation`) de las variables estandarizadas, observamos que todas contribuyen con una magnitud prácticamente idéntica en valor absoluto (entre $0,419$ y $0,470$, cumpliendo $\sum_i u_{i1}^2 = 1$). Esto confirma que `PC1` actúa como un índice sintético equilibrado que resume de forma homogénea las cinco dimensiones del bienestar y uso digital.
 
 Por un lado, `Daily_Usage_Hours`  y `Perceived_Stress_Score`  puntúan en positivo. Sin embargo, `Mental_Health_Index` , `Sleep_Duration_Hours`  y `Sleep_Quality_Score`  lo hacen en negativo. Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
 
@@ -2155,7 +2161,7 @@ mostrar_test(test_wilcox,"Target en la componente principal")
 
 ```
 
-El test de Wilcoxon proporciona un $p$-valor inferior a 0.05, por lo que se rechaza la hipótesis nula de igualdad de distribuciones entre ambos grupos. Esto indica que las puntuaciones de PC1 presentan diferencias estadísticamente significativas según el nivel de rendimiento académico. 
+El test de Wilcoxon proporciona un $p$-valor inferior a $< 2.2 ×10^(−16)$, por lo que se rechaza la hipótesis nula de igualdad de distribuciones entre ambos grupos. Esto indica que las puntuaciones de PC1 presentan diferencias estadísticamente significativas según el nivel de rendimiento académico. 
 
 ```{r}
 # 1. Tabla de estadísticos descriptivos de PC1 por grupo
@@ -2973,12 +2979,11 @@ evaluar_modelo <- function(modelo, datos_test, nombre_modelo, corte = 0.5) {
 }
 
 bind_rows(
-  evaluar_modelo(logit_final, test_mod, "Logit Depurado (Umbral 0.5000)", corte = 0.5),
   evaluar_modelo(logit_final, test_mod, sprintf("Logit Depurado (Umbral Óptimo %.4f)", t_opt), corte = t_opt)
 ) %>%
   kable(align = "lrrrrrr") %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+  row_spec(1, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
 
@@ -3018,14 +3023,6 @@ Dado que en el análisis exploratorio comprobamos que cinco de las variables cua
 ### Comparativa mediante Curvas ROC y selección del modelo
 
 ```{r}
-library(dplyr)
-library(caret)
-library(naivebayes)
-library(pROC)
-library(ggplot2)
-library(knitr)
-library(kableExtra)
-
 # 1. Preparación de variables para el Modelo 1 (7 variables) usando train_mod y test_mod (N = 917)
 vars_modelo <- c(
   "Daily_Usage_Hours",
@@ -3199,7 +3196,7 @@ tabla_umbrales_nb <- bind_rows(
 tabla_umbrales_nb %>%
   kable(align = "lcc") %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+  row_spec(1, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
 Obtenemos un umbral de corte de **0.5841**, ligeramente más desplazado a la derecha del umbral predeterminado $0.5$. Esto tiene sentido, pues durante la creación del modelo nos dimos cuenta que está ligeramente desbalanceado hacia la predicción del rendimiento **alto**.
@@ -3238,12 +3235,11 @@ evaluar_modelo_nb <- function(probs, datos_test, nombre_modelo, corte = 0.5) {
 }
 
 bind_rows(
-  evaluar_modelo_nb(probs_test_pca, test_nb_pca, "Naive Bayes PCA (Umbral 0.5000)", corte = 0.5),
   evaluar_modelo_nb(probs_test_pca, test_nb_pca, sprintf("Naive Bayes PCA (Umbral Óptimo %.4f)", t_opt_nb), corte = t_opt_nb)
 ) %>%
   kable(align = "lrrrrrr") %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+  row_spec(1, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
 Observamos una ligera caída del **Accuracy** al pasarnos al conjunto test (hecho normal), donde la elección del umbral óptimo no ha ayudado a equilibrar la **Sensibilidad** y **Especifidad** del modelo.
@@ -3423,11 +3419,6 @@ En la @fig-arbol-sin-impact se muestra la estructura del árbol de decisión una
 #| message: false
 #| warning: false
 
-library(dplyr)
-library(caret)
-library(pROC)
-library(knitr)
-library(kableExtra)
 
 # Función auxiliar para evaluar las predicciones de validación cruzada en train
 evaluar_cv_train <- function(modelo_cv, nombre_modelo, corte = 0.5) {
@@ -3604,7 +3595,6 @@ mtry_opt_sin <- rf_cv_sin$bestTune$mtry
 #| fig-width: 9.5
 #| fig-height: 4.5
 
-library(gridExtra)
 
 p_tune_con <- ggplot(rf_cv_con) +
   labs(
@@ -3801,12 +3791,11 @@ roc_knn_pca   <- roc(pred_cv_pca$obs, pred_cv_pca$Rendimiento_alto, quiet = TRUE
 t_opt_knn_pca <- coords(roc_knn_pca, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
 bind_rows(
-  evaluar_caret(fit.knn.pca, test_pca_knn, "k-NN (PC1 + Categóricas, t = 0.5000)", corte = 0.5),
   evaluar_caret(fit.knn.pca, test_pca_knn, sprintf("k-NN (PC1 + Categóricas, t = %.4f)", t_opt_knn_pca), corte = t_opt_knn_pca)
 ) %>%
   kable(align = "lcrrrrrr") %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+  row_spec(1, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
 ###  Modelo k-NN Depurado con las 3 Variables Numéricas Clave
@@ -3877,12 +3866,11 @@ roc_knn3      <- roc(pred_cv_3vars$obs, pred_cv_3vars$Rendimiento_alto, quiet = 
 t_opt_knn3    <- coords(roc_knn3, x = "best", best.method = "closest.topleft", ret = "threshold")$threshold[1]
 
 bind_rows(
-  evaluar_caret(fit.knn.3vars, test_knn3, "k-NN (3 Variables, t = 0.5000)", corte = 0.5),
   evaluar_caret(fit.knn.3vars, test_knn3, sprintf("k-NN (3 Variables, t = %.4f)", t_opt_knn3), corte = t_opt_knn3)
 ) %>%
   kable(align = "lcrrrrrr") %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-  row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
+  row_spec(1, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
 Los resultados recogidos en la @tbl-knn-3vars-cv y la @tbl-knn-3vars-test confirman que trabajar directamente sobre las tres variables continuas clave (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`) aporta una mejora ligera pero consistente respecto a la compresión unidimensional mediante `PC1`, validando la hipótesis de que el $23\,\%$ de variabilidad descartado en el análisis de componentes principales contenía señal útil para discriminar entre clases:
@@ -3912,7 +3900,6 @@ as.data.frame.matrix(cf_knn3$table) %>%
 #| label: fig-3d-knn-3vars.
 #| fig-cap: "Frontera de decisión 3D de k-NN sobre Uso Diario, Horas de Sueño y Estrés Percibido"
 
-library(plotly)
 
 # 1. Creamos la malla 3D completa
 x_seq <- seq(min(test_knn3$Daily_Usage_Hours), max(test_knn3$Daily_Usage_Hours), length.out = 25)
