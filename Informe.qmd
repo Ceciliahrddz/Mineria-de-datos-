@@ -2435,7 +2435,7 @@ fviz_silhouette(sil_1, palette = paleta[1:k_pam1], print.summary = FALSE,
   theme(plot.title = element_text(face = "bold", hjust = 0.5, color = "#1C2833"))
 ```
 
-Los clústeres 1 y 3 son los más compactos y homogéneos, manteniéndose casi íntegramente en valores positivos. En cambio, los clusteres 2, 4 y 5 presenan una cola visible de siluetas negativas en su extremo derecho (más marcada en el clúster 5), correspondiente a estudiantes situados en zonas frontera. Esto implica que, al integrar 14 variables mixtas, la partición no genera bloques totalmente aislados, sino dos núcleos bien definidos junto a tres perfiles intermedios con solapamiento natural entre grupos vecinos. 
+Los clústeres 1 y 3 son los más compactos y homogéneos, manteniéndose casi íntegramente en valores positivos. En cambio, los clústeres 2, 4 y 5 presenan una cola visible de siluetas negativas en su extremo derecho (más marcada en el clúster 5), correspondiente a estudiantes situados en zonas frontera. Esto implica que, al integrar 14 variables mixtas, la partición no genera bloques totalmente aislados, sino dos núcleos bien definidos junto a tres perfiles intermedios con solapamiento natural entre grupos vecinos. 
 
 ```{r}
 #| message: false
@@ -2451,6 +2451,8 @@ perfil_clusters(pam_1$clustering, completo = TRUE) %>%
   )
 ```
 
+Como podemos observar, los clústers de 1 a 4, no consiguen diferenciar entre `Rendimiento_Alto` y `Rendimiento_Bajo_Medio`, por tanto, en este caso no conseguimos información adicional en ellos. Sin embargo, el clúster 5 si consigue diferenciar, ya que la mayoría de sus observaciones son de `Rendimiento_Bajo_Medio`.
+
 ```{r}
 #| fig-width: 10
 #| fig-height: 5
@@ -2465,6 +2467,8 @@ La segmentación obtenida con PAM (K = 5) releva perfiles claramente diferenciad
 
 ## Clústering jerárquico 
 Como hemos comprobado en el apartado anterior, el clustering no jerárquico (PAM) no logra separar por completo las clases de la variable objetivo (`target`), ya que el grupo mayoritario sigue mezclando estudiantes de rendimiento alto y bajo/medio. Para evaluar si una estructura en árbol permite obtener una partición más nítida o complementaria, aplicaremos a continuación un **clustering jerárquico aglomerativo** directamente sobre la misma matriz de disimilitudes de Gower.
+
+A continuación, usamos el coeficiente aglomerativo de los diferentes métodos de enlace para quedarnos con el mejor:
 
 ```{r}
 #| label: clustering-jerarquico-14vars
@@ -3018,6 +3022,8 @@ El calificativo *naive* (ingenuo) responde a su hipótesis fundamental: **asume 
 Dado que en el análisis exploratorio comprobamos que cinco de las variables cuantitativas seleccionadas presentan una fuerte colinealidad (concentrando el $77,8\,\%$ de su varianza en `PC1`), planteamos dos especificaciones comparativas:
 
 1. **Modelo Completo (7 variables):** Incorpora directamente las siete variables significativas del análisis bivariante (`Daily_Usage_Hours`, `Sleep_Duration_Hours`, `Sleep_Quality_Score`, `Perceived_Stress_Score`, `Mental_Health_Index`, `Late_Night_Usage` y `Overall_Impact`).
+
+
 2. **Modelo Reducido con PCA (3 variables):** Sustituye el bloque cuantitativo colineal por la primera componente principal (`PC1`) junto con las dos variables categóricas (`Late_Night_Usage` y `Overall_Impact`), alineándose mejor con el supuesto de independencia del algoritmo.
 
 ### Comparativa mediante Curvas ROC y selección del modelo
@@ -3140,7 +3146,7 @@ Además, observamos que el hecho de intentar quedarnos con variables **menos var
 
 Bajo el principio de parsimonia, seleccionamos el Modelo 2 (`PC1` + `Late_Night_Usage` + `Overall_Impact`) como modelo final de esta familia: logra exactamente el mismo poder discriminante empleando menos de la mitad de variables, reduce la complejidad computacional y elimina la redundancia entre las cinco variables cuantitativas correlacionadas.
 
-Determinación del umbral óptimo y evaluación en TestPara maximizar simultáneamente la capacidad de detección de ambas clases sin privilegiar ninguna, determinamos el punto de corte óptimo sobre el conjunto de entrenamiento buscando el punto de la curva ROC más cercano a la esquina superior izquierda $(0, 1)$, es decir, aquel que minimiza la distancia euclídea $\sqrt{(1 - \text{Sensibilidad})^2 + (1 - \text{Especificidad})^2}$.
+Determinación del umbral óptimo y evaluación en Test para maximizar simultáneamente la capacidad de detección de ambas clases sin privilegiar ninguna, determinamos el punto de corte óptimo sobre el conjunto de entrenamiento buscando el punto de la curva ROC más cercano a la esquina superior izquierda $(0, 1)$, es decir, aquel que minimiza la distancia euclídea $\sqrt{(1 - \text{Sensibilidad})^2 + (1 - \text{Especificidad})^2}$.
 
 Ahora calculamos el umbral óptimo sobre la **curva ROC** del conjunto `train`.
 
@@ -3289,6 +3295,7 @@ Como los árboles de decisión pueden crecer hasta adaptarse excesivamente a los
 ```{r}
 #| label: dt-ajuste-dual
 #| include: false
+#| lightbox: true
 
 # 2. Actualización de evaluar_modelo para que funcione tanto con glm como con rpart/randomForest
 evaluar_modelo <- function(modelo, datos_test, nombre_modelo, corte = 0.5) {
@@ -3375,6 +3382,7 @@ dt_sin <- dt_cv_sin$finalModel
 #| fig-cap: "Árbol de Decisión incluyendo Overall_Impact"
 #| fig-width: 9
 #| fig-height: 5.2
+#| lightbox: true
 
 rpart.plot(
   dt_con,
@@ -3397,6 +3405,7 @@ En la @fig-arbol-con-impact se observa cómo estructura el algoritmo las partici
 #| fig-cap: "Árbol de Decisión limpio sin Overall_Impact "
 #| fig-width: 9
 #| fig-height: 5.5
+#| lightbox: true
 
 rpart.plot(
   dt_sin,
@@ -3713,6 +3722,8 @@ as.data.frame.matrix(cm_rf_sin$table) %>%
 ## k-Vecinos Más Cercanos (k-NN)
 
 El algoritmo **k-NN** (*k-Nearest Neighbors*) clasifica cada observación basándose en la clase mayoritaria de sus $k$ vecinos más próximos en el espacio de predictores según la distancia euclídea. Dado que es un método puramente métrico, resulta indispensable estandarizar las variables continuas utilizando exclusivamente los parámetros aprendidos en `train` (`preProcess = c("center", "scale")`) y acotar la dimensionalidad para evitar la degradación de las distancias en espacios dispersos.
+
+Si elegimos como parámetros las $7$ variables significativas, caemos en la maldición de la dimensionalidad, por tanto, reducimos le tamaño a $3$ variables en nuestros modelos.
 
 ### Modelo k-NN sobre `PC1` y Variables Categóricas
 
