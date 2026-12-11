@@ -2606,6 +2606,7 @@ tabla_ward_14 %>%
 
 ```
 
+Teniamos dudas sobre si fijar cuatro o cinco grupos en el clustering no jerárquico, hemos decidido hacer 5 clústeres y analizr si algunos de ellos era redundante y podía unificarse. Al comparar los perfiles, los dos candidatos principales para una posible fusión eran el Clúster 1 y 2, pero al compararlos con detalle vemos que hay una diferencia marcada en la variable `Gender`, por lo que tiene sentido mantenerlos separados y entonces tener 5 clústeres. 
 
 ## Comparación clustering jerárquico y no jerárquico
 
@@ -3552,6 +3553,7 @@ Este algoritmo construye un bosque de $M = 500$ árboles de decisión descorrela
 
 Siguiendo la misma estrategia experimental aplicada en los modelos anteriores, ajustamos dos especificaciones paralelas mediante validación cruzada de 10 pliegues (*10-fold CV*), una **incluyendo `Overall_Impact`** (7 predictores) y otra **sin `Overall_Impact`** (6 predictores), sintonizando en cada caso el número óptimo de variables candidatas por división.
 
+
 ### Sintonización del hiperparámetro `mtry` mediante validación cruzada {.unnumbered}
 
 ```{r}
@@ -3628,6 +3630,8 @@ grid.arrange(p_tune_con, p_tune_sin, ncol = 2)
 ```
 
 La @fig-rf-tuning muestra la evolución del área bajo la curva ROC según `mtry`. Al incluir `Overall_Impact`, el rendimiento máximo se alcanza en `mtry = ` `r mtry_opt_con` ($\text{ROC} \approx$ `r sprintf("%.3f", max(rf_cv_con$results$ROC))`), coincidiendo con la recomendación teórica $\lfloor\sqrt{p}\rfloor$. Sin embargo, al eliminar dicha variable el óptimo se desplaza a `mtry = ` `r mtry_opt_sin` ($\text{ROC} \approx$ `r sprintf("%.3f", max(rf_cv_sin$results$ROC))`). En ambos casos, valores elevados de `mtry` reducen progresivamente el ROC al incrementar la correlación entre árboles y disminuir su capacidad de generalización.
+
+
 
 ### Selección del modelo en train {.unnumbered}
 ```{r}
@@ -3811,7 +3815,7 @@ bind_rows(
 
 ###  Modelo k-NN Depurado con las 3 Variables Numéricas Clave
 
-CDado que la primera componente principal (`PC1`) utilizada en el modelo anterior retenía aproximadamente el $77\,\%$ de la variabilidad original —descartando el $23\,\%$ restante—, resulta pertinente comprobar si dicha pérdida de información está limitando la capacidad discriminante del clasificador. Para contrastarlo, entrenamos un segundo modelo **k-NN** trabajando directamente en el espacio original sobre las tres variables continuas más relevantes identificadas previamente tanto en los árboles de decisión como en el resto de modelos (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`), evitando además el riesgo de *target leakage* asociado a `Overall_Impact` y la mezcla de variables binarias y continuas en el cálculo de distancias euclídeas. Para su ajuste, sintonizamos el número de vecinos $k$ mediante validación cruzada de $10$ particiones ($10\text{-fold CV}$) optimizando el área bajo la curva ROC.
+CDado que la primera componente principal (`PC1`) utilizada en el modelo anterior retenía aproximadamente el $77\,\%$ de la variabilidad original, descartando el $23\,\%$ restante, conviene comprobar si dicha pérdida de información está limitando la capacidad discriminante del clasificador. Para contrastarlo, entrenamos un segundo modelo **k-NN** trabajando directamente en el espacio original sobre las tres variables continuas más relevantes identificadas previamente tanto en los árboles de decisión como en el resto de modelos (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`), evitando además el riesgo de *target leakage* asociado a `Overall_Impact` y la mezcla de variables binarias y continuas en el cálculo de distancias euclídeas. Para su ajuste, sintonizamos el número de vecinos $k$ mediante validación cruzada de $10$ particiones ($10\text{-fold CV}$) optimizando el área bajo la curva ROC.
 
 ```{r}
 #| label: knn-3vars-entrenamiento
@@ -4115,6 +4119,8 @@ A lo largo del trabajo, han existido ciertas cosas que nos hubiese gustado poder
 - Abordar el problema sin binarizar el *target*, planteando modelos de regresión continua directamente sobre el GPA para evitar la pérdida de información en torno al punto de corte ($3,5$).
 
 - Repetir el clustering asignando distintos pesos en la distancia de Gower para que variables dicotómicas como `Late_Night_Usage` no dominen tanto la segmentación.
+
+- En este estudio se ha fijado el valor estándar de 500 árboles en el Random Forest sin analizar la curva de evolución del error *Out-Of-Bag (OOB)*, para un futuro estaría bien en qué número de árboles se estabiliza el error para determinarsi un tamaño de bosque distinto permite optimizar la eficiencia computacional y el rendimiento predictivo.
 
 # Uso de Inteligencia Artificial {.unnumbered}
 
