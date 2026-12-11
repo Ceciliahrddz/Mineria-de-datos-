@@ -1780,17 +1780,15 @@ mat_cov %>%
 ```
 
 
-La matriz de covarianzas depende directamente de las unidades de medida originales de cada variable. Como nuestro conjunto de datos combina magnitudes con escalas muy dispares, como el índice de salud mental en un rango de 0 a 100 frente a la calidad del sueño medida de 1 a 5, emplear covarianzas provocaría que las variables con mayor varianza numérica dominasen artificialmente la extracción de las componentes. Como nos podemos fijar en la diagonal principal de la tabla anterior, la varianza de `Mental_Health_Index` (`r round(mat_cov["Mental_Health_Index", "Mental_Health_Index"], 2)`) es órdenes de magnitud superior a la de `Sleep_Quality_Score` (`r round(mat_cov["Sleep_Quality_Score", "Sleep_Quality_Score"], 2)`), por lo que la primera acapararía casi toda la variabilidad del análisis por el  hecho de tener una escala numérica mayor. Al utilizar la matriz de correlaciones, todas las variables contribuyen en igualdad de condiciones al análisis, evitando sesgos derivados de las diferencias de escala.
+La matriz de covarianzas depende directamente de las unidades de medida originales de cada variable. Como nuestro conjunto de datos combina magnitudes con escalas muy dispares, como el índice de salud mental en un rango de 0 a 100 frente a la calidad del sueño medida de 1 a 5, emplear covarianzas provoca que las variables con mayor varianza numérica dominen artificialmente la extracción de las componentes. Como nos podemos fijar en la diagonal principal de la tabla anterior, la varianza de `Mental_Health_Index` (`r round(mat_cov["Mental_Health_Index", "Mental_Health_Index"], 2)`) es significativamente mayor a la de `Sleep_Quality_Score` (`r round(mat_cov["Sleep_Quality_Score", "Sleep_Quality_Score"], 2)`), por lo que la primera acapararía casi toda la variabilidad del análisis por el  hecho de tener una escala numérica mayor. 
 
 ### Matriz de correlación
 
 Al estandarizar todas las variables cuantitativas (centradas en media $0$ y escaladas a varianza $1$), la matriz de covarianzas se transforma directamente en la matriz de correlaciones de Pearson. Como se observa en el siguiente gráfico, ahora todas las relaciones quedan acotadas en el intervalo $[-1, 1]$ en igualdad de escala, listas para extraer las componentes principales.
 
-Cabe recalcar que, aunque `Sleep_Quality_Score` es una variable ordinal discreta de $1$ a $5$ (tipo Likert), se incluye en el PCA estándar basado en correlaciones de Pearson tratándola como **cuasi-continua** junto con el resto de variables numéricas estandarizadas (`scale. = TRUE`). Esta decisión prioriza la parsimonia y la coherencia con los modelos posteriores, asumiendo intervalos aproximadamente equidistantes.
+Aunque `Sleep_Quality_Score` es una variable ordinal discreta de $1$ a $5$ (tipo Likert), se incluye en el PCA estándar basado en correlaciones de Pearson tratándola como **cuasi-continua** junto con el resto de variables numéricas estandarizadas (`scale. = TRUE`). Esta decisión prioriza la parsimonia y la coherencia con los modelos posteriores, asumiendo intervalos aproximadamente equidistantes.
 
 ```{r}
-
-
 
 # 1. Cálculo de la matriz de correlaciones sobre las 7 variables cuantitativas de train
 matriz_cor_pca <- cor(train_num, use = "complete.obs")
@@ -1818,7 +1816,7 @@ corrplot(
 
 En la matriz de correlaciones anterior podemos distinguir claramente dos comportamientos entre las variables cuantitativas: 
 
-- **Variables sin relación:** La edad del estudiante (`Age`) y las horas extra de uso durante el fin de semana (`Weekend_Extra_Hours`) presentan coeficientes de correlación prácticamente nulos respecto al resto de variables (en torno a $|r| \le 0.02$). Esto indica que ambas actúan de forma incorreladas con respecto a los hábitos digitales, de descanso y de bienestar. Por tanto, podemos eliminarlas de nuestro análisis.
+- **Variables incorrelacionadas:** La edad del estudiante (`Age`) y las horas extra de uso durante el fin de semana (`Weekend_Extra_Hours`) presentan coeficientes de correlación prácticamente nulos respecto al resto de variables (en torno a $|r| \le 0.02$). Esto indica que ambas actúan de forma incorreladas con respecto a los hábitos digitales, de descanso y de bienestar. Por tanto, podemos eliminarlas de nuestro análisis.
 
 ```{r}
 # 1. Selección de las variables cuantitativas para el PCA (sin Age ni Weekend_Extra_Hours)
@@ -2067,7 +2065,7 @@ En ambos gráficos se observa que la primera componente principal (`PC1`) concen
 Una vez retenida `PC1`, inspeccionamos la matriz de rotación para identificar qué variables originales dominan la componente.
 
 ### Interpretación de la componente {.unnumbered}
-Al examinar los **autovectores** (pesos de la combinación lineal en la matriz de rotación `rotation`) de las variables estandarizadas, observamos que todas contribuyen con una magnitud prácticamente idéntica en valor absoluto (entre $0,419$ y $0,470$, cumpliendo $\sum_i u_{i1}^2 = 1$). Esto confirma que `PC1` actúa como un índice sintético equilibrado que resume de forma homogénea las cinco dimensiones del bienestar y uso digital.
+Al examinar los **autovectores** (pesos de la combinación lineal en la matriz de rotación `rotation`) de las variables estandarizadas, observamos que todas contribuyen con una magnitud prácticamente idéntica en valor absoluto (entre $0,419$ y $0,470$, cumpliendo $\sum_i u_{i1}^2 = 1$). Esto confirma que `PC1` actúa como una medida resumen equilibrada, ponderando de forma uniforma las cinco dimensiones relativas al descanso, la salud mental y el uso digital. 
 
 Por un lado, `Daily_Usage_Hours`  y `Perceived_Stress_Score`  puntúan en positivo. Sin embargo, `Mental_Health_Index` , `Sleep_Duration_Hours`  y `Sleep_Quality_Score`  lo hacen en negativo. Así, valores altos en `PC1` representan perfiles de alto consumo digital, mayor estrés y peor descanso/salud mental.
 
@@ -2151,7 +2149,7 @@ ggplot(df_proj_pc1, aes(x = PC1, color = target, fill = target)) +
   )
 ```
 
-* **Existencia de una zona de solapamiento central:** Aunque existe una tendencia global muy marcada de izquierda a derecha, en la franja central cercana a `PC1` $\approx 0$ ambas clases se entremezclan, lo que indica que las variables cuantitativas explican gran parte del comportamiento, pero existen matices adicionales fuera de este espacio numérico que ayudan a afinar la frontera entre ambos niveles de rendimiento.
+Aunque existe una tendencia global muy marcada de izquierda a derecha, en la franja central cercana a `PC1` $\approx 0$ ambas clases se **entremezclan**, lo que indica que las variables cuantitativas explican gran parte del comportamiento, pero existen matices adicionales fuera de este espacio numérico que ayudan a afinar la frontera entre ambos niveles de rendimiento.
 
 Para rematar analíticamente, empleamos el test de Wilcoxon. Con este contraste evaluamos si la distribución de PC1 difiere entre ambos grupos. 
 
@@ -2193,7 +2191,7 @@ resumen_pc1 %>%
 
 # Clustering 
 
-En este apartado buscamos identificar perfiles de estudiantes con características similares mediante técnicas de aprendizaje no supervisado. La variable objetivo (`target`) no se utiliza para construir los grupos, aunque posteriormente se emplea como variable externaa para facilitar su incorporación.  
+En este apartado buscamos identificar perfiles de estudiantes con características similares mediante técnicas de aprendizaje no supervisado. La variable objetivo (`target`) no se utiliza para construir los grupos, aunque empleamos una validación externa con ella.  
 
 Dado que los conjuntos incluyen variables cuantitativas, binarias y categóricas, utilizamos la **distancia de Gower**, que permite integrar variables de distinta naturaleza. 
 
@@ -2202,12 +2200,6 @@ Dado que los conjuntos incluyen variables cuantitativas, binarias y categóricas
 #| message: false
 #| warning: false
 
-library(cluster)     # daisy (Gower), pam, agnes, silhouette
-library(factoextra)  # fviz_silhouette
-library(dplyr)
-library(tidyr)
-library(ggplot2)
-library(kableExtra)
 
 # Paleta de colores (hasta 6 clústeres, que es el máximo K evaluado)
 paleta <- c("#64B5F6", "#E57373", "#81C784", "#FFD54F", "#BA68C8", "#FF8A65")
@@ -2371,8 +2363,6 @@ Elegimos *PAM* porque admite directamente una matriz de distancias arbitraria y 
 #| message: false
 #| warning: false
 
-library(dplyr)
-library(cluster)
 
 # Variables descriptivas (sin identificador ni target), con tipos correctos para Gower
 train_mixto <- train %>%
@@ -2451,7 +2441,6 @@ perfil_clusters(pam_1$clustering, completo = TRUE) %>%
   )
 ```
 
-Como podemos observar, los clústers de 1 a 4, no consiguen diferenciar entre `Rendimiento_Alto` y `Rendimiento_Bajo_Medio`, por tanto, en este caso no conseguimos información adicional en ellos. Sin embargo, el clúster 5 si consigue diferenciar, ya que la mayoría de sus observaciones son de `Rendimiento_Bajo_Medio`.
 
 ```{r}
 #| fig-width: 10
@@ -2606,7 +2595,7 @@ tabla_ward_14 %>%
 
 ```
 
-Teniamos dudas sobre si fijar cuatro o cinco grupos en el clustering no jerárquico, hemos decidido hacer 5 clústeres y analizr si algunos de ellos era redundante y podía unificarse. Al comparar los perfiles, los dos candidatos principales para una posible fusión eran el Clúster 1 y 2, pero al compararlos con detalle vemos que hay una diferencia marcada en la variable `Gender`, por lo que tiene sentido mantenerlos separados y entonces tener 5 clústeres. 
+Al analizar el dendograma del clustering jerárquico, teniamos dudas sobre si establecer la partición en cuatro o cinco grupos. Decidimos fijar inicialmente K = 5 clústeres y estudiar si alguno de ellos podía fusionarse. Al examinarlo en @tbl-perfiles-ward-14vars, observamos que los candidatos a unificarse eran los clústeres 1 y 2, pero como presentan una diferencia marcada en la variable `Gender`, optamos por conservalos por separado y fijar finalmente 5 grupos también en el método jerárquico. 
 
 ## Comparación clustering jerárquico y no jerárquico
 
@@ -2677,9 +2666,9 @@ Aunque las etiquetas de ambos clústeres se han elegido aleatoriamente, la tabla
 
 * **Clúster 3 - Uso mínimo de redes y alto bienestar : ** Agrupa a los estudiantes con menor uso nocturno y uno de los perfiles más favorables en términos de sueño, salud mental y estrés, manteniendo además un uso diario moderado-bajo.
 
-* **Clúster 4 - Uso elevado con señales de deterioro** Presentan un uso diario elevado y frecuente uso nocturno, acompañado de peores indicadores de sueño y mayores niveles de estrés que los grupos anteriores, aunque sin llegar a los valores más extremos.
+* **Clúster 4 - Uso elevado con señales de deterioro:** Presentan un uso diario elevado y frecuente uso nocturno, acompañado de peores indicadores de sueño y mayores niveles de estrés que los grupos anteriores, aunque sin llegar a los valores más extremos.
 
-* **Clúster 5 - Uso muy intensivo y elevado malestar psicológico** Constituye el perfil más diferenciado, caracterizado por un uso muy intensivo de las redes sociales, peor calidad y duración del sueño, niveles de estrés claramente superiores y los peores indicadores de salud mental y rendimiento académico percibido. Este grupo representa el perfil más vulnerable dentro de la muestra.
+* **Clúster 5 - Uso muy intensivo y elevado malestar psicológico:** Constituye el perfil más diferenciado, caracterizado por un uso muy intensivo de las redes sociales, peor calidad y duración del sueño, niveles de estrés claramente superiores y los peores indicadores de salud mental y rendimiento académico percibido. Este grupo representa el perfil más vulnerable dentro de la muestra.
 
 ### Validación externa {.unnumbered}
 ```{r}
@@ -2752,11 +2741,11 @@ ggplot(df_plot_ext14, aes(x = Cluster_Nombre, y = Pct, fill = target)) +
   )
 ```
 
-Con la validación externa confirmamos que los perfiles identificados en el clustering presentan diferencias significativas en el rendimiento académico. Además vemos que ls grupos asociados a un uso más moderado de las redes socialesy mejores indicadores de bienestar concentran una mayor proporción de estudiantes con rendimiento alto, meintras que el perfil de sobreexposición y mayor malestar psicológico presenta predominantemente rendimientos bajos o medios.
+Con la validación externa confirmamos que los perfiles identificados en el clustering presentan diferencias significativas en el rendimiento académico. Además vemos que los grupos asociados a un uso más moderado de las redes socialesy mejores indicadores de bienestar concentran una mayor proporción de estudiantes con rendimiento alto, meintras que el perfil de sobreexposición y mayor malestar psicológico presenta predominantemente rendimientos bajos o medios.
 
 # Aprendizaje Supervisado
 
-Después del conocimiento obtenido en el análisis multivariente y en la reducción de dimensiones, en esta parte probaremos distintos modelos (insertar cuando terminemos cuales) donde mediremos sus rendimientos de la siguiente manera:
+Después del conocimiento obtenido en el análisis multivariente y en la reducción de dimensiones, en esta parte probaremos distintos modelos donde mediremos sus rendimientos de la siguiente manera:
 
 ### Métricas de Evaluación y Criterio de Decisión
 
@@ -2770,9 +2759,9 @@ Para valorar el rendimiento de los distintos clasificadores sobre la partición 
 
 #### Criterio de optimización adoptado
 
-En aplicaciones reales de intervención educativa o clínica suele penalizarse más un tipo de error que otro (por ejemplo, priorizando la sensibilidad para no dejar sin ayuda a alumnos en riesgo). Sin embargo, dado que este estudio constituye un ejercicio académico de modelización donde podemos fijar nuestras propias restricciones operativas, establecemos como objetivo principal **maximizar el Accuracy global** manteniendo un **equilibrio simétrico entre falsos positivos y falsos negativos** (es decir, buscando valores similares de *Sensitivity* y *Specificity*)
+En aplicaciones reales de intervención educativa o clínica suele penalizarse más un tipo de error que otro (por ejemplo, priorizar la sensibilidad para no dejar sin ayuda a alumnos en riesgo). Como es un trabajo académico establecemos como criterio de selección **maximizar el Accuracy global** manteniendo un **equilibrio simétrico entre falsos positivos y falsos negativos** (es decir, buscando valores similares de *Sensitivity* y *Specificity*).
 
-Esta decisión se fundamenta directamente en la estructura de nuestros datos: tal como comprobamos en la preparación del *target*, las clases presentan una distribución naturalmente equilibrada. Al no existir un desbalanceo severo ni un coste asimétrico impuesto por el dominio, el *Accuracy* actúa como una métrica fiel y no sesgada del desempeño real de cada modelo.
+Esta decisión se fundamenta directamente en la estructura de nuestros datos, tal como comprobamos en la preparación del *target*, las clases presentan una distribución naturalmente equilibrada. Al no existir un desbalanceo severo ni un coste asimétrico impuesto por el dominio, el *Accuracy* actúa como una métrica fiel y no sesgada del desempeño real de cada modelo.
 
 ## Regresión Logística
 
@@ -2859,7 +2848,7 @@ bind_rows(t1, t2) %>%
 En la Tabla @tbl-logit-modelos se comparan las estimaciones de ambos modelos completos sobre `train`:
 
 * **Modelo 1 (Con `Overall_Impact`):** Al incorporar la percepción global del impacto, R toma la categoría `Negative` como nivel de referencia dentro del intercepto (`-10.4736`). Dado que en nuestro conjunto de datos el 100 % de los estudiantes que reportan un impacto negativo pertenecen al grupo de `Rendimiento_bajo_medio` (ausencia total de casos de rendimiento alto en dicha celda), se produce un fenómeno de **separación cuasi-completa**. Como consecuencia, el algoritmo de máxima verosimilitud intenta desplazar los coeficientes hacia $\pm\infty$ (`+10.67` para `Neutral` y `+11.94` para `Beneficial`), disparando los errores estándar (`220.96`) y invalidando la significación estadística individual de dichas categorías ($p > 0.95$).
-* **Modelo 2 (Sin `Overall_Impact`):** Al excluir esta variable para evitar el *target leakage* y la inestabilidad numérica, las estimaciones convergen limpiamente en 5 iteraciones con errores estándar acotados. Sin embargo, observamos que variables que eran altamente significativas de forma individual en el análisis bivariante —como `Sleep_Quality_Score` ($p = 0.744$), `Late_Night_Usage` ($p = 0.375$) y `Mental_Health_Index` ($p = 0.484$)— pierden significatividad al actuar conjuntamente. Este comportamiento confirma el efecto de la **multicolinealidad** detectada en el EDA: su capacidad explicativa queda absorbida por las variables fuertemente correlacionadas con ellas (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`).
+* **Modelo 2 (Sin `Overall_Impact`):** Al excluir esta variable para evitar el *target leakage* y la inestabilidad numérica, las estimaciones convergen limpiamente en `r logit_sin_impact$iter` iteraciones con errores estándar acotados. Sin embargo, observamos que variables que eran altamente significativas de forma individual en el análisis bivariante, como `Sleep_Quality_Score` ($p = 0.744$), `Late_Night_Usage` ($p = 0.375$) y `Mental_Health_Index` ($p = 0.484$), pierden significatividad al actuar conjuntamente. Este comportamiento confirma el efecto de la **multicolinealidad** detectada en el EDA. Su capacidad explicativa queda absorbida por las variables fuertemente correlacionadas con ellas (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`).
 
 ```{r}
 #| label: tbl-logit-final-or
@@ -2877,7 +2866,7 @@ extraer_tabla_glm(logit_final) %>%
   row_spec(2:4, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
-Tras aplicar la selección regresiva (*backward*) basada en el criterio de información de Akaike (AIC), el modelo se simplifica reteniendo únicamente los tres predictores independientes más robustos (`AIC = 2858.5`), todos ellos altamente significativos ($p < 0.001$). A partir de sus **Odds Ratios (OR)** mostrados en la Tabla @tbl-logit-final-or, interpretamos el efecto neto de cada factor manteniendo constantes los demás:
+Tras aplicar la selección regresiva (*backward*) basada en el criterio de información de Akaike (AIC), el modelo se simplifica reteniendo únicamente los tres predictores independientes más robustos (`AIC = 2858.5`), todos ellos altamente significativos ($p < 0.001$). A partir de sus **Odds Ratios (OR)** mostrados en la  @tbl-logit-final-or, interpretamos el efecto neto de cada factor manteniendo constantes los demás:
 
 * **Uso diario de redes sociales (`Daily_Usage_Hours`, $\text{OR} = 0.6726$):** Presenta una relación inversa muy marcada. Por cada hora adicional de consumo diario en redes sociales, las ventajas (*odds*) de alcanzar un rendimiento académico alto disminuyen un **32.7 %** ($1 - 0.6726$), con un intervalo de confianza al 95 % de $[0.6287, 0.7196]$. Dicho en sentido inverso ($1 / 0.6726 = 1.49$), reducir una hora diaria de exposición multiplica por **1.49** las ventajas de obtener un rendimiento alto.
 * **Duración del sueño (`Sleep_Duration_Hours`, $\text{OR} = 1.3779$):** Actúa como el principal factor protector. Cada hora extra de descanso nocturno incrementa en un **37.8 %** las ventajas de pertenecer al grupo de `Rendimiento_alto` ($\text{IC}_{95\%} = [1.2282, 1.5458]$).
@@ -2913,9 +2902,9 @@ ggroc(list(
   theme(legend.position = "bottom")
 ```
 
-Finalmente, la superposición de las curvas ROC en la Figura @fig-roc-logit ilustra visualmente la equivalencia discriminante entre ambos enfoques en todo el rango de umbrales posibles. La curva del modelo depurado se solapa casi por completo con la del modelo que incluía `Overall_Impact`, confirmando que la combinación lineal de horas de uso diario, duración del sueño y estrés percibido captura por sí sola la señal predictiva fundamental del rendimiento académico.
+Finalmente, la superposición de las curvas ROC en la  @fig-roc-logit ilustra  la equivalencia discriminante entre ambos enfoques . La curva del modelo depurado se solapa casi por completo con la del modelo que incluía `Overall_Impact`, confirmando que la combinación lineal de horas de uso diario, duración del sueño y estrés percibido captura por sí sola la señal predictiva fundamental del rendimiento académico.
 
-Por tanto, al evitar la separación cuasi-completa y el target leakage manteniendo prácticamente el mismo AUC ($0.809$ frente a $0.811$), seleccionamos el **modelo depurado** (sin Overall_Impact) como nuestro modelo logístico definitivo.
+Por tanto, al evitar la separación cuasi-completa y el *target leakage* manteniendo prácticamente el mismo AUC ($0.809$ frente a $0.811$), seleccionamos el **modelo depurado** (sin `Overall_Impact`) como nuestro modelo logístico definitivo.
 
 Para elegir el mejor punto de corte en nuestro modelo (recordemos en $[0,1]$) aplicamos el método de buscar el punto de corte que nos deje más cerca de la esquina izquierda superior de nuestra curva ROC, de esta manera estamos ponderando `Specificity` y `Sensitivity` de la misma manera.
 
@@ -2955,7 +2944,7 @@ tabla_umbrales %>%
   row_spec(2, bold = TRUE, background = "#e8f5e9", color = "#1b5e20")
 ```
 
-Obtenemos un punto de corte de $0.4867$ bastante cercano al estánder. Veamos ahora como funciona nuestro modelo en la parte **test** de nuestro conjunto de datos
+Obtenemos un punto de corte de $0.4867$ bastante cercano al estándar. Veamos ahora como funciona nuestro modelo en la parte **test** de nuestro conjunto de datos.
 
 ```{r}
 #| label: tbl-evaluacion-test
@@ -3008,7 +2997,7 @@ as.data.frame.matrix(cm_final$table) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
-La matriz de confusión sobre `test` (Tabla @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **680 de los 917 estudiantes evaluados** (365 verdaderos negativos y 315 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **134 falsos positivos** y **103 falsos negativos**, lo que se traduce en una **Sensibilidad del 75.36		 %** y una **Especificidad del 73.15 %** bajo el umbral óptimo de decisión ($t = `r sprintf("%.4f", t_opt)`$).
+La matriz de confusión sobre `test` ( @tbl-matriz-confusion) muestra que el modelo clasifica correctamente a **680 de los 917 estudiantes evaluados** (365 verdaderos negativos y 315 verdaderos positivos), superando ampliamente la tasa base de no información (*No Information Rate* = 54.42 %). Además, cumple con nuestro criterio de diseño operativo: los errores se repiten de forma muy equilibrada entre **134 falsos positivos** y **103 falsos negativos**, lo que se traduce en una **Sensibilidad del 75.36		 %** y una **Especificidad del 73.15 %** bajo el umbral óptimo de decisión ($t = `r sprintf("%.4f", t_opt)`$).
 
 ## Naive-Bayes
 
@@ -3018,7 +3007,7 @@ El clasificador **Naive Bayes** es un modelo probabilístico basado en el Teorem
 
 $$P(Y = c \mid \mathbf{X}) \propto P(Y = c) \prod_{j=1}^{p} P(X_j \mid Y = c)$$
 
-El calificativo *naive* (ingenuo) responde a su hipótesis fundamental: **asume independencia condicional entre todas las variables predictoras dada la clase**. Para las variables cuantitativas continuas empleamos estimación no paramétrica de densidad por núcleo (*Kernel Density Estimation*, KDE), evitando imponer normalidad estricta, mientras que para las variables categóricas aplicamos suavizado de Laplace (`laplace = 1`).
+El calificativo *naive* (ingenuo) responde a su hipótesis fundamental, **asume independencia condicional entre todas las variables predictoras dada la clase**. Para las variables cuantitativas continuas empleamos estimación no paramétrica de densidad por núcleo (*Kernel Density Estimation*, KDE), evitando imponer normalidad estricta, mientras que para las variables categóricas aplicamos suavizado de Laplace (`laplace = 1`).
 
 Dado que en el análisis exploratorio comprobamos que cinco de las variables cuantitativas seleccionadas presentan una fuerte colinealidad (concentrando el $77,8\,\%$ de su varianza en `PC1`), planteamos dos especificaciones comparativas:
 
@@ -3143,7 +3132,7 @@ ggroc(
 
 Al comparar ambas curvas ROC, observamos que sus trayectorias y áreas bajo la curva (AUC) son prácticamente idénticas ($0.803$ vs $0.7942$). La gran diferencia se halla en valores medianos de la **sensibilidad**, donde se ve claramente una superiores de del modelo más complejo. Sin embargo al buscar el punto más cercano a la esquina superior izquierda, no tendremos casi diferencia entre ambos modelos.
 
-Además, observamos que el hecho de intentar quedarnos con variables **menos variables** para intentar evitar el problema de la independencia entre variables, no ha provocado una mejoría de nuestro modelo. 
+Además, observamos que el hecho de intentar quedarnos con  **menos variables** para intentar evitar el problema de la independencia entre variables, no ha provocado una mejoría de nuestro modelo. 
 
 Bajo el principio de parsimonia, seleccionamos el Modelo 2 (`PC1` + `Late_Night_Usage` + `Overall_Impact`) como modelo final de esta familia: logra exactamente el mismo poder discriminante empleando menos de la mitad de variables, reduce la complejidad computacional y elimina la redundancia entre las cinco variables cuantitativas correlacionadas.
 
@@ -3283,7 +3272,7 @@ A partir de la matriz de confusión obtenida en el conjunto de prueba (`test`, c
   - **Detección del rendimiento alto (`Sensibilidad = 74,16 %`):** De los $418$ estudiantes con rendimiento alto real ($310 + 108$), identifica correctamente a **$310$** (verdaderos positivos), dejando escapar a $108$ (falsos negativos).
   - **Detección del rendimiento bajo/medio (`Especificidad = 69,74 %`):** De los $499$ estudiantes con rendimiento bajo o medio real ($348 + 151$), acierta en **$348$** casos (verdaderos negativos) y clasifica erróneamente a $151$ como rendimiento alto (falsos positivos).
 
-- **Fiabilidad de las predicciones:** Cuando el modelo predice que un estudiante tendrá un rendimiento alto, acierta en el **$67,25\,\%$** de las ocasiones ($\frac{310}{310 + 151}$), mientras que cuando predice rendimiento bajo o medio su fiabilidad asciende al **$76,32\,\%$** ($\frac{348}{348 + 108}$).
+- **Fiabilidad de las predicciones:** Cuando el modelo predice que un estudiante tendrá un rendimiento alto, acierta en el **$67,25\,\%$** de las ocasiones , mientras que cuando predice rendimiento bajo o medio su fiabilidad asciende al **$76,32\,\%$**.
 
 En conjunto, los resultados confirman que el ajuste del umbral corrige el sesgo inicial hacia la clase positiva y ofrece un rendimiento equilibrado y sólido utilizando únicamente tres dimensiones (`PC1`, `Late_Night_Usage` y `Overall_Impact`).
 
@@ -3540,10 +3529,10 @@ as.data.frame.matrix(cm_dt$table) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
-Esta matriz de confusión muestra que el árbol de decisión clasifica correctamente 659 de los 917 casos, es decir un 71.9% y comete errrores en 258 observaciónes. Estos resultados son consistentes con el accurancy que hemos obtenido y confirman una capcacidad de clasificación razonable sobre los datos no vistos en la parte de entrenamiento. 
+Esta matriz de confusión muestra que el árbol de decisión clasifica correctamente 659 de los 917 casos, es decir un 71.9% y comete errrores en 258 observaciOnes. Estos resultados son consistentes con el accurancy que hemos obtenido y confirman una capacidad de clasificación razonable sobre los datos no vistos en la parte de entrenamiento. 
 
 ## Random Forest 
-Aunque un único árbol de decisión ofrece reglas visuales muy claras, presenta una **alta varianza**, pequeñas variaciones en la muestra de entrenamiento pueden alterar la estructura completa de sus divisiones. Para reducir la elevada varianza de ubn único árbol y construir un modelo menos sensible a la presencia de predictores correlacionados, vamos a aplicar **Random Forest**. 
+Aunque un único árbol de decisión ofrece reglas visuales muy claras, presenta una alta varianza, pequeñas variaciones en la muestra de entrenamiento pueden alterar la estructura completa de sus divisiones. Para reducir la elevada varianza de ubn único árbol y construir un modelo menos sensible a la presencia de predictores correlacionados, vamos a aplicar **Random Forest**. 
 
 Este algoritmo construye un bosque de $M = 500$ árboles de decisión descorrelacionados entre sí mediante dos mecanismos aleatorios:
 
@@ -3722,12 +3711,13 @@ as.data.frame.matrix(cm_rf_sin$table) %>%
   add_header_above(c(" " = 1, "Clase Real (Referencia)" = 2))
 ```
 
+La matriz de confusión de la @tbl-cm-rf-sin muestra que el modelo acierta en **`r sum(diag(cm_rf_sin$table))` de los `r sum(cm_rf_sin$table)` estudiantes** de `test` (`r cm_rf_sin$table[1, 1]` verdaderos negativos y `r cm_rf_sin$table[2, 2]` verdaderos positivos), alcanzando un *Accuracy* del **`r sprintf("%.2f%%", cm_rf_sin$overall["Accuracy"] * 100)`**. 
 
 ## k-Vecinos Más Cercanos (k-NN)
 
 El algoritmo **k-NN** (*k-Nearest Neighbors*) clasifica cada observación basándose en la clase mayoritaria de sus $k$ vecinos más próximos en el espacio de predictores según la distancia euclídea. Dado que es un método puramente métrico, resulta indispensable estandarizar las variables continuas utilizando exclusivamente los parámetros aprendidos en `train` (`preProcess = c("center", "scale")`) y acotar la dimensionalidad para evitar la degradación de las distancias en espacios dispersos.
 
-Si elegimos como parámetros las $7$ variables significativas, caemos en la maldición de la dimensionalidad, por tanto, reducimos le tamaño a $3$ variables en nuestros modelos.
+Como k-NN depende directamente de las distancias entre observaciones evaluar el modelo sobre las 7 variables significativas provoca una dispersión espacial (maldición de la dimensionalidad), lo que dificulta la identificación de vecinos realmente similares. Por esto, vamos a aplicar este modelo sobre una versión reducida con 3 variables, consiguiendo un espacio más compacto. 
 
 ### Modelo k-NN sobre `PC1` y Variables Categóricas
 
@@ -3815,7 +3805,7 @@ bind_rows(
 
 ###  Modelo k-NN Depurado con las 3 Variables Numéricas Clave
 
-CDado que la primera componente principal (`PC1`) utilizada en el modelo anterior retenía aproximadamente el $77\,\%$ de la variabilidad original, descartando el $23\,\%$ restante, conviene comprobar si dicha pérdida de información está limitando la capacidad discriminante del clasificador. Para contrastarlo, entrenamos un segundo modelo **k-NN** trabajando directamente en el espacio original sobre las tres variables continuas más relevantes identificadas previamente tanto en los árboles de decisión como en el resto de modelos (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`), evitando además el riesgo de *target leakage* asociado a `Overall_Impact` y la mezcla de variables binarias y continuas en el cálculo de distancias euclídeas. Para su ajuste, sintonizamos el número de vecinos $k$ mediante validación cruzada de $10$ particiones ($10\text{-fold CV}$) optimizando el área bajo la curva ROC.
+Como  la primera componente principal (`PC1`) utilizada en el modelo anterior retenía aproximadamente el $77\,\%$ de la variabilidad original, descartando el $23\,\%$ restante, conviene comprobar si dicha pérdida de información está limitando la capacidad discriminante del clasificador. Para contrastarlo, entrenamos un segundo modelo **k-NN** trabajando directamente en el espacio original sobre las tres variables continuas más relevantes identificadas previamente tanto en los árboles de decisión como en el resto de modelos (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`), evitando además el riesgo de *target leakage* asociado a `Overall_Impact` y la mezcla de variables binarias y continuas en el cálculo de distancias euclídeas. Para su ajuste, sintonizamos el número de vecinos $k$ mediante validación cruzada de $10$ particiones ($10\text{-fold CV}$) optimizando el área bajo la curva ROC.
 
 ```{r}
 #| label: knn-3vars-entrenamiento
@@ -3970,7 +3960,7 @@ La figura ilustra de forma directa la geometría del espacio tridimensional form
 
 * **Estructura lineal-diagonal de la nube de datos:** Las observaciones no se distribuyen de manera uniforme por todo el cubo, sino que se concentran a lo largo de una franja diagonal estrecha. Esto refleja la fuerte correlación entre hábitos: los estudiantes con menor uso diario (en torno a $2\text{–}5\text{ h}$), mayor descanso ($7\text{–}9\text{ h}$) y bajo estrés percibido ($5\text{–}15$) se agrupan en el extremo inferior derecho (`Rendimiento_alto`, puntos azules), mientras que aquellos con uso elevado ($>8\text{ h}$), menor sueño ($4\text{–}6\text{ h}$) y estrés alto ($20\text{–}40$) se desplazan hacia el extremo superior izquierdo (`Rendimiento_bajo_medio`, puntos rojos). Algo conocido del análisis PCA.
 * **Geometría casi plana de la frontera de decisión:** A pesar de que k-NN es un clasificador no paramétrico capaz de generar fronteras altamente irregulares, la elección de un vecindario amplio ($k = 45$) produce una superficie de corte prácticamente plana y transversal a la diagonal principal de los datos. Este comportamiento confirma visualmente por qué los modelos lineales como la regresión logística alcanzan un rendimiento equivalente al de clasificadores locales o no lineales.
-* **Explicación visual del techo predictivo:** En la región central atravesada por la malla verde (aproximadamente entre $5$ y $7\text{ h}$ de uso diario y niveles intermedios de estrés), ambas clases coexisten mezcladas sin una separación limpia. Ninguna deformación local de la frontera permitiría aislar dichos puntos sin sobreajustar el ruido, lo que explica de manera intuitiva por qué la exactitud en `test` se estabiliza en torno al $72.7\text{–}74\,\%$.
+* **Explicación visual del techo predictivo:** En la región central atravesada por la malla verde (aproximadamente entre $5$ y $7\text{ h}$ de uso diario y niveles intermedios de estrés), ambas clases coexisten mezcladas sin una separación limpia. Intentar forzar la frontera para separar los puntos entremezclados provacaría un sobreajuste al ruido, justificando que la exactitud en `test` se estabilice en torno al $72.7\text{–}74\,\%$.
 
 ## Comparativa global de los modelos 
 ```{r}
@@ -4099,28 +4089,35 @@ Al evaluar el modelo logístico depurado sobre la partición de validación (`va
 - **Equilibrio en la distribución de errores:** Bajo el umbral óptimo fijado en entrenamiento ($t = 0.4867$), la **Sensibilidad ($71.33\,\%$)** y la **Especificidad ($76.42\,\%$)** presentan valores muy próximos entre sí. En la matriz de confusión esto se traduce en un reparto prácticamente simétrico entre falsos positivos ($79$) y falsos negativos ($80$) sobre un total de $614$ observaciones, cumpliendo nuestro criterio de diseño de no penalizar ni sobrerrepresentar ninguno de los dos tipos de error.
 
 # Conclusiones 
-* **Capacidad predictiva y techo del ~74 %:** Hemos conseguido construir modelos válidos que alcanzan una exactitud en torno al $74\,\%$ para discriminar entre rendimiento alto ($\text{GPA} > 3,5$) y bajo/medio. La convergencia de familias tan distintas (Regresión Logística, k-NN y Random Forest) hacia ese mismo umbral indica que existe un techo estructural en los datos: al binarizar una variable continua mediante un corte estricto en $3,5$, estudiantes con calificaciones prácticamente idénticas (por ejemplo, $3,49$ frente a $3,51$) quedan asignados a clases opuestas pese a compartir hábitos digitales, de descanso y de estrés muy similares, lo que genera una franja central de solapamiento inevitable.
 
-* Parece existir una redundancia en la variable `Overall_Impact`, si bien habíamos pensado que sería una muy buena variable predictora del target. Sin embargo, parece ser que la gran mayoría de datos se halla en el porcentaje de positivo, luego si bien clasifica correctamente al resto a la hora de la verdad no consigue segmentar los datos.
+* **Modelo ganador, utilidad real y sentido práctico:** De las cinco familias evaluadas, seleccionamos la **Regresión Logística depurada de 3 variables** (`Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score`) como modelo definitivo. Es un modelo sólido, interpretable y sin sobreajuste que alcanza una **exactitud (*Accuracy*) del $74,10\,\%$** y un **$\text{AUC}$ de $0,8312$** en datos nunca vistos (`valid`), superando ampliamente la tasa base ($54,4\,\%$). Además este modelo aporta un valor real en el ámbito educativo porque permite cuantificar el impacto de cada hábito: cada hora extra de sueño multiplica por $1,38$ las ventajas de lograr un rendimiento alto, mientras que cada hora adicional de redes sociales las reduce en un $32,7\,\%$ y cada punto de estrés en un $8,5\,\%$.
 
-* El punto de corte elegido sobre la curva ROC siempre se sitúa cercano a $0.5$, que se relaciona perfectamente con nuestra elección de valorar de forma equivalente la Sensibilidad del modelo y Especifidad.
+* **Capacidad predictiva y techo del ~74 %:** Hemos conseguido construir modelos válidos que alcanzan una exactitud en torno al $74\,\%$ para discriminar entre rendimiento alto ($\text{GPA} > 3,5$) y bajo/medio. La convergencia de familias tan distintas (Regresión Logística, k-NN y Random Forest) hacia ese mismo umbral indica que existe un techo estructural en los datos. Es decir, al binarizar una variable continua mediante un corte estricto en $3.5$, estudiantes con calificaciones prácticamente idénticas (por ejemplo, $3,49$ frente a $3,51$) quedan asignados a clases opuestas pese a compartir hábitos digitales, de descanso y de estrés muy similares, lo que genera una franja central de solapamiento inevitable.
 
-## Trabajo a futuro 
+* **El papel de `Overall_Impact` (chivato parcial y redundante):** Comprobamos que actúa como un **«chivato» asimétrico (*target leakage* parcial)**. Observamos que cuando el estudiante percibe un impacto negativo o neutro, delata casi sin margen de error que su rendimiento es bajo/medio (provocando separación cuasi-completa en la regresión), pero en la categoría *Beneficioso* ambas clases siguen muy mezcladas ($55,1\,\%$ alto frente a $44,9\,\%$ bajo/medio). Al excluirla, confirmamos que su información es redundante respecto a los hábitos reales, ya que el modelo limpio de tres variables mantiene prácticamente intacta la capacidad discriminante ($\text{AUC}$ de $0,809$ frente a $0,811$ en `test`).
+
+* **Equilibrio operativo y parsimonia:** El punto de corte óptimo en la curva ROC ($t = 0,4867$) se sitúa muy próximo a $0,50$, logrando un reparto simétrico entre **Sensibilidad ($71,33\,\%$)** y **Especificidad ($76,42\,\%$)** en validación, acorde con nuestro criterio de penalizar por igual ambos tipos de error.
+
+
+# Trabajo a futuro 
 A lo largo del trabajo, han existido ciertas cosas que nos hubiese gustado poder realizar y quedan como posibles ramas de trabajo a futuro, son las siguientes:
 
-- Extensión del enfoque parsimonioso de tres variables al resto de algoritmos: Durante el modelado comprobamos que `Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score` concentran prácticamente toda la señal predictiva, permitiendo que tanto la Regresión Logística depurada como el modelo k-NN alcancen el techo del $73\text{–}74\,\%$ de exactitud sin necesidad de utilizar el resto de variables. Como línea futura, resultaría interesante evaluar si entrenar los modelos basados en árboles (Árbol de Decisión y Random Forest) o algoritmos adicionales (como *Support Vector Machines* o *Gradient Boosting*) exclusivamente con este subconjunto de tres predictores mejora su capacidad de generalización frente al uso de seis variables.
+- **Extensión del enfoque parsimonioso de tres variables al resto de algoritmos:**  Durante el modelado comprobamos que `Daily_Usage_Hours`, `Sleep_Duration_Hours` y `Perceived_Stress_Score` concentran prácticamente toda la señal predictiva, permitiendo que tanto la Regresión Logística depurada como el modelo k-NN alcancen el techo del $73\text{–}74\,\%$ de exactitud sin necesidad de utilizar el resto de variables. Como línea futura, resultaría interesante evaluar si entrenar los modelos basados en árboles (Árbol de Decisión y Random Forest) o algoritmos adicionales (como *Support Vector Machines* o *Gradient Boosting*) exclusivamente con este subconjunto de tres predictores mejora su capacidad de generalización frente al uso de seis variables.
 
-- Realizar el análisis de reducción de dimensionalidad mediante Escalamiento Multidimensional (MDS) en lugar de PCA, trabajando directamente a partir de las distancias entre observaciones.
+- **Ampliar la recogida de datos:** Incorporar variables más detalladas sobre hábitos de sueño y gestión del estrés, al haberse consolidado como los factores más determinantes.
 
-- Aplicar el PCA sobre todas las variables cuantitativas, en vez de sobre una cantidad reducidad de ellas, para comprobar si emerge información adicional relevante.
 
-- En caso de poder diseñar una nueva recogida de datos, incorporar más variables relacionadas con los hábitos de sueño y la gestión del estrés, ya que han demostrado ser los factores más determinantes.
+- **Realizar el análisis de reducción de dimensionalidad mediante Escalamiento Multidimensional (MDS):** En lugar de utilizar PCA, estudiar como sería al usar MDS trabajando directamente a partir de las distancias entre observaciones.
 
-- Abordar el problema sin binarizar el *target*, planteando modelos de regresión continua directamente sobre el GPA para evitar la pérdida de información en torno al punto de corte ($3,5$).
+- **Diseñar una nueva recogida de datos: ** En el caso de poder incorporar más variables, sería interesante añadir algunas relacionadas con los hábitos de sueño y la gestión del estrés, ya que han demostrado ser los factores más determinantes.
 
-- Repetir el clustering asignando distintos pesos en la distancia de Gower para que variables dicotómicas como `Late_Night_Usage` no dominen tanto la segmentación.
+* **Modelar el GPA de forma continua:** Abordar el problema mediante regresión directa sobre el `GPA` sin binarizar en $3,5$, evitando perder información en los casos cercanos al punto de corte.
 
-- En este estudio se ha fijado el valor estándar de 500 árboles en el Random Forest sin analizar la curva de evolución del error *Out-Of-Bag (OOB)*, para un futuro estaría bien en qué número de árboles se estabiliza el error para determinarsi un tamaño de bosque distinto permite optimizar la eficiencia computacional y el rendimiento predictivo.
+- **Ajustar pesos en la distancia de Gower:** En el clustering nos hubiese gustado ver como quedaría al ajustar los pesos para que variables binarias como `Late_Night_Usage` no lo dominen. 
+
+- **Optimizar el tamaño de Random Forest:** Analizar la curva del error *Out-Of-Bag* (OOB) para determinar el número exacto de árboles donde se estabiliza el rendimiento y mejorar la eficiencia computacional.
+
+
 
 # Uso de Inteligencia Artificial {.unnumbered}
 

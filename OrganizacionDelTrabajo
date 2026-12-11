@@ -18,7 +18,7 @@ Es por tanto, que por la naturaleza del desarrollo del trabajo, algunas cuestion
 Aún así, podemos hacer algunas divisiones claras sobre quién aporto más a cada apartado del proyecto.
 
  - .txt de la organización:
-    # Marcos: Diseñe el primer borrador y desarrollé las tareas que cumplí.
+    # Marcos: Diseñé el primer borrador y desarrollé las tareas que cumplí.
     # Cecilia: Redacté la sección de mis tareas desarrolladas.
 
  - Desarrollo del HTML:
@@ -29,10 +29,10 @@ Aún así, podemos hacer algunas divisiones claras sobre quién aporto más a ca
       ^ Desarrollar k-NN.
       
     # Cecilia
-      ^ 
-      ^ 
-      ^  
-      ^ 
+      ^ Reducción de la dimensionalidad 
+      ^ Clustering
+      ^ Aprendizaje supervisado modelo Árbol de decisión
+      ^ Aprendizaje supervisado modelo Random Forest 
 
     # Ambos a la vez
 	    ^ El apartado de conclusiones y trabajo a futuro.
